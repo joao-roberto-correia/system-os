@@ -1,4 +1,10 @@
 # Histórico
+## Bloco 5 — front-end na API real e homologação (implementação concluída; aceite manual pendente)
+- Cliente HTTP central com cookie de sessão, CSRF em memória, ETag/If-Match, tratamento de 401/403/409/412/422 e modo local preservado para referência.
+- Rotas, listagens paginadas/filtradas, cadastros, ciclo completo de OS, troca obrigatória de senha, redefinição administrativa, inativação com OS pendentes e reatribuição usam a API real.
+- Express passa a servir `frontend/` na mesma origem; script CLI local `criar-admin-inicial` provisiona o primeiro Administrador sem credencial padrão.
+- Validação: sintaxe do front-end, suítes legadas + cliente HTTP, backend 29/29 em MySQL 8.0.46 e smoke em Chrome headless. Roteiro em `frontend/HOMOLOGACAO_BLOCO5.md`. Aceite de navegador/impressão da equipe ainda pendente.
+
 ## Bloco 4 — ciclo de vida de OS, eventos e painel (concluído em 15/12/2026)
 - Abertura com código `OS-AAAA-NNNN`, listagem filtrada, detalhe completo com ETag e permissões, dados iniciais/equipamento, diagnóstico, orçamento, decisão, rascunho, autorização de acréscimo, conclusão e arquivamento.
 - Bloqueio da OS e validação de `If-Match` em todas as mutações; eventos com snapshot na mesma transação; C18 no detalhe, listagem e painel.

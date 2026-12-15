@@ -1,7 +1,7 @@
 // V1.6: identidade demonstrativa vinculada a Marcos (ID 1).
-const currentEmployeeId=()=>isAdmin()?3:1;
+const currentEmployeeId=()=>apiRuntimeMode()&&SystemOSApi.usuario?SystemOSApi.usuario.funcionarioId:(isAdmin()?3:1);
 const canEditOS=r=>!!r&&isAuthenticated()&&!['Finalizada','Arquivada'].includes(r.status)&&(isAdmin()||Number(r.funcionario)===currentEmployeeId());
-const osCode=r=>`OS-${r.ano||2026}-${String(r.id).padStart(3,'0')}`;
+const osCode=r=>r.codigo||`OS-${r.ano||2026}-${String(r.id).padStart(3,'0')}`;
 const osStage=r=>['Abertura','Diagnóstico','Orçamento','Finalização','Concluída'][r.etapa]||'—';
 const osClient=r=>db.clientes.find(c=>c.id==r.cliente);
 const osEmployee=r=>db.funcionarios.find(c=>c.id==r.funcionario);

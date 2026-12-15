@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import helmet from 'helmet';
 import { createPasswordService } from './security/password.js';
 import { createSessionService } from './auth/session-service.js';
@@ -64,6 +66,9 @@ export async function createApp({
   }));
   if (extraRoutes) extraRoutes(api, middleware);
   app.use('/api/v1', api);
+
+  const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend');
+  app.use(express.static(frontendDir, { index: 'index.html', dotfiles: 'deny' }));
 
   app.use(notFoundHandler);
   app.use(errorHandler({ logger }));

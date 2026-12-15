@@ -128,13 +128,15 @@ Regras específicas:
 
 **Reversão:** recurso desligado sem apagar OS ou eventos de teste; banco descartável é preservado apenas como evidência até o aceite.
 
-### Bloco 5 — adaptação do front-end e homologação integrada
+### Bloco 5 — adaptação do front-end e homologação integrada (implementação concluída; aceite de navegador pendente)
 
 **Pré-condição:** blocos anteriores aceitos e contrato estável.
 
 **Atividade:** substituir gradualmente `dataStore` por um adaptador assíncrono, mantendo a V2.0 local como modo de referência. Cada tela trata carregamento, erro, validação por campo, sessão expirada, conflito 409/412 e tentativa novamente. Não há importação automática de `localStorage` nem alteração da chave `system-os`. A interface deixa de calcular regras que passam a ser do servidor, mas preserva a apresentação homologada. Ajustes de nomenclatura só ocorrem após aprovação dos achados do Bloco 0.
 
 **Homologação:** duas contas reais em navegadores distintos; permissões; concorrência; primeiro acesso com troca obrigatória; redefinição administrativa; bloqueio após encerrar; C18/C19 incluindo zero, `null` e rascunho; C20; filtros e paginação; impressão e responsividade contra a referência homologada; backup e restauração; teste de restauração com integridade de eventos, endereços e OS. A tela “Esqueceu sua senha?” mantém a apresentação, sem envio, e orienta o contato com o Administrador. Suítes do front-end e verificação de sintaxe devem passar quando houver alteração de front-end. Evidências de navegador, API e banco ficam juntas.
+
+**Evidência de implementação (15/12/2026):** front-end integrado ao cliente HTTP em `frontend/js/api.js`, adaptadores e integração operacional; Express serve `frontend/` na mesma origem; script local cria o primeiro Administrador. Validação automatizada: sintaxe de todos os JS, sete scripts de teste do front-end (seis suítes legadas e cliente HTTP) e 29/29 testes backend em MySQL 8.0.46, incluindo o teste de arquivos estáticos + API na mesma origem. Smoke em Chrome headless confirmou login, troca obrigatória, Página Inicial, listagem/criação de cliente, abertura de OS, diagnóstico, orçamento e decisão. O roteiro completo está em `frontend/HOMOLOGACAO_BLOCO5.md`; o aceite visual/operacional em navegador e impressão permanece com a equipe.
 
 **Saída:** aceite formal da equipe com limitações conhecidas. Publicação não faz parte automática deste bloco.
 

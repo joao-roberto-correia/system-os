@@ -4,7 +4,7 @@ Base: `/api/v1`
 Status: especificação do Bloco 0, sem implementação correspondente.  
 Complementa: [plano de execução](../PLANO_EXECUCAO.md), [análise do SQL](../ANALISE_SQL_V3_0.md) e [auditoria da interface](../AUDITORIA_UI_BLOCO_0.md).
 
-Este contrato descreve o que a API deve receber, devolver e garantir. Decisões registradas no Bloco 2: Node.js + Express + `mysql2/promise`, Argon2id para senha e sessões persistentes em MySQL. Onde a decisão depender de aprovação, ela está indicada; não há comportamento implícito.
+Este contrato descreve o que a API deve receber, devolver e garantir. Decisões registradas no Bloco 2: Node.js + Express + `mysql2/promise`, Argon2id para senha e sessões persistentes em MySQL. Onde a decisão depender de aprovação, ela está indicada; não há comportamento implícito. Desde o Bloco 5, o mesmo servidor Express entrega os arquivos estáticos de `frontend/`, sem CORS; o navegador acessa a API por `/api/v1` na mesma origem, mantendo cookie `SameSite=Strict` e CSRF em memória.
 
 ## 1. Convenções gerais
 

@@ -22,7 +22,7 @@
 | P026 | Login exclusivo por e-mail e troca obrigatória no primeiro acesso | Concluído no Bloco 2 (11/11 em 15/12/2026) |
 | P027 | Redefinição administrativa de senha com senha temporária, revogação de sessões e auditoria | Concluído no Bloco 3 (20/20 em 15/12/2026) |
 | P028 | Recuperação local do Administrador único por script CLI, sem senha mestra nem bypass | Concluído no Bloco 2 (serviço testado; entrada oculta não automatizada) |
-| P029 | Preservar a tela “Esqueceu sua senha?” orientando procurar o Administrador | Bloco 5 |
+| P029 | Preservar a tela “Esqueceu sua senha?” orientando procurar o Administrador | Implementado no Bloco 5 (envio desativado) |
 | P030 | Desativar funcionário revogando sessões e tratar OS abertas por reatribuição explícita | Concluído no Bloco 3 (20/20 em 15/12/2026) |
 | P031 | Recuperação autônoma de senha por e-mail | Futuro, sem implementação nesta fase |
 
