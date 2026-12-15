@@ -1,0 +1,22 @@
+{
+  "name": "system-os-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API de autenticação e sessão do System OS",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/bloco2_auth.test.js",
+    "reset-admin": "node scripts/reset-admin-senha.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "mysql2": "^3.15.3"
+  }
+}

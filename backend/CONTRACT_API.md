@@ -4,7 +4,7 @@ Base: `/api/v1`
 Status: especificação do Bloco 0, sem implementação correspondente.  
 Complementa: [plano de execução](../PLANO_EXECUCAO.md), [análise do SQL](../ANALISE_SQL_V3_0.md) e [auditoria da interface](../AUDITORIA_UI_BLOCO_0.md).
 
-Este contrato descreve o que a API deve receber, devolver e garantir. Tecnologia, biblioteca de senha e armazenamento de sessão ainda serão escolhidos no Bloco 2. Onde a decisão depender de aprovação, ela está indicada; não há comportamento implícito.
+Este contrato descreve o que a API deve receber, devolver e garantir. Decisões registradas no Bloco 2: Node.js + Express + `mysql2/promise`, Argon2id para senha e sessões persistentes em MySQL. Onde a decisão depender de aprovação, ela está indicada; não há comportamento implícito.
 
 ## 1. Convenções gerais
 
@@ -24,6 +24,8 @@ O login cria sessão no servidor. O identificador de conta é sempre um e-mail; 
 A identidade é sempre `sessão -> usuario -> funcionario`. Cargo, nível e status do funcionário são lidos do cadastro a cada requisição, não ficam congelados na sessão: mudar o cargo altera a permissão na próxima chamada, e desativar bloqueia as chamadas seguintes. Conta de funcionário inativo é recusada no login com a mesma mensagem genérica de credencial inválida. Logout revoga a sessão.
 
 Conta criada pelo Administrador e conta redefinida por ele nascem com `deve_trocar_senha` ativo. O login nesse estado cria apenas uma sessão limitada: antes da troca, a API permite consultar a própria sessão, trocar a própria senha e sair. Qualquer outra rota é recusada com `TROCA_SENHA_OBRIGATORIA` antes de ler ou alterar o recurso. A exigência não é contornada por cargo: um Administrador com troca pendente também não administra nem consulta dados de negócio. Troca da própria senha exige a atual, aplica a política, grava o novo hash, limpa a exigência e revoga as outras sessões, mantendo a sessão que fez a troca. Redefinição administrativa exige permissão e versão do cadastro, grava uma senha temporária no alvo, ativa a exigência e revoga todas as sessões desse funcionário. Nenhuma senha é devolvida pela API ou gravada em evento.
+
+Persistência e expiração da sessão: a migração `database/003_sessoes_bloco2.sql`, aplicada explicitamente depois de `001` e `002`, cria `sessao` com o hash SHA-256 do token em `BINARY(32)`, `csrf_token`, datas de criação, último uso e expiração. O cookie leva apenas o token aleatório; o banco não guarda o valor original. Valores iniciais configuráveis por ambiente: inatividade de 30 minutos e duração absoluta de 8 horas. O uso renova a inatividade, com registro de último uso possivelmente agrupado, mas não estende a duração absoluta; `Max-Age` do cookie acompanha a duração absoluta. Sessão expirada, revogada ou de funcionário inativo deixa de autenticar imediatamente. Senhas usam Argon2id. O limitador de login é local ao processo nesta etapa e conta falhas por origem, sem bloquear o e-mail; com múltiplas instâncias exigirá armazenamento compartilhado.
 
 | Recurso | Leitura | Criação/alteração |
 |---|---|---|
@@ -400,7 +402,7 @@ O histórico do cliente contém todas as OS. O do funcionário contém todas qua
 | E-mail | Opcional, formato válido, até 254 caracteres. |
 | Endereço | CEP com 8 dígitos, logradouro até 150, número até 20, complemento até 100, bairro e cidade até 100, UF válida com 2 letras. Todos obrigatórios exceto complemento. |
 | Login | Obrigatório, único sem diferenciar maiúsculas, até 150 caracteres; recomendado usar o e-mail corporativo, pois a tela atual pede e-mail. |
-| Senha | Política mínima proposta: 12 a 128 caracteres; nunca registrada em log ou resposta. Confirmar política no Bloco 2. |
+| Senha | Política confirmada: 12 a 128 caracteres; nunca registrada em log ou resposta. A nova senha deve ser diferente da atual. |
 | OS | Título até 150; problema e observações até 1000; prioridade Baixa/Média/Alta; tipo de equipamento até 100 e obrigatório; marca/modelo/série até 100 e opcionais; conservação até 500 e obrigatória. |
 | Diagnóstico | Descrição obrigatória até 2000; solução proposta até 2000. |
 | Orçamento | Observações até 1000; pelo menos um item. Descrição do item 1–500; tipo Serviço/Peça; quantidade inteira 1–99.999.999; valor unitário 0–9.999.999.999 centavos; subtotal no máximo 999.999.999.999 centavos. |
@@ -448,4 +450,4 @@ Autorização negada para editar OS de outro responsável usa 403. Os estados de
 
 Aprovados no Bloco 0: arquivamento pelo Administrador; desativação sem `DELETE`; eventos com snapshot e autoria desconhecida para legado; telefone de funcionário opcional; documento determinado por `documento.tipo`; login exclusivamente por e-mail; troca obrigatória após criação ou redefinição; redefinição administrativa com revogação; recuperação local do Administrador único por CLI; tela de recuperação preservada sem envio, com recuperação autônoma futura; tratamento explícito das OS de funcionário inativado. O SQL original permanece intacto; as garantias adicionais aprovadas para estudo entram em arquivo de revisão depois do Bloco 1.
 
-Continuam abertos: política mínima de senha, forma segura de entrega das senhas temporárias fora do sistema e tecnologia da API, do hash, da sessão e da implantação. Qualquer outra garantia de banco além das correções já aprovadas precisa de proposta e teste próprios.
+Continuam abertos: forma segura de entrega das senhas temporárias fora do sistema e topologia de implantação, inclusive limitador compartilhado se houver mais de uma instância. Qualquer outra garantia de banco além das correções já aprovadas precisa de proposta e teste próprios.

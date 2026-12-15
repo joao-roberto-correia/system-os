@@ -1,4 +1,10 @@
 # Histórico
+## Bloco 2 — estrutura da API, sessão, CSRF e autorização (concluído em 15/12/2026)
+- API Express com `mysql2/promise` em UTC, Argon2id, cookie `sysos_sid` (`HttpOnly`, `SameSite=Strict`, `Secure` em HTTPS), CSRF global, limitação de login por origem, envelope de erros e logs sanitizados.
+- Migração `database/003_sessoes_bloco2.sql`: tabela `sessao` com hash SHA-256 do token, CSRF, último uso e expiração; revogação imediata. `001` e `002` permanecem intactos.
+- Login exclusivamente por e-mail, respostas genéricas para credencial inadequada/conta inativa, bloqueio `TROCA_SENHA_OBRIGATORIA`, troca da própria senha revogando as demais sessões e redefinição local por CLI com origem do sistema.
+- Validação em MySQL 8.0.46: 11/11 testes, 0 falhas. Limitações: limitador local ao processo, rota administrativa exercitada somente em teste e entrada oculta da CLI não automatizada.
+
 ## Bloco 1 — validação do SQL V3.0 (concluído em 15/12/2026)
 - Execução local em MySQL 8.0.46, conforme retorno da equipe: `001` isolado com 26 regras atendidas e 3 falhas esperadas; `001` + `002` com 29/29 regras atendidas e 0 falhas.
 - Revisão `database/002_revisao_v3_0.sql` (SHA-256 `7d2d8899337399dc52cdbec23adf3763eebb04db2cd755287b6f2cdf739eddb2`): `codigo_os NOT NULL` com recusa prévia de registros nulos e filtro `estado = 'Concluida'` na view de execução. `001` permaneceu intacto (SHA-256 `643030f8b033b04ab0d7db4729509694883f3a6d7d0d09d95b6e3369b00904b1`).

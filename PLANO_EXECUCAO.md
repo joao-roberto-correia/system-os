@@ -75,13 +75,15 @@ Cada agregado expõe versão opaca (ETag). A escrita exige `If-Match`; o servido
 
 **Reversão:** descartar a instância de teste. Nenhum dado de aplicação é migrado.
 
-### Bloco 2 — estrutura da API, sessão e autorização
+### Bloco 2 — estrutura da API, sessão e autorização (concluído em 15/12/2026)
 
-**Pré-condição:** SQL do Bloco 1 aceito e escolha registrada de tecnologia, biblioteca de hash, armazenamento de sessão e implantação. Node/Express/mysql2 continuam sugestões até essa decisão.
+**Pré-condição:** SQL do Bloco 1 aceito e decisões registradas: Node.js + Express + `mysql2/promise`, Argon2id para senha e sessões persistentes no MySQL pela migração `database/003_sessoes_bloco2.sql`.
 
 **Atividade:** estrutura mínima por ambiente, pool de conexões com usuário de banco de privilégio mínimo, configuração sem segredo em arquivo versionado, validação, envelope de erro, identificador de requisição e logs sem dados sensíveis. Implementar login real por e-mail, logout, sessão, troca de senha, cookie, CSRF e limitação de tentativas. O usuário sai da conta pelo vínculo `usuario -> funcionario`; funcionário inativo não entra. Enquanto `deve_trocar_senha` estiver ativo, a sessão só consulta a si, troca a própria senha e sai. A redefinição administrativa gera temporária, revoga sessões do alvo e registra evento sem senha. O script `backend/scripts/reset-admin-senha.js` atende somente o Administrador único no servidor, sem rota nem autenticação alternativa.
 
 **Testes obrigatórios:** credencial inválida com resposta genérica; sessão expirada e revogada; CSRF ausente; acesso direto a recurso alheio; Padrão tentando criar ou editar funcionário; injeção em filtros; senha nunca presente em resposta, argumento ou log; conta inativa; rotas operacionais bloqueadas até a troca obrigatória; troca da própria senha revogando as demais sessões; redefinição administrativa revogando todas as sessões do alvo; CLI recusando alvo que não seja Administrador e registrando a origem sem atribuir a ação ao usuário afetado.
+
+**Evidência registrada (15/12/2026):** execução de `npm test` em MySQL 8.0.46 local pela equipe e em instância descartável isolada, conforme retorno e reprodução: 11/11 testes, 0 falhas. A suíte cobre login, credenciais inválidas genéricas, conta inativa, bloqueio por troca obrigatória, CSRF, troca de senha com revogação das demais sessões, releitura de cargo e situação, `exigirAdmin`, expiração por inatividade e absoluta, envelope/logs sanitizados, serviço da CLI e limite de login. A revisão corrigiu a ordem dos parâmetros da consulta de autenticação, que causava erro SQL e HTTP 500 em rotas autenticadas. Limitações registradas: o limitador de login é local ao processo; a rota administrativa é montada apenas no teste; a entrada oculta da CLI não é automatizada; `003` é migração explícita e não altera `001`/`002`.
 
 **Saída:** nenhuma operação protegida pode ser executada sem sessão e permissão válidas. Rotas de negócio podem ainda não existir.
 
