@@ -45,6 +45,15 @@ export const errors = {
   campoNaoPermitido(campos) {
     return new AppError(422, 'CAMPO_NAO_PERMITIDO', 'A requisição contém campos não permitidos.', { campos });
   },
+  conflito(motivo, mensagem = 'O estado atual não permite a operação.') {
+    return new AppError(409, 'CONFLITO_DE_ESTADO', mensagem, { motivo });
+  },
+  versaoDesatualizada() {
+    return new AppError(412, 'VERSAO_DESATUALIZADA', 'O recurso foi alterado por outra operação.');
+  },
+  precondicaoObrigatoria() {
+    return new AppError(428, 'PRECONDICAO_OBRIGATORIA', 'Envie o cabeçalho If-Match com o ETag atual.');
+  },
   limiteRequisicoes(retryAfterSeconds) {
     return new AppError(429, 'LIMITE_REQUISICOES', 'Tentativas excessivas. Aguarde para tentar novamente.', {
       headers: { 'Retry-After': String(retryAfterSeconds) },

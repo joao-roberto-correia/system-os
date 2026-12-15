@@ -8,6 +8,12 @@ import { requireJsonBody } from './middleware/json.js';
 import { requestContext } from './middleware/request-context.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { createSessionsRouter } from './routes/sessions.js';
+import { createClientesRouter } from './rotas/clientes.js';
+import { createFuncionariosRouter } from './rotas/funcionarios.js';
+import { createOrdensRouter } from './rotas/ordens.js';
+import { createClientesService } from './cadastros/clientes-service.js';
+import { createFuncionariosService } from './cadastros/funcionarios-service.js';
+import { createOrdensService } from './cadastros/ordens-service.js';
 
 export async function createApp({
   config, pool, logger, clock = () => new Date(), passwords, extraRoutes,
@@ -41,6 +47,15 @@ export async function createApp({
   api.use(middleware.exigirCsrf);
   api.use('/sessoes', loginRateLimitAtLogin(loginRateLimit), createSessionsRouter({
     sessionService, config, middleware,
+  }));
+  api.use('/clientes', createClientesRouter({
+    service: createClientesService({ pool }), middleware,
+  }));
+  api.use('/funcionarios', createFuncionariosRouter({
+    service: createFuncionariosService({ pool, passwords: passwordService }), middleware,
+  }));
+  api.use('/ordens-servico', createOrdensRouter({
+    service: createOrdensService({ pool }), middleware,
   }));
   if (extraRoutes) extraRoutes(api, middleware);
   app.use('/api/v1', api);

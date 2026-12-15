@@ -20,10 +20,10 @@
 |---|---|---|
 | P025 | Validar SQL V3.0 em base descartável e separar correções em `002_revisao_v3_0.sql` | Concluído no Bloco 1 (29/29 em 15/12/2026) |
 | P026 | Login exclusivo por e-mail e troca obrigatória no primeiro acesso | Concluído no Bloco 2 (11/11 em 15/12/2026) |
-| P027 | Redefinição administrativa de senha com senha temporária, revogação de sessões e auditoria | Bloco 3 (rota administrativa) |
+| P027 | Redefinição administrativa de senha com senha temporária, revogação de sessões e auditoria | Concluído no Bloco 3 (20/20 em 15/12/2026) |
 | P028 | Recuperação local do Administrador único por script CLI, sem senha mestra nem bypass | Concluído no Bloco 2 (serviço testado; entrada oculta não automatizada) |
 | P029 | Preservar a tela “Esqueceu sua senha?” orientando procurar o Administrador | Bloco 5 |
-| P030 | Desativar funcionário revogando sessões e tratar OS abertas por reatribuição explícita | Bloco 3 (infraestrutura de sessão revogável concluída no Bloco 2) |
+| P030 | Desativar funcionário revogando sessões e tratar OS abertas por reatribuição explícita | Concluído no Bloco 3 (20/20 em 15/12/2026) |
 | P031 | Recuperação autônoma de senha por e-mail | Futuro, sem implementação nesta fase |
 
 ## Front-end: inventário histórico

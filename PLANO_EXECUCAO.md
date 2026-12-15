@@ -91,13 +91,15 @@ Cada agregado expõe versão opaca (ETag). A escrita exige `If-Match`; o servido
 
 **Recuperação aprovada:** não há recuperação autônoma nesta fase. A tela “Esqueceu sua senha?” será preservada visualmente no Bloco 5, sem envio demonstrativo, e orientará procurar o Administrador. A recuperação por e-mail com token de uso único permanece no backlog para o futuro e não será ligada a um mecanismo improvisado.
 
-### Bloco 3 — clientes, funcionários e endereços
+### Bloco 3 — clientes, funcionários e endereços (concluído em 15/12/2026)
 
 **Atividade:** implementar cadastros conforme o contrato. No mesmo agregado entram endereço, conta de funcionário, autoria e evento. Endereço equivalente é procurado com comparação nula-segura de todos os campos; se não existir, é inserido; a pessoa editada recebe a nova FK. Nunca há `UPDATE` nem exclusão automática de endereço. Não há rota para escolher endereço por id.
 
 Criar funcionário e conta é uma transação (Administrador apenas). Alterar dados não troca login nem senha; redefinição de senha é ação administrativa separada, com temporária, revogação de sessões e evento. Cargo determina nível: Técnico e Atendente são Padrão; Administrador exige nível Administrador. Desativar funcionário revoga as sessões na mesma transação, impede novas atribuições e preserva OS, eventos e endereço. As OS não encerradas sob sua responsabilidade não são reatribuídas automaticamente: ficam pendentes e o Administrador as atribui a outro funcionário ativo por operação própria, bloqueada e auditada. A opção “Excluir” da interface será substituída por desativação, sem exclusão física.
 
 **Testes:** documento e login duplicados, inclusive em concorrência; CPF/CNPJ inválido; PF/PJ com campos exclusivos; troca de endereço preservando o antigo para outro cliente; complemento nulo; endereço compartilhado; edição concorrente; desativação com OS; autoria de criação e alteração após renomear o funcionário; legado sem autoria.
+
+**Evidência registrada (15/12/2026):** `npm test` em MySQL 8.0.46 descartável passou com 20/20 testes e 0 falhas (Bloco 2 com 11 e Bloco 3 com 9, incluindo oito cenários de cadastros). Foram comprovados PF/PJ e dígitos verificadores, endereço compartilhado e troca apenas de FK sem UPDATE, ETag com 428/412 e edição concorrente, criação e edição administrativa versus 403 Padrão, inativação com revogação de sessão e reatribuição condicional de OS, redefinição de senha com revogação e troca obrigatória, C20 após renomeação e legado sem autoria, além de todas as classificações C18/C19 com rascunho e arquivamento. A suíte também regrediu o Bloco 2 sem falhas.
 
 **Saída:** C20 comprovada por evento e API; histórico e vínculos preservados.
 

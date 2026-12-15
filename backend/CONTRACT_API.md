@@ -320,7 +320,7 @@ Não existe `DELETE /clientes/{id}`. O cliente não escolhe `idEndereco`.
 | `POST /funcionarios/{id}/senha` | Administrador | `{senhaNova}` | 204 + ETag | Bloqueia funcionário e exige `If-Match`. Define senha temporária, ativa a troca obrigatória, revoga todas as sessões do funcionário e registra evento sem senha. A confirmação de digitação é feita na interface. |
 | `GET /funcionarios/{id}/historico-os` | Autenticada | `finalizadas=true|false`, paginação | 200 página de `{ordem, resumoFinanceiro}` | `finalizadas=true` é “Últimos Atendimentos”: somente Finalizada, inclusive arquivada; nunca rascunho. C19 igual a C18. |
 
-Não existe `DELETE /funcionarios/{id}`.
+Não existe `DELETE /funcionarios/{id}`. Listagens de clientes e funcionários devolvem `{itens, pagina, porPagina, total, totalPaginas}`; os históricos usam a mesma página com `itens: [{ordem, resumoFinanceiro}]`. Ao inativar, a resposta inclui `ordensNaoEncerradasPendentes: {total, itens: [{id, codigo, titulo, etapa, status}]}`. Eventos cadastrais usam os tipos `CLIENTE_CRIADO`, `CLIENTE_ATUALIZADO`, `CLIENTE_SITUACAO_ALTERADA`, `FUNCIONARIO_CRIADO`, `FUNCIONARIO_ATUALIZADO`, `FUNCIONARIO_SITUACAO_ALTERADA` e `FUNCIONARIO_SENHA_REDEFINIDA`; todos preservam `autor_snapshot`. A leitura de autoria ignora eventos de sistema sem usuário; legado sem evento devolve `null`.
 
 ### 5.4 Ordens de serviço
 
@@ -342,7 +342,7 @@ Não existe `DELETE /funcionarios/{id}`.
 | `POST /ordens-servico/{id}/finalizacao/concluir` | Responsável ou Administrador | `{}` | 200 detalhe encerrado + ETag | Exige rascunho existente, já gravado, e `If-Match`. Bloqueia OS e finalização. Aprovado exige solução e itens válidos; reprovado exige considerações e lista vazia. Acréscimo exige autorização vigente. Define `dataFinalizacao` e passa a Concluída; a trigger encerra a OS. Sem rascunho, autorização necessária ausente ou OS já encerrada: 409. Evento. Os dados finais não são aceitos no corpo. |
 | `POST /ordens-servico/{id}/arquivamento` | Administrador (proposta) | `{}` | 200 detalhe + ETag | Bloqueia OS. Só Finalizada não arquivada. Define `arquivadaEm`; não muda status, etapa nem filhos. Evento. 409 se não finalizada ou já arquivada. |
 
-Não existe rota de exclusão de OS. Diagnóstico, orçamento e finalização não têm rotas de exclusão. A finalização sempre nasce por `PUT .../rascunho`; concluir sem rascunho não é permitido.
+Não existe rota de exclusão de OS. Diagnóstico, orçamento e finalização não têm rotas de exclusão. A finalização sempre nasce por `PUT .../rascunho`; concluir sem rascunho não é permitido. O Bloco 3 disponibiliza somente `GET /ordens-servico/{id}` para obter o ETag e `POST .../responsavel` para reatribuir OS não encerrada de responsável inativo; as demais escritas de OS pertencem ao Bloco 4. A reatribuição grava `OS_RESPONSAVEL_REATRIBUIDO` e é exclusiva do Administrador.
 
 ### 5.5 Consultas
 
@@ -384,7 +384,7 @@ O histórico do cliente contém todas as OS. O do funcionário contém todas qua
 ## 7. Datas, versão e concorrência
 
 - Criações recebem datas do servidor. O cliente nunca define `dataAbertura`, `dataDecisao`, `dataAutorizacao` ou `dataFinalizacao`.
-- O ETag é calculado pelo servidor a partir do agregado no momento da leitura e recalculado sob bloqueio na escrita. O cliente só o devolve em `If-Match`. Não há fórmula pública.
+- O ETag é um SHA-256 opaco do estado persistido do agregado (dados, endereço, conta quando houver e último evento) no momento da leitura, recalculado sob bloqueio na escrita. O cliente só o devolve em `If-Match`; `*` não é aceito como versão. Não há fórmula pública.
 - A ordem de bloqueio é: cliente ou funcionário; ou OS, depois equipamento, diagnóstico, orçamento/itens, finalização/itens. Evento por último, na mesma transação.
 - Diagnóstico, orçamento, decisão, rascunho, autorização, conclusão e arquivamento bloqueiam a OS antes de qualquer leitura condicional. Orçamento e finalização também são bloqueados quando existem.
 - Duas escritas com a mesma versão: uma vence, a outra recebe 412 se a versão mudou, ou 409 se o estado já não permite a ação. A API não aplica parcialmente a segunda.

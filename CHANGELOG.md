@@ -1,4 +1,10 @@
 # Histórico
+## Bloco 3 — cadastros, endereços imutáveis e reatribuição de OS (concluído em 15/12/2026)
+- Clientes e funcionários com listagem, detalhe, criação, edição por ETag/If-Match, situação, senha administrativa, histórico financeiro C18/C19 e eventos C20 com snapshot.
+- Endereços compartilhados localizados por comparação nula-segura; edição troca apenas a FK, sem UPDATE ou DELETE de endereço.
+- Reatribuição condicional de OS de responsável inativo por Administrador, com leitura mínima da OS para ETag.
+- Validação em MySQL 8.0.46: 20/20 testes e 0 falhas na suíte combinada dos Blocos 2 e 3. Nenhuma alteração em `frontend/` ou nos SQLs `001`–`003`.
+
 ## Bloco 2 — estrutura da API, sessão, CSRF e autorização (concluído em 15/12/2026)
 - API Express com `mysql2/promise` em UTC, Argon2id, cookie `sysos_sid` (`HttpOnly`, `SameSite=Strict`, `Secure` em HTTPS), CSRF global, limitação de login por origem, envelope de erros e logs sanitizados.
 - Migração `database/003_sessoes_bloco2.sql`: tabela `sessao` com hash SHA-256 do token, CSRF, último uso e expiração; revogação imediata. `001` e `002` permanecem intactos.

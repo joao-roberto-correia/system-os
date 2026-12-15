@@ -17,14 +17,14 @@ export function normalizeEmail(value) {
   return email;
 }
 
-export function passwordProblems(password) {
+export function passwordProblems(password, campo = 'senhaNova') {
   if (typeof password !== 'string') {
-    return [{ campo: 'senhaNova', codigo: 'TIPO_INVALIDO', mensagem: 'A senha deve ser texto.' }];
+    return [{ campo, codigo: 'TIPO_INVALIDO', mensagem: 'A senha deve ser texto.' }];
   }
   const length = [...password].length;
   if (length < PASSWORD_MIN_CHARS || length > PASSWORD_MAX_CHARS) {
     return [{
-      campo: 'senhaNova',
+      campo,
       codigo: 'FORA_DO_LIMITE',
       mensagem: `A senha deve ter entre ${PASSWORD_MIN_CHARS} e ${PASSWORD_MAX_CHARS} caracteres.`,
     }];
@@ -32,11 +32,21 @@ export function passwordProblems(password) {
   return [];
 }
 
-export function assertPasswordPolicy(password) {
-  const campos = passwordProblems(password);
+export function assertPasswordPolicy(password, campo = 'senhaNova') {
+  const campos = passwordProblems(password, campo);
   if (campos.length > 0) {
-    throw errors.validacao('A nova senha não atende à política.', campos);
+    throw errors.validacao('A senha informada não atende à política.', campos);
   }
+}
+
+const CARGO_API_PARA_BANCO = new Map([
+  ['Técnico', 'Tecnico'],
+  ['Atendente', 'Atendente'],
+  ['Administrador', 'Administrador'],
+]);
+
+export function cargoBancoPorApi(cargo) {
+  return CARGO_API_PARA_BANCO.get(cargo) || null;
 }
 
 export function resolveCargo(nomeCargoBanco, nomeNivelBanco) {
