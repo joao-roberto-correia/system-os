@@ -105,7 +105,7 @@ Criar funcionário e conta é uma transação (Administrador apenas). Alterar da
 
 **Reversão:** funcionalidade desligada por configuração, mantendo dados de teste isolados.
 
-### Bloco 4 — ordens de serviço e finalização
+### Bloco 4 — ordens de serviço e finalização (concluído em 15/12/2026)
 
 **Atividade:** implementar abertura e equipamento na mesma transação, código único gerado no servidor, diagnóstico único, orçamento único pendente, decisão imutável, finalização em rascunho, autorização adicional e conclusão, além de arquivamento. A API bloqueia e revalida conforme a seção 2.
 
@@ -121,6 +121,8 @@ Regras específicas:
 - OS não é excluída. Evento registra abertura, alterações relevantes, decisão, autorização, conclusão e arquivamento com snapshot do autor.
 
 **Testes:** duas sessões decidindo; item alterado entre autorização e conclusão; justificativa alterada após autorizar; acréscimo sem autorização; total igual ou menor sem nova autorização; reprovação com item; falta de solução ou considerações; código concorrente; OS encerrada; edição de cliente/responsável; arquivamento indevido; reconstrução de histórico após renomeação.
+
+**Evidência registrada (15/12/2026):** `npm test` em MySQL 8.0.46 descartável passou com 28/28 testes e 0 falhas (11 do Bloco 2, 9 do Bloco 3 e 8 do Bloco 4). Foram comprovados fluxo feliz, reprovação até considerações, cortesia com item zero, rascunho fora da view financeira, invalidação de autorização por item/justificativa, preservação por reordenação, bloqueios após decisão e encerramento, arquivamento condicionado, concorrência de decisão/código com ETag, C20 e consultas de eventos/painel. A ordem de lock da reatribuição foi alinhada para OS → funcionários.
 
 **Saída:** todas as transições válidas funcionam e nenhuma proibida é aceita, com evidência de banco e API.
 

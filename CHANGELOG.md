@@ -1,4 +1,10 @@
 # Histórico
+## Bloco 4 — ciclo de vida de OS, eventos e painel (concluído em 15/12/2026)
+- Abertura com código `OS-AAAA-NNNN`, listagem filtrada, detalhe completo com ETag e permissões, dados iniciais/equipamento, diagnóstico, orçamento, decisão, rascunho, autorização de acréscimo, conclusão e arquivamento.
+- Bloqueio da OS e validação de `If-Match` em todas as mutações; eventos com snapshot na mesma transação; C18 no detalhe, listagem e painel.
+- Consultas `GET /eventos` e `GET /painel/resumo`. Ordem de lock da reatribuição alinhada para OS antes dos funcionários.
+- Validação em MySQL 8.0.46: 28/28 testes, 0 falhas na suíte completa dos Blocos 2 a 4. Nenhuma alteração em `frontend/` ou nos SQLs `001`–`003`.
+
 ## Bloco 3 — cadastros, endereços imutáveis e reatribuição de OS (concluído em 15/12/2026)
 - Clientes e funcionários com listagem, detalhe, criação, edição por ETag/If-Match, situação, senha administrativa, histórico financeiro C18/C19 e eventos C20 com snapshot.
 - Endereços compartilhados localizados por comparação nula-segura; edição troca apenas a FK, sem UPDATE ou DELETE de endereço.

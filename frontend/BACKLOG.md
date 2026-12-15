@@ -6,13 +6,13 @@
 | P006 | Permissões servidor | Back-end |
 | P008 | Endereços compartilhados | Integração |
 | P010 | Proteção de clientes vinculados | Integração |
-| P020 | Autor do diagnóstico | Integração |
-| P021 | Status no banco | Banco |
-| P022 | Motivo de reprovação | Banco |
-| C01 | Itens executados independentes | Banco |
-| C02 | Rascunhos | Banco |
-| C03 | Autorizações adicionais | Banco |
-| C04 | Autoria finalização | Banco |
+| P020 | Autor do diagnóstico | Concluído no Bloco 4 (28/28 em 15/12/2026) |
+| P021 | Status no banco | Concluído no Bloco 4 (API sobre trigger validada) |
+| P022 | Motivo de reprovação | Concluído no Bloco 4 (28/28 em 15/12/2026) |
+| C01 | Itens executados independentes | Concluído no Bloco 4 (28/28 em 15/12/2026) |
+| C02 | Rascunhos | Concluído no Bloco 4 (28/28 em 15/12/2026) |
+| C03 | Autorizações adicionais | Concluído no Bloco 4 (28/28 em 15/12/2026) |
+| C04 | Autoria finalização | Concluído no Bloco 4 (28/28 em 15/12/2026) |
 | C05 | Mudança de escopo sem acréscimo | Decisão futura |
 
 ## Integração: decisões aprovadas

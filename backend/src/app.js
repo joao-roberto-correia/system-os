@@ -14,6 +14,8 @@ import { createOrdensRouter } from './rotas/ordens.js';
 import { createClientesService } from './cadastros/clientes-service.js';
 import { createFuncionariosService } from './cadastros/funcionarios-service.js';
 import { createOrdensService } from './cadastros/ordens-service.js';
+import { createConsultasService } from './cadastros/consultas-service.js';
+import { createConsultasRouter } from './rotas/consultas.js';
 
 export async function createApp({
   config, pool, logger, clock = () => new Date(), passwords, extraRoutes,
@@ -55,7 +57,10 @@ export async function createApp({
     service: createFuncionariosService({ pool, passwords: passwordService }), middleware,
   }));
   api.use('/ordens-servico', createOrdensRouter({
-    service: createOrdensService({ pool }), middleware,
+    service: createOrdensService({ pool, clock }), middleware,
+  }));
+  api.use(createConsultasRouter({
+    service: createConsultasService({ pool }), middleware,
   }));
   if (extraRoutes) extraRoutes(api, middleware);
   app.use('/api/v1', api);

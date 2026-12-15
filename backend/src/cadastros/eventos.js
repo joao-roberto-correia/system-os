@@ -6,6 +6,15 @@ export const EVENTO = {
   FUNCIONARIO_ATUALIZADO: 'FUNCIONARIO_ATUALIZADO',
   FUNCIONARIO_SITUACAO: 'FUNCIONARIO_SITUACAO_ALTERADA',
   FUNCIONARIO_SENHA: 'FUNCIONARIO_SENHA_REDEFINIDA',
+  OS_ABERTA: 'OS_ABERTA',
+  OS_DADOS_ATUALIZADOS: 'OS_DADOS_INICIAIS_ATUALIZADOS',
+  OS_DIAGNOSTICO: 'OS_DIAGNOSTICO_SALVO',
+  OS_ORCAMENTO: 'OS_ORCAMENTO_SALVO',
+  OS_DECISAO: 'OS_ORCAMENTO_DECIDIDO',
+  OS_FINALIZACAO_RASCUNHO: 'OS_FINALIZACAO_RASCUNHO_SALVO',
+  OS_AUTORIZACAO: 'OS_AUTORIZACAO_ACRESCIMO',
+  OS_CONCLUIDA: 'OS_CONCLUIDA',
+  OS_ARQUIVADA: 'OS_ARQUIVADA',
   OS_RESPONSAVEL: 'OS_RESPONSAVEL_REATRIBUIDO',
 };
 
@@ -55,4 +64,18 @@ export async function autoriaDaPessoa(conn, coluna, id, tipos, tipoCriacao) {
   const criacao = rows.find((row) => row.tipo_evento === tipoCriacao) || null;
   const ultimo = rows[rows.length - 1] || null;
   return { criadoPor: autor(criacao), atualizadoPor: autor(ultimo || criacao) };
+}
+
+export async function autorDoUltimoEventoOs(conn, idOs, tipos) {
+  if (!Array.isArray(tipos) || tipos.length === 0) return null;
+  const placeholders = tipos.map(() => '?').join(',');
+  const [rows] = await conn.query(
+    `SELECT id_usuario, autor_snapshot
+       FROM eventos_sistema
+      WHERE id_os = ? AND id_usuario IS NOT NULL AND tipo_evento IN (${placeholders})
+      ORDER BY id_evento DESC
+      LIMIT 1`,
+    [idOs, ...tipos],
+  );
+  return rows[0] ? autor(rows[0]) : null;
 }

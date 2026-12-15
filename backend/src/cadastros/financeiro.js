@@ -2,7 +2,7 @@ const LIMITE_QUANTIDADE = 99_999_999n;
 const LIMITE_UNITARIO = 9_999_999_999n;
 const LIMITE_SUBTOTAL = 999_999_999_999n;
 
-function decimalParaCentavos(valor) {
+export function decimalParaCentavos(valor) {
   const texto = String(valor);
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(texto);
   if (!match) return null;
@@ -10,7 +10,7 @@ function decimalParaCentavos(valor) {
   return BigInt(match[1]) * 100n + BigInt(fracao);
 }
 
-function itensValidos(itens) {
+export function somaItensValidos(itens) {
   if (!Array.isArray(itens) || itens.length === 0) return null;
   const centavos = [];
   let total = 0n;
@@ -40,7 +40,7 @@ export function classificarFinancas(ordem, orcamento, itensOrcamento, finalizaca
   }
   if (finalizada) {
     if (orcamento?.status === 'Aprovado' && finalizacao?.estado === 'Concluida') {
-      const soma = itensValidos(itensExecucao);
+      const soma = somaItensValidos(itensExecucao);
       if (soma !== null) {
         if (soma > 0) return { situacao: 'executado', rotulo: 'Executado', valorCentavos: soma };
         return { situacao: 'cortesia', rotulo: 'Cortesia', valorCentavos: 0 };
@@ -49,7 +49,7 @@ export function classificarFinancas(ordem, orcamento, itensOrcamento, finalizaca
     return { situacao: 'valor_executado_indisponivel', rotulo: 'Valor executado indisponível', valorCentavos: null };
   }
   if (!orcamento) return { situacao: 'sem_orcamento', rotulo: 'Sem orçamento', valorCentavos: null };
-  const soma = itensValidos(itensOrcamento);
+  const soma = somaItensValidos(itensOrcamento);
   if (soma === null) return { situacao: 'valor_indisponivel', rotulo: 'Valor indisponível', valorCentavos: null };
   if (orcamento.status === 'Reprovado') {
     return { situacao: 'orcamento_reprovado', rotulo: 'Orçamento reprovado', valorCentavos: soma };
