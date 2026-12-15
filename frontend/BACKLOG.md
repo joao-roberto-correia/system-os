@@ -15,6 +15,17 @@
 | C04 | Autoria finalização | Banco |
 | C05 | Mudança de escopo sem acréscimo | Decisão futura |
 
+## Integração: decisões aprovadas
+| ID | Pendência | Situação |
+|---|---|---|
+| P025 | Validar SQL V3.0 em base descartável e separar correções em `002_revisao_v3_0.sql` | Concluído no Bloco 1 (29/29 em 15/12/2026) |
+| P026 | Login exclusivo por e-mail e troca obrigatória no primeiro acesso | Bloco 2 |
+| P027 | Redefinição administrativa de senha com senha temporária, revogação de sessões e auditoria | Bloco 2 |
+| P028 | Recuperação local do Administrador único por script CLI, sem senha mestra nem bypass | Bloco 2 |
+| P029 | Preservar a tela “Esqueceu sua senha?” orientando procurar o Administrador | Bloco 5 |
+| P030 | Desativar funcionário revogando sessões e tratar OS abertas por reatribuição explícita | Blocos 2 e 3 |
+| P031 | Recuperação autônoma de senha por e-mail | Futuro, sem implementação nesta fase |
+
 ## Front-end: inventário histórico
 | ID | Pendência | Situação |
 |---|---|---|

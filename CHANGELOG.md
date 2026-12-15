@@ -1,4 +1,9 @@
 # Histórico
+## Bloco 1 — validação do SQL V3.0 (concluído em 15/12/2026)
+- Execução local em MySQL 8.0.46, conforme retorno da equipe: `001` isolado com 26 regras atendidas e 3 falhas esperadas; `001` + `002` com 29/29 regras atendidas e 0 falhas.
+- Revisão `database/002_revisao_v3_0.sql` (SHA-256 `7d2d8899337399dc52cdbec23adf3763eebb04db2cd755287b6f2cdf739eddb2`): `codigo_os NOT NULL` com recusa prévia de registros nulos e filtro `estado = 'Concluida'` na view de execução. `001` permaneceu intacto (SHA-256 `643030f8b033b04ab0d7db4729509694883f3a6d7d0d09d95b6e3369b00904b1`).
+- `001_System_OS_Banco_V3_0_Workbench.sql` e o front-end permanecem intactos. Bloco 1 concluído; próximo passo é o Bloco 2.
+
 ## V1.13 (candidata)
 - Extração da persistência e dos estilos de impressão de UX.
 - Ajustes residuais C14/C17; validação visual pendente.

@@ -1,6 +1,6 @@
 # Plano de execução — integração da API
 
-Status: proposta para aprovação da equipe.  
+Status: Bloco 0 aprovado pela equipe; fluxo de senhas e preservação do SQL definidos.  
 Referência: front-end V2.0 homologado como demonstração e SQL V3.0 candidato, ainda não executado no MySQL.  
 Documentos de apoio deste bloco: [análise do SQL](ANALISE_SQL_V3_0.md), [auditoria da interface](AUDITORIA_UI_BLOCO_0.md) e [contrato da API](backend/CONTRACT_API.md).
 
@@ -13,7 +13,8 @@ O produto continua sendo o V2.0 homologado. A integração substitui a persistê
 | Interface | Preservar layout, densidade, cores, textos e as exceções já aceitas (C13 a C17). Não uniformizar as cores das etapas. |
 | Dinheiro | Centavos inteiros no JavaScript e no JSON; `DECIMAL` no MySQL. Proibido calcular dinheiro com ponto flutuante. Respeitar `budgetItemValid` e `Number.isSafeInteger`: quantidade 1–99.999.999; valor unitário até 99.999.999,99; subtotal até 9.999.999.999,99. |
 | Identidade | Usuário e funcionário vêm da sessão, nunca do corpo. O cliente não envia autoria, perfil, responsável de auditoria nem estado que só o servidor define. |
-| Contas | Uma conta por funcionário, criada e controlada pelo Administrador. Senha somente com hash robusto; `senha_hash` nunca sai do banco. |
+| Contas | Uma conta por funcionário, criada e controlada pelo Administrador. O identificador é um e-mail; telefone é opcional e não autentica. Senha somente com hash robusto; `senha_hash` nunca sai do banco. Conta criada ou redefinida exige troca de senha antes de operar. |
+| Recuperação | O Administrador redefine a senha de outro funcionário com uma temporária, revogando as sessões e auditando sem registrar a senha. Não há recuperação autônoma nesta fase. O Administrador único sem acesso usa script local no servidor. |
 | Permissões | Verificadas no servidor em cada operação. Administrador edita OS não encerradas; Padrão continua as próprias e consulta as demais; somente Administrador cadastra ou altera funcionários. |
 | Transação | Cada operação que altera dados, incluindo o evento de auditoria, ocorre em uma transação. Qualquer erro faz rollback de tudo. |
 | Concorrência | Bloquear a raiz antes de alterar dependentes com `SELECT ... FOR UPDATE`, em ordem fixa, e revalidar o estado depois do bloqueio. Trigger não substitui bloqueio. |
@@ -52,11 +53,11 @@ Cada agregado expõe versão opaca (ETag). A escrita exige `If-Match`; o servido
 
 **Limitação registrada:** não existe cópia do SQL V2.1 no repositório nem `frontend/README.md`; foram usados o `README.md` da raiz, os demais documentos e o SQL V3.0.
 
-### Bloco 1 — validar o SQL em base descartável
+### Bloco 1 — validar o SQL em base descartável (concluído em 15/12/2026)
 
 **Pré-condição:** achados e correções aprovados.
 
-**Atividade:** executar o SQL V3.0 em MySQL 8.0.46 descartável, criado do zero, sem dados reais e sem reutilizar banco de desenvolvimento. A base de trabalho não é produção. Testar:
+**Atividade:** executar o SQL V3.0 em MySQL 8.0.46 descartável, criado do zero, sem dados reais e sem reutilizar banco de desenvolvimento. A base de trabalho não é produção. O teste `database/test_schema_v3.js` cria uma base aleatória, reescreve somente o nome da base nas instruções de criação/uso, interpreta `DELIMITER` e remove a base ao final. O arquivo original não é alterado. Testar:
 
 - criação e recriação do schema, nomes, `CHECK`, unicidades, FKs, `ON UPDATE` e triggers;
 - cada transição de OS, diagnóstico, orçamento, decisão, rascunho, autorização, conclusão e arquivamento pelo caminho da API e por SQL direto, para conhecer o que o banco aceita além das regras;
@@ -66,7 +67,9 @@ Cada agregado expõe versão opaca (ETag). A escrita exige `If-Match`; o servido
 - views financeiras: orçamento sem itens, finalização em rascunho, reprovação encerrada e execução ausente;
 - restauração de backup em instância limpa e comparação dos dados.
 
-**Correções:** cada lacuna que exigir mudança de SQL será proposta separadamente, com efeito, teste e reversão, e só aplicada depois de autorização. A API continuará validando as mesmas regras mesmo quando o banco passar a garantir parte delas.
+**Correções:** preservar `database/001_System_OS_Banco_V3_0_Workbench.sql` como referência. Cada lacuna que exigir mudança de SQL será proposta separadamente, com efeito, teste e reversão, e entrará em `database/002_revisao_v3_0.sql` depois de autorização. Estão aprovadas para essa revisão, se confirmadas pelos testes, `codigo_os NOT NULL` e o filtro de `vw_execucao_totais` para `estado = 'Concluida'`. A API continuará validando as mesmas regras mesmo quando o banco passar a garantir parte delas.
+
+**Evidência registrada (15/12/2026):** execução local em MySQL 8.0.46 com `database/test_schema_v3.js`, conforme retorno da equipe: o `001` isolado atendeu 26 regras e apontou as 3 falhas esperadas (`codigo_os` anulável e `vw_execucao_totais` incluindo rascunho); o conjunto `001` + `002` passou com 29/29 regras atendidas e 0 falhas. Hashes SHA-256: `001` `643030f8b033b04ab0d7db4729509694883f3a6d7d0d09d95b6e3369b00904b1`; `002` `7d2d8899337399dc52cdbec23adf3763eebb04db2cd755287b6f2cdf739eddb2`. O teste não foi executado neste ambiente por ausência de servidor MySQL; os resultados são a execução local informada pela equipe. A revisão `002` contém somente as duas correções aprovadas: verificação que recusa `codigo_os` nulo antes do `NOT NULL` e recriação de `vw_execucao_totais` filtrando `estado = 'Concluida'`. O Bloco 1 está concluído; SQL aprovado para integração não significa publicado.
 
 **Saída:** relatório de execução com versão do servidor, comandos, resultados reais, falhas encontradas, patch aprovado e limitações. SQL aprovado para integração não significa publicado.
 
@@ -76,21 +79,21 @@ Cada agregado expõe versão opaca (ETag). A escrita exige `If-Match`; o servido
 
 **Pré-condição:** SQL do Bloco 1 aceito e escolha registrada de tecnologia, biblioteca de hash, armazenamento de sessão e implantação. Node/Express/mysql2 continuam sugestões até essa decisão.
 
-**Atividade:** estrutura mínima por ambiente, pool de conexões com usuário de banco de privilégio mínimo, configuração sem segredo em arquivo versionado, validação, envelope de erro, identificador de requisição e logs sem dados sensíveis. Implementar login real, logout, sessão, troca de senha, cookie, CSRF e limitação de tentativas. O usuário sai da conta pelo vínculo `usuario -> funcionario`; funcionário inativo não entra.
+**Atividade:** estrutura mínima por ambiente, pool de conexões com usuário de banco de privilégio mínimo, configuração sem segredo em arquivo versionado, validação, envelope de erro, identificador de requisição e logs sem dados sensíveis. Implementar login real por e-mail, logout, sessão, troca de senha, cookie, CSRF e limitação de tentativas. O usuário sai da conta pelo vínculo `usuario -> funcionario`; funcionário inativo não entra. Enquanto `deve_trocar_senha` estiver ativo, a sessão só consulta a si, troca a própria senha e sai. A redefinição administrativa gera temporária, revoga sessões do alvo e registra evento sem senha. O script `backend/scripts/reset-admin-senha.js` atende somente o Administrador único no servidor, sem rota nem autenticação alternativa.
 
-**Testes obrigatórios:** credencial inválida com resposta genérica; sessão expirada e revogada; CSRF ausente; acesso direto a recurso alheio; Padrão tentando criar ou editar funcionário; injeção em filtros; senha nunca presente em resposta ou log; conta inativa; troca de senha revogando sessões conforme decisão.
+**Testes obrigatórios:** credencial inválida com resposta genérica; sessão expirada e revogada; CSRF ausente; acesso direto a recurso alheio; Padrão tentando criar ou editar funcionário; injeção em filtros; senha nunca presente em resposta, argumento ou log; conta inativa; rotas operacionais bloqueadas até a troca obrigatória; troca da própria senha revogando as demais sessões; redefinição administrativa revogando todas as sessões do alvo; CLI recusando alvo que não seja Administrador e registrando a origem sem atribuir a ação ao usuário afetado.
 
 **Saída:** nenhuma operação protegida pode ser executada sem sessão e permissão válidas. Rotas de negócio podem ainda não existir.
 
 **Reversão:** desligar o serviço e remover segredos do ambiente de teste; não afeta a V2.0 local.
 
-**Decisão em aberto:** recuperação de senha fica fora até existir definição de envio e token de uso único. A tela demonstrativa atual não será ligada a um mecanismo improvisado.
+**Recuperação aprovada:** não há recuperação autônoma nesta fase. A tela “Esqueceu sua senha?” será preservada visualmente no Bloco 5, sem envio demonstrativo, e orientará procurar o Administrador. A recuperação por e-mail com token de uso único permanece no backlog para o futuro e não será ligada a um mecanismo improvisado.
 
 ### Bloco 3 — clientes, funcionários e endereços
 
 **Atividade:** implementar cadastros conforme o contrato. No mesmo agregado entram endereço, conta de funcionário, autoria e evento. Endereço equivalente é procurado com comparação nula-segura de todos os campos; se não existir, é inserido; a pessoa editada recebe a nova FK. Nunca há `UPDATE` nem exclusão automática de endereço. Não há rota para escolher endereço por id.
 
-Criar funcionário e conta é uma transação (Administrador apenas). Alterar dados não troca login nem senha; redefinição de senha é ação administrativa separada. Cargo determina nível: Técnico e Atendente são Padrão; Administrador exige nível Administrador. Desativar pessoa preserva OS, eventos e endereço. A opção “Excluir” da interface será substituída por desativação na integração, sem exclusão física.
+Criar funcionário e conta é uma transação (Administrador apenas). Alterar dados não troca login nem senha; redefinição de senha é ação administrativa separada, com temporária, revogação de sessões e evento. Cargo determina nível: Técnico e Atendente são Padrão; Administrador exige nível Administrador. Desativar funcionário revoga as sessões na mesma transação, impede novas atribuições e preserva OS, eventos e endereço. As OS não encerradas sob sua responsabilidade não são reatribuídas automaticamente: ficam pendentes e o Administrador as atribui a outro funcionário ativo por operação própria, bloqueada e auditada. A opção “Excluir” da interface será substituída por desativação, sem exclusão física.
 
 **Testes:** documento e login duplicados, inclusive em concorrência; CPF/CNPJ inválido; PF/PJ com campos exclusivos; troca de endereço preservando o antigo para outro cliente; complemento nulo; endereço compartilhado; edição concorrente; desativação com OS; autoria de criação e alteração após renomear o funcionário; legado sem autoria.
 
@@ -125,7 +128,7 @@ Regras específicas:
 
 **Atividade:** substituir gradualmente `dataStore` por um adaptador assíncrono, mantendo a V2.0 local como modo de referência. Cada tela trata carregamento, erro, validação por campo, sessão expirada, conflito 409/412 e tentativa novamente. Não há importação automática de `localStorage` nem alteração da chave `system-os`. A interface deixa de calcular regras que passam a ser do servidor, mas preserva a apresentação homologada. Ajustes de nomenclatura só ocorrem após aprovação dos achados do Bloco 0.
 
-**Homologação:** duas contas reais em navegadores distintos; permissões; concorrência; recuperação de sessão; bloqueio após encerrar; C18/C19 incluindo zero, `null` e rascunho; C20; filtros e paginação; impressão e responsividade contra a referência homologada; backup e restauração; teste de restauração com integridade de eventos, endereços e OS. Suítes do front-end e verificação de sintaxe devem passar quando houver alteração de front-end. Evidências de navegador, API e banco ficam juntas.
+**Homologação:** duas contas reais em navegadores distintos; permissões; concorrência; primeiro acesso com troca obrigatória; redefinição administrativa; bloqueio após encerrar; C18/C19 incluindo zero, `null` e rascunho; C20; filtros e paginação; impressão e responsividade contra a referência homologada; backup e restauração; teste de restauração com integridade de eventos, endereços e OS. A tela “Esqueceu sua senha?” mantém a apresentação, sem envio, e orienta o contato com o Administrador. Suítes do front-end e verificação de sintaxe devem passar quando houver alteração de front-end. Evidências de navegador, API e banco ficam juntas.
 
 **Saída:** aceite formal da equipe com limitações conhecidas. Publicação não faz parte automática deste bloco.
 

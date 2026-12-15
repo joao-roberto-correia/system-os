@@ -19,9 +19,11 @@ Este contrato descreve o que a API deve receber, devolver e garantir. Tecnologia
 
 ## 2. Sessão, CSRF e autorização
 
-O login cria sessão no servidor. O navegador recebe somente cookie `sysos_sid`, `HttpOnly`, `Secure` em HTTPS, `SameSite=Strict`, restrito ao caminho da API. O identificador de sessão não é aceito no corpo nem guardado em `localStorage`. Operações autenticadas que alteram estado exigem `X-CSRF-Token`, obtido ao criar ou consultar a sessão e mantido apenas em memória. A API é mesma origem; não há CORS aberto.
+O login cria sessão no servidor. O identificador de conta é sempre um e-mail; o campo mantém o nome `login` na API e em `usuario.login`, mas não aceita usuário arbitrário nem telefone. Telefone de funcionário é opcional e nunca autentica. O navegador recebe somente cookie `sysos_sid`, `HttpOnly`, `Secure` em HTTPS, `SameSite=Strict`, restrito ao caminho da API. O identificador de sessão não é aceito no corpo nem guardado em `localStorage`. Operações autenticadas que alteram estado exigem `X-CSRF-Token`, obtido ao criar ou consultar a sessão e mantido apenas em memória. A API é mesma origem; não há CORS aberto.
 
-A identidade é sempre `sessão -> usuario -> funcionario`. Cargo, nível e status do funcionário são lidos do cadastro a cada requisição, não ficam congelados na sessão: mudar o cargo altera a permissão na próxima chamada, e desativar bloqueia as chamadas seguintes. Conta de funcionário inativo é recusada no login com a mesma mensagem genérica de credencial inválida. Logout revoga a sessão. Troca de senha revoga as demais sessões do usuário. Redefinição administrativa revoga todas as sessões daquele funcionário.
+A identidade é sempre `sessão -> usuario -> funcionario`. Cargo, nível e status do funcionário são lidos do cadastro a cada requisição, não ficam congelados na sessão: mudar o cargo altera a permissão na próxima chamada, e desativar bloqueia as chamadas seguintes. Conta de funcionário inativo é recusada no login com a mesma mensagem genérica de credencial inválida. Logout revoga a sessão.
+
+Conta criada pelo Administrador e conta redefinida por ele nascem com `deve_trocar_senha` ativo. O login nesse estado cria apenas uma sessão limitada: antes da troca, a API permite consultar a própria sessão, trocar a própria senha e sair. Qualquer outra rota é recusada com `TROCA_SENHA_OBRIGATORIA` antes de ler ou alterar o recurso. A exigência não é contornada por cargo: um Administrador com troca pendente também não administra nem consulta dados de negócio. Troca da própria senha exige a atual, aplica a política, grava o novo hash, limpa a exigência e revoga as outras sessões, mantendo a sessão que fez a troca. Redefinição administrativa exige permissão e versão do cadastro, grava uma senha temporária no alvo, ativa a exigência e revoga todas as sessões desse funcionário. Nenhuma senha é devolvida pela API ou gravada em evento.
 
 | Recurso | Leitura | Criação/alteração |
 |---|---|---|
@@ -33,7 +35,9 @@ A identidade é sempre `sessão -> usuario -> funcionario`. Cargo, nível e stat
 | Eventos e painel | Qualquer funcionário autenticado | Sem escrita pública; eventos nascem das operações |
 | Históricos | Qualquer funcionário autenticado | Sem escrita |
 
-Permissão é verificada no servidor a cada ação. A resposta de detalhe pode trazer `permissoes` para a tela decidir o que exibir, mas isso não substitui a verificação.
+Permissão é verificada no servidor a cada ação. A resposta de detalhe pode trazer `permissoes` para a tela decidir o que exibir, mas isso não substitui a verificação. A tabela descreve o acesso depois de satisfeita a troca obrigatória de senha; durante essa exigência vale apenas o conjunto limitado descrito acima.
+
+Desativar funcionário revoga todas as suas sessões na mesma transação e o retira das atribuições disponíveis. As OS ainda não encerradas sob sua responsabilidade não são redistribuídas automaticamente: permanecem com o responsável histórico e ficam sinalizadas para tratamento. O Administrador pode atribuí-las, uma a uma, a outro funcionário ativo em rota própria, com bloqueio da OS, revalidação e evento. OS encerradas ou arquivadas não podem ser reatribuídas. A revogação invalida chamadas seguintes; uma operação concorrente que já tenha lido a sessão deve conferir novamente o status do funcionário sob a transação antes de confirmar a escrita.
 
 ## 3. Mapeamento SQL — API — front-end
 
@@ -183,7 +187,9 @@ Escrita de cliente usa os mesmos campos, sem `id`, `status`, datas e autoria. A 
 }
 ```
 
-Telefone é opcional. `nivel` é derivado no servidor e não é aceito na escrita. A criação recebe também `acesso: { "login": "...", "senhaInicial": "..." }`; os dois são obrigatórios e a conta nasce na mesma transação. O funcionário é criado `Ativo`; situação só muda pela rota própria. A senha inicial não é devolvida. Alteração de funcionário não altera login nem senha.
+Telefone é opcional. `nivel` é derivado no servidor e não é aceito na escrita. A criação recebe também `acesso: { "login": "nome@exemplo.com", "senhaInicial": "..." }`; o login é um e-mail e ambos são obrigatórios. A conta nasce na mesma transação, com hash da senha e troca obrigatória no primeiro acesso. O funcionário é criado `Ativo`; situação só muda pela rota própria. A senha inicial não é devolvida. Alteração de funcionário não altera login nem senha.
+
+A redefinição administrativa não pede nem aceita a senha atual do funcionário. Define uma senha temporária sujeita à mesma política, ativa `exigirTrocaSenha`, revoga todas as sessões do funcionário e registra o evento com o Administrador da sessão. A confirmação de digitação da temporária pertence à interface; o servidor recebe apenas a nova senha. A senha temporária não é devolvida nem registrada em log ou evento.
 
 ### 4.3 Ordem de serviço
 
@@ -278,12 +284,14 @@ A coluna “Erros próprios” complementa a tabela geral da seção 9. Todas as
 
 | Método e rota | Permissão | Corpo | Resposta | Observações |
 |---|---|---|---|---|
-| `POST /sessoes` | Pública | `{login, senha}` | 201 `{usuario:{id, funcionarioId, nome, login, cargo, nivel}, csrfToken}` + cookie | Credencial errada, conta inexistente ou inativa: 401 genérico. Limitação de tentativas: 429. |
-| `GET /sessoes/atual` | Autenticada | — | 200 `{usuario, csrfToken}` | Renova a leitura da sessão. |
-| `DELETE /sessoes/atual` | Autenticada | — | 204 | Revoga e limpa cookie. |
-| `POST /sessoes/senha` | Autenticada | `{senhaAtual, senhaNova}` | 204 | Confere a atual, aplica política, grava novo hash, zera exigência de troca e revoga as outras sessões. Senha atual errada: 401. |
+| `POST /sessoes` | Pública | `{login, senha}`, com `login` contendo um e-mail | 201 `{usuario:{id, funcionarioId, nome, login, cargo, nivel, exigirTrocaSenha}, csrfToken}` + cookie | Credencial errada, conta inexistente ou inativa: 401 genérico. Com troca pendente, a sessão nasce limitada. Limitação de tentativas: 429. |
+| `GET /sessoes/atual` | Autenticada | — | 200 `{usuario, csrfToken}` | Permitida também com troca pendente; informa `exigirTrocaSenha`. |
+| `DELETE /sessoes/atual` | Autenticada | — | 204 | Permitida com troca pendente. Revoga e limpa cookie. |
+| `POST /sessoes/senha` | Autenticada | `{senhaAtual, senhaNova}` | 204 | Permitida com troca pendente. Confere a atual, aplica política, grava novo hash, zera exigência de troca e revoga as outras sessões, mantendo esta. Senha atual errada: 401. |
 
-Não há rota de recuperação de senha neste contrato. Ela só será definida com envio e token seguros.
+Com troca pendente, essas três rotas autenticadas e o login são as únicas alcançáveis; a API não entrega dados do recurso pedido nas demais. Não há rota de recuperação autônoma nesta fase. A tela correspondente apenas orienta procurar o Administrador; recuperação por e-mail com token de uso único fica para definição futura.
+
+Para o Administrador único sem acesso, o procedimento é local: `backend/scripts/reset-admin-senha.js` roda no servidor, exige acesso às credenciais do banco e identifica um Administrador ativo, aplica a política de senha, ativa a troca obrigatória, revoga suas sessões e registra um evento de origem “recuperação local”. A senha é lida sem aparecer em argumentos, histórico de shell ou log. O script não cria sessão, não usa senha mestra e não é exposto por HTTP. O evento não atribui a ação ao Administrador afetado nem a outro usuário: a origem do sistema é distinta de autoria humana.
 
 ### 5.2 Clientes
 
@@ -306,8 +314,8 @@ Não existe `DELETE /clientes/{id}`. O cliente não escolhe `idEndereco`.
 | `POST /funcionarios` | Administrador | Funcionário + `acesso:{login, senhaInicial}` | 201 funcionário + ETag + `Location` | Transação: endereço, funcionário, usuário com hash, evento. Login/documento duplicado: 409. Senha nunca volta. |
 | `GET /funcionarios/{id}` | Autenticada | — | 200 funcionário + ETag | Sem `senha_hash`. |
 | `PUT /funcionarios/{id}` | Administrador | Dados completos, sem login, senha, nível ou status de ciclo de vida | 200 + ETag | Bloqueia funcionário e recalcula nível pelo cargo. Não altera conta. Evento. |
-| `PATCH /funcionarios/{id}/situacao` | Administrador | `{status:"Ativo"|"Inativo"}` | 200 + ETag | Bloqueia funcionário. Inativo não autentica, tem as sessões revogadas e não é oferecido para nova OS; histórico permanece. Evento. |
-| `POST /funcionarios/{id}/senha` | Administrador | `{senhaNova, exigirTroca:true}` | 204 + ETag | Bloqueia funcionário e exige `If-Match`. Define novo hash, revoga sessões e registra evento sem senha. |
+| `PATCH /funcionarios/{id}/situacao` | Administrador | `{status:"Ativo"|"Inativo"}` | 200 + ETag, com OS não encerradas pendentes de tratamento quando inativar | Bloqueia funcionário. Inativar revoga todas as sessões na transação, impede novas atribuições e não altera OS nem histórico. Não autentica nem é oferecido para nova OS. Evento. |
+| `POST /funcionarios/{id}/senha` | Administrador | `{senhaNova}` | 204 + ETag | Bloqueia funcionário e exige `If-Match`. Define senha temporária, ativa a troca obrigatória, revoga todas as sessões do funcionário e registra evento sem senha. A confirmação de digitação é feita na interface. |
 | `GET /funcionarios/{id}/historico-os` | Autenticada | `finalizadas=true|false`, paginação | 200 página de `{ordem, resumoFinanceiro}` | `finalizadas=true` é “Últimos Atendimentos”: somente Finalizada, inclusive arquivada; nunca rascunho. C19 igual a C18. |
 
 Não existe `DELETE /funcionarios/{id}`.
@@ -320,6 +328,7 @@ Não existe `DELETE /funcionarios/{id}`.
 | `POST /ordens-servico` | Autenticada | `{clienteId, responsavelId?, titulo, prioridade, problema, observacoes?, equipamento:{tipo, marca?, modelo?, serie?, conservacao}}` | 201 detalhe + ETag + `Location` | Responsável ausente é o funcionário da sessão; se informado, precisa estar ativo. Cliente ativo. Código gerado no servidor, sem colisão. Insere OS e equipamento na mesma transação; etapa 1, status Aberta. Evento. |
 | `GET /ordens-servico/{id}` | Autenticada | — | 200 detalhe + ETag | Inclui filhos e `permissoes`. |
 | `PUT /ordens-servico/{id}/dados-iniciais` | Responsável ou Administrador | `{titulo, prioridade, problema, observacoes, equipamento}` | 200 detalhe + ETag | Bloqueia OS. Só não encerrada. `clienteId`, `responsavelId` ou tentativa de mudá-los: 422. Não altera etapa. Evento das mudanças. |
+| `POST /ordens-servico/{id}/responsavel` | Administrador | `{responsavelId}` | 200 detalhe + ETag | Bloqueia OS e exige `If-Match`. Só não encerrada, com responsável atual inativo e destino ativo. Trata OS pendente após desativação sem alterar as demais; os dados iniciais continuam sem trocar responsável. Evento com responsável anterior e novo. |
 | `GET /ordens-servico/{id}/diagnostico` | Autenticada | — | 200 diagnóstico + ETag da OS, ou 404 | 404 de “não registrado” tem código próprio. |
 | `PUT /ordens-servico/{id}/diagnostico` | Responsável ou Administrador | `{descricao, solucaoProposta?}` | 200 diagnóstico + ETag da OS | Bloqueia OS. Permite criar na etapa 1 ou editar na etapa 2 com orçamento ausente/pendente. Primeira gravação avança a etapa para 2; não muda status. Bloqueado após decisão. Evento. |
 | `GET /ordens-servico/{id}/orcamento` | Autenticada | — | 200 orçamento + ETag da OS, ou 404 | Inclui totais em centavos por item, não só o total geral. |
@@ -422,7 +431,7 @@ Formato único:
 |---|---|---|---|
 | 400 | `REQUISICAO_INVALIDA` | JSON malformado, tipo incompatível, parâmetro inválido. | Aviso genérico; não reenviar automaticamente. |
 | 401 | `NAO_AUTENTICADO`, `CREDENCIAIS_INVALIDAS` | Sem sessão, sessão expirada, login inválido ou senha atual errada. | Login ou mensagem de credencial, sem revelar existência de conta. |
-| 403 | `SEM_PERMISSAO`, `CONTA_INATIVA`, `CSRF_INVALIDO` | Autenticado sem permissão, conta desativada durante a sessão ou token CSRF ausente/inválido. | Aviso de acesso; sessão inválida volta ao login, CSRF exige recarregar a sessão. |
+| 403 | `SEM_PERMISSAO`, `CONTA_INATIVA`, `TROCA_SENHA_OBRIGATORIA`, `CSRF_INVALIDO` | Autenticado sem permissão, conta desativada durante a sessão, troca de senha pendente em rota bloqueada ou token CSRF ausente/inválido. | Aviso de acesso; sessão inválida volta ao login, CSRF exige recarregar a sessão; troca pendente abre a alteração de senha. |
 | 404 | `NAO_ENCONTRADO`, `DIAGNOSTICO_NAO_REGISTRADO`, `ORCAMENTO_NAO_REGISTRADO`, `FINALIZACAO_NAO_REGISTRADA` | Recurso inexistente ou subrecurso ainda não criado. | Estado vazio, não erro global. |
 | 409 | `CONFLITO_DE_ESTADO` com `motivo`: `OS_ENCERRADA`, `ORCAMENTO_DECIDIDO`, `ORCAMENTO_JA_DECIDIDO`, `RASCUNHO_AUSENTE`, `AUTORIZACAO_ADICIONAL_NECESSARIA`, `AUTORIZACAO_DESATUALIZADA`, `OS_NAO_FINALIZADA`, `JA_ARQUIVADA`, `DOCUMENTO_DUPLICADO`, `LOGIN_DUPLICADO` | Estado atual não permite a operação, mesmo com versão atual. | Mostrar motivo, recarregar o recurso e oferecer ação possível. |
 | 412 | `VERSAO_DESATUALIZADA` | `If-Match` não corresponde ao estado atual. | Recarregar; preservar texto digitado quando possível; não sobrescrever automaticamente. |
@@ -435,14 +444,8 @@ Formato único:
 
 Autorização negada para editar OS de outro responsável usa 403. Os estados de negócio que impedem a ação usam 409, não 403. Validação de forma e regra de campo usa 422; JSON quebrado usa 400.
 
-## 10. Decisões que precisam de aprovação
+## 10. Decisões aprovadas e pontos ainda abertos
 
-1. **Permissão de arquivamento:** proposta restringir a Administrador. O front-end ainda não tem a ação.
-2. **Exclusão de cadastros:** confirmar que “Excluir” será substituído por desativação e que a API não terá `DELETE`.
-3. **Autoria:** confirmar eventos com snapshot em toda escrita e `null` para legado sem evento.
-4. **Telefone de funcionário:** opcional na API; o formulário atual precisará deixar de exigir no Bloco 5.
-5. **Documento de funcionário:** a API usa `documento.tipo`; confirmar o ajuste do formulário ou a derivação pelo documento informado.
-6. **Login:** confirmar que o valor de `usuario.login` pode ser o e-mail corporativo, como a tela atual sugere. Se houver logins que não sejam e-mail, a tela de login deverá pedir “usuário”, não “e-mail”.
-7. **Recuperação de senha:** fora deste contrato até haver envio e token de uso único.
-8. **Senha inicial:** confirmar a política mínima e se o Administrador entrega a senha por canal seguro fora do sistema.
-9. **Garantias adicionais no banco:** qualquer trigger, coluna de revisão de autorização ou `NOT NULL` de código só entra no Bloco 1 após aprovação e teste em base descartável.
+Aprovados no Bloco 0: arquivamento pelo Administrador; desativação sem `DELETE`; eventos com snapshot e autoria desconhecida para legado; telefone de funcionário opcional; documento determinado por `documento.tipo`; login exclusivamente por e-mail; troca obrigatória após criação ou redefinição; redefinição administrativa com revogação; recuperação local do Administrador único por CLI; tela de recuperação preservada sem envio, com recuperação autônoma futura; tratamento explícito das OS de funcionário inativado. O SQL original permanece intacto; as garantias adicionais aprovadas para estudo entram em arquivo de revisão depois do Bloco 1.
+
+Continuam abertos: política mínima de senha, forma segura de entrega das senhas temporárias fora do sistema e tecnologia da API, do hash, da sessão e da implantação. Qualquer outra garantia de banco além das correções já aprovadas precisa de proposta e teste próprios.
