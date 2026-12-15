@@ -1,0 +1,39 @@
+﻿ID;Verificação;Resultado;Evidência
+1.01;Seis arquivos de testes automatizados;Aprovado;"Node: 6/6, 0 falhas; sintaxe dos 12 JS da aplicação e dos seis testes conferida."
+1.02;Ausência de erros JavaScript;Aprovado;Nenhum erro de página/console registrado nas sessões de teste.
+1.03;Persistência dos dados da V1.14;Aprovado;"Mesma origem, URL e perfil; a base da V1.14 permaneceu idêntica após a troca e recarga."
+2.01;Sem orçamento;Aprovado;— | Sem orçamento. Comparado nos históricos PF/PJ e de funcionários.
+2.02;Pendente;Aprovado;R$ 123,79 | Orçado. Comparado nos históricos PF/PJ e de funcionários.
+2.03;Aprovado;Aprovado;R$ 123,79 | Aprovado. Comparado nos históricos PF/PJ e de funcionários.
+2.04;Reprovado pendente;Aprovado;R$ 123,79 | Orçamento reprovado. Comparado nos históricos PF/PJ e de funcionários.
+2.05;Finalizada aprovada;Aprovado;R$ 123,79 | Executado. Comparado nos históricos PF/PJ e de funcionários.
+2.06;Finalizada com acréscimo;Aprovado;R$ 137,06 | Executado. Comparado nos históricos PF/PJ e de funcionários.
+2.07;Finalizada reprovada;Aprovado;R$ 0,00 | Encerrada sem reparo. Comparado nos históricos PF/PJ e de funcionários.
+2.08;Cortesia;Aprovado;R$ 0,00 | Cortesia. Comparado nos históricos PF/PJ e de funcionários.
+2.09;Rascunho;Aprovado;R$ 123,79 | Aprovado. Comparado nos históricos PF/PJ e de funcionários.
+2.10;Legado sem dados financeiros;Aprovado;— | Valor executado indisponível. Comparado nos históricos PF/PJ e de funcionários.
+2.11;Aba Ordens de Serviço;Aprovado;Reuniu os nove cenários modernos por funcionário e conferiu o legado em base independente.
+2.12;Aba Últimos Atendimentos;Aprovado;"Exibiu somente as quatro OS modernas finalizadas por funcionário; os legados encerrados também apareceram."
+2.13;Natureza dos valores;Aprovado;Rótulos discriminam Orçado, Aprovado, Orçamento reprovado, Executado, Encerrada sem reparo, Cortesia e ausência de dados.
+2.14;Coerência com cliente e detalhamento;Aprovado;"Mesmos montantes e rótulos nos históricos; valores confrontados com as seções ou o resumo do detalhamento."
+2.15;Valores com centavos;Aprovado;"R$ 123,45 + 2 × R$ 0,17 = R$ 123,79; execução com acréscimo de R$ 13,27 totalizou R$ 137,06."
+2.16;Paginação e acesso ao detalhamento;Aprovado;"Aba geral e histórico do cliente navegaram ida/volta entre duas páginas (5 e 4 OS); “Ver OS” abriu o registro nas duas abas e no cliente."
+3.01;Cadastrar cliente como Administrador;Aprovado;Perfil e evento: Administrador OS.
+3.02;Editar cliente como Administrador;Aprovado;Perfil e evento: Administrador OS, com nova data/hora.
+3.03;Cadastrar cliente como Padrão;Aprovado;Perfil e evento: Técnico OS.
+3.04;Editar cliente como Padrão;Aprovado;Perfil e evento: Técnico OS. Um registro antes editado pelo Admin também passou a identificar corretamente o Padrão após novo salvamento.
+3.05;Data e autoria no perfil do cliente;Aprovado;Data/hora de atualização e autor compatíveis com cada salvamento.
+3.06;Comparar autoria do cliente com Eventos do Sistema;Aprovado;Autor, tipo de evento e data/hora cruzados com as operações correspondentes.
+3.07;Cadastrar funcionário como Administrador;Aprovado;Perfil e evento: Administrador OS.
+3.08;Editar funcionário como Administrador;Aprovado;Perfil e evento: Administrador OS, com nova data/hora.
+3.09;Data e autoria no perfil do funcionário;Aprovado;Campo Última atualização e identificação do Admin conferidos.
+3.10;Comparar autoria do funcionário com Eventos do Sistema;Aprovado;Evento correspondente confirmou o mesmo autor e horário.
+3.11;Bloqueio de edição de funcionários pelo Padrão;Aprovado;"Botão ausente; acesso à rota administrativa do próprio aplicativo redirecionou à lista e exibiu aviso; dados intactos."
+3.12;Persistência após recarregar;Aprovado;Cliente e funcionário preservaram dados, data e autor após recarregamento.
+3.13;Legados sem autoria;Aprovado;Cliente e funcionário demonstrativos sem data/autor continuaram com traço, sem nome acrescentado.
+4.01;C18 nos históricos PF e PJ;Aprovado;Nove cenários atuais por tipo e, em base legada independente, um registro sem dados financeiros em cada tipo.
+4.02;Fluxos de aprovação e reprovação;Aprovado;Aprovação e reprovação completas no desktop e no celular emulado, inclusive encerramento.
+4.03;Preservação do orçamento original;Aprovado;Itens e valores do orçamento permaneceram idênticos após rascunho, encerramento e acréscimo autorizado.
+4.04;Impressão em PDF A4;Aprovado;"Cinco PDFs A4: 1/1/2/2/5 páginas; valores, conteúdo, margens e restauração das seções conferidos."
+4.05;Responsividade desktop e mobile em emulação;Aprovado;"Desktop em 1440×1024, 1440×900, 1366×768 e 1024×768; toque em 390×844 e 360×800. Listagens, perfis e fluxos conferidos."
+4.06;Integridade na atualização V1.14 → V1.14.1;Aprovado;5 clientes, 12 funcionários, 26 OS e 7 eventos idênticos ao trocar a versão e recarregar. Rascunho de R$ 125,00 retomado.

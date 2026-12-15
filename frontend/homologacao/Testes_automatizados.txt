@@ -1,0 +1,44 @@
+v24.24.0
+1c2c378f336eb0a7a6616cebea7c0617d61d34abe30d787c12d8e79c9c3ce9ad  input1141/System_OS_Frontend_V1_14_1.zip
+8441516ecbde2d5fd21d03973027a522c50937e141aba6834c45ed53f88e6597  input114/System_OS_Frontend_V1_14.zip
+Persistência, perfil PJ, totais em centavos e escape: OK
+✔ tests/architecture.test.js (103.913531ms)
+Helpers e seed: OK
+✔ tests/consistencia.test.js (110.068236ms)
+C14–C17: markup, menu state, print visibility/state and toast CSS OK
+✔ tests/correcoes.test.js (121.903973ms)
+C19: 8 cenários e abas; C20: autoria, perfil, evento e restrição: OK
+✔ tests/final-review.test.js (127.148734ms)
+Persistência, perfil PJ, totais em centavos e escape: OK
+C18: oito cenários aprovados
+✔ tests/history.test.js (113.684318ms)
+UX: routes, guards, detail rendering and table labels OK
+✔ tests/ux.test.js (130.480565ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.671311
+
+--- Sintaxe ---
+OK js/views.js
+OK js/ordens.js
+OK js/core.js
+OK js/storage.js
+OK js/finalizacao.js
+OK js/actions.js
+OK js/app.js
+OK js/clientes.js
+OK js/consistencia.js
+OK js/ux.js
+OK js/funcionarios.js
+OK js/orcamentos.js
+OK tests/architecture.test.js
+OK tests/consistencia.test.js
+OK tests/correcoes.test.js
+OK tests/ux.test.js
+OK tests/final-review.test.js
+OK tests/history.test.js

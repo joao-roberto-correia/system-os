@@ -1,0 +1,43 @@
+tests/architecture.test.js
+Persistência, perfil PJ, totais em centavos e escape: OK
+tests/consistencia.test.js
+Helpers e seed: OK
+tests/correcoes.test.js
+C14–C17: markup, menu state, print visibility/state and toast CSS OK
+tests/final-review.test.js
+C19: 8 cenários e abas; C20: autoria, perfil, evento e restrição: OK
+tests/history.test.js
+Persistência, perfil PJ, totais em centavos e escape: OK
+C18: oito cenários aprovados
+tests/ux.test.js
+UX: routes, guards, detail rendering and table labels OK
+Sintaxe OK
+js/finalizacao.js: OK
+js/views.js: OK
+js/ux.js: OK
+js/funcionarios.js: OK
+js/clientes.js: OK
+js/app.js: OK
+js/consistencia.js: OK
+js/actions.js: OK
+js/core.js: OK
+js/storage.js: OK
+js/ordens.js: OK
+js/orcamentos.js: OK
+css/ordens.css: OK
+css/base.css: OK
+css/print.css: OK
+css/clientes.css: OK
+css/design-system.css: OK
+css/ux.css: OK
+css/refinement.css: OK
+css/polish.css: OK
+tests/final-review.test.js: OK
+tests/correcoes.test.js: OK
+tests/architecture.test.js: OK
+tests/history.test.js: OK
+tests/ux.test.js: OK
+tests/consistencia.test.js: OK
+assets/recovery.png: OK
+assets/recovery.svg: OK
+index.html: OK

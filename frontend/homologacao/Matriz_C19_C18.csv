@@ -1,0 +1,11 @@
+﻿Cenário;Valor;Rótulo;Presente em Últimos Atendimentos
+Sem orçamento;—;Sem orçamento;Não: OS não finalizada
+Pendente;R$ 123,79;Orçado;Não: OS não finalizada
+Aprovado;R$ 123,79;Aprovado;Não: OS não finalizada
+Reprovado pendente;R$ 123,79;Orçamento reprovado;Não: OS não finalizada
+Finalizada aprovada;R$ 123,79;Executado;Sim
+Finalizada com acréscimo;R$ 137,06;Executado;Sim
+Finalizada reprovada;R$ 0,00;Encerrada sem reparo;Sim
+Cortesia;R$ 0,00;Cortesia;Sim
+Rascunho;R$ 123,79;Aprovado;Não: OS não finalizada
+Legado sem dados financeiros;—;Valor executado indisponível;Sim

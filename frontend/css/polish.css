@@ -1,0 +1,65 @@
+/* V1.2.1: acabamento e adaptação ao espaço disponível. */
+:root { --radius-card: 12px; --radius-field: 9px; --space-page: 40px; }
+.panel { border-radius: var(--radius-card); }
+input, select, textarea { border-radius: var(--radius-field); }
+.brand { font-weight: 600; }
+.auth-copy { max-width: 480px; }
+.auth-left .brand { position: static; align-self: flex-start; }
+.auth-left { display: grid; grid-template-rows: auto 1fr auto; align-items: center; gap: 24px; }
+.auth-left .auth-copy { align-self: center; transform: none; }
+.auth-footer { position: static; }
+.recovery-art { width: 380px; margin-top: clamp(20px, 5vh, 52px); }
+.recovery .auth-left { grid-template-rows: auto 1fr; }
+.recovery .auth-copy { padding-bottom: 12px; }
+aside footer .logout { display: flex; align-items: center; gap: 12px; width: 100%; background: transparent; color: #94a3b8; padding: 12px 8px; margin-top: 8px; font-size: 13px; border: 0; }
+aside footer .logout:hover { background: #ffffff12; color: white; }
+aside .nav.active { background: #ffffff12; color: white; }
+.dash-stats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(16px, 3vw, 48px); }
+.stat-card { min-width: 0; height: auto; min-height: 140px; }
+.quick-card { height: auto; min-height: 110px; }
+.dash-table { margin-left: 0; padding-bottom: 12px; }
+.dash-table table { min-width: 660px; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 12px; text-align: center; color: #1e293b; }
+.empty-state > .ico { width: 32px; height: 32px; color: var(--muted); }
+.empty-state small { font-weight: 400; }
+.empty-state .primary { margin-top: 4px; }
+.empty-row td { border-bottom: 0; }
+@media (min-width: 851px) and (max-height: 850px) {
+ .auth-left { padding: 32px 40px; gap: 16px; }
+ .auth-card { min-height: 0; padding: 36px 40px 48px; }
+ .recovery .auth-card { min-height: 0; }
+ .recovery-art { width: min(100%, 320px, 38vh); margin-top: 24px; }
+ .dashboard { padding-top: 4px; }
+ .dash-stats { margin: 20px 0 26px; }
+ .stat-card { min-height: 112px; padding: 14px 20px; }
+ .stat-card .stat { margin: 7px 0; }
+ .quick { margin: 16px 0 26px; }
+ .quick-card { min-height: 88px; }
+ .round-icon { width: 48px; height: 48px; }
+ .dash-table { margin-top: 12px; }
+}
+@media (min-width:851px) and (max-width:1100px) {
+ aside { width: 220px; padding: 20px; overflow-y: auto; }
+ main { margin-left: 220px; }
+ article, header { padding-left: 20px; padding-right: 20px; }
+ .quick { gap: 12px; }
+ .quick-card b { font-size: 16px; }
+ .auth-left { padding: 30px; }
+ .auth-card { padding: 30px; }
+}
+@media (max-width:850px) {
+ .auth-left { display: none; }
+ .auth-right { padding: 20px; }
+ .auth-card, .recovery .auth-card { padding: 28px; }
+ aside { gap: 8px; }
+ aside .brand { width: 100%; }
+ aside footer { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+ aside footer .logout { width: auto; margin: 0; }
+ .dash-stats { grid-template-columns: 1fr; gap: 12px; margin: 20px 0 28px; }
+ .quick { margin: 16px 0 28px; gap: 12px; }
+ .header-tools { width: 100%; }
+ .global-search { flex: 1; width: auto; }
+ .dashboard > .row { flex-wrap: wrap; }
+ .quick-card b { font-size: 17px; }
+ .quick-card small { font-size: 13px; }
+}

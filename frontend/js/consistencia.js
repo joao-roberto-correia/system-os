@@ -1,0 +1,12 @@
+// V1.10: helpers de apresentação e validação.
+function formatDateTime(v){const d=v?new Date(v):null;return d&&!isNaN(d.getTime())?d.toLocaleString('pt-BR'):'—';}
+function localDateKey(v){const d=new Date(v);return v&&!isNaN(d.getTime())?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';}
+function dateOrder(r){return Date.parse(r.abertura)||0;}
+function parseBRDate(v){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v.trim());if(!m)return '';const k=`${m[3]}-${m[2]}-${m[1]}`;const d=new Date(k+'T12:00:00');return localDateKey(d)===k?k:'';}
+function parseMoney(v){v=v.trim();if(!/^\d+(?:[,.]\d{1,2})?$/.test(v))return NaN;const [a,b='']=v.replace(',','.').split('.');const c=Number(a)*100+Number(b.padEnd(2,'0'));return Number.isSafeInteger(c)?c:NaN;}
+function fieldError(el,msg){if(!el)return;el.classList.toggle('invalid',!!msg);el.setAttribute('aria-invalid',String(!!msg));const box=el.closest('.field')||el.closest('td');if(!box)return;let e=box.querySelector('.error');if(!e&&!msg)return;if(!e){e=document.createElement('span');e.className='error';box.append(e);}e.textContent=msg;}
+function clearSummary(k){const e=document.getElementById(k);if(e)e.textContent='';}
+function markBudgetItems(){const items=budgetRead();document.querySelectorAll('#budget-items tr').forEach((tr,i)=>{const x=items[i];fieldError(tr.querySelector('.b-desc'),!x.desc||x.desc.length>500?'Informe a descrição.':'');fieldError(tr.querySelector('.b-q'),!Number.isInteger(x.q)||x.q<1||x.q>99999999?'Quantidade inválida.':'');fieldError(tr.querySelector('.b-v'),!Number.isSafeInteger(x.centavos)||x.centavos<0||x.centavos>9999999999||budgetSubtotal(x)>999999999999?'Valor inválido.':'');});}
+function stageBlock(r,label){return !r?'OS não encontrada.':!canEditOS(r)?osEditBlock(r):label+' indisponível na etapa ou situação atual.';}
+for(const type of ['input','change'])document.addEventListener(type,e=>{const el=e.target;if(!el.matches('input,textarea,select'))return;fieldError(el,'');if(el.id==='final-authorized'||el.id==='final-reason'||el.closest('#final-form')){clearSummary('final-error');if(el.id==='final-authorized')fieldError(document.getElementById('final-reason'),'');}if(el.closest('#budget-form'))clearSummary('budget-error');if(el.closest('#budget-decision'))clearSummary('budget-decision-error');});
+document.addEventListener('focusout',e=>{if(e.target.matches('.b-v')){const c=parseMoney(e.target.value);if(Number.isSafeInteger(c))e.target.value=(c/100).toFixed(2).replace('.',',');}});

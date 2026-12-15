@@ -1,0 +1,56 @@
+# Histórico
+## V1.13 (candidata)
+- Extração da persistência e dos estilos de impressão de UX.
+- Ajustes residuais C14/C17; validação visual pendente.
+- Testes de perfil PJ, armazenamento, escape e totais.
+- Sem alterações SQL ou de regras operacionais.
+
+## V1.11.1 — homologada
+- C13: largura mínima específica e distribuição fixa das colunas nas tabelas editáveis; ações visíveis como objetivo em 1440 px.
+- Sem alterações de JavaScript, SQL ou armazenamento.
+- V1.11 aprovada com ressalva C13 (23 de 24 testes integralmente aprovados). 
+## V1.11 — aguardando homologação
+- Camada CSS compartilhada, indicadores semânticos, progresso conectado e comparação financeira.
+- Ajustes de contraste, formulários, tabelas, botões, cards e confirmações.
+- Sem mudança nas regras de negócio, SQL ou armazenamento.
+- Testes Node executados; homologação visual e regressão no navegador pendentes.
+## V1.10 — homologada
+- Datas estruturadas para novas OS e seed; filtro DD/MM/AAAA; ordenação cronológica.
+- Seed com diagnóstico, orçamento e finalização coerentes para etapas avançadas.
+- Toast único; mensagens de acesso por motivo; paginação vazia sem controles.
+- Entrada monetária com vírgula ou ponto decimal, sem separador de milhares; centavos inteiros.
+- Validação local dos itens e limpeza de mensagens residuais.
+- Revisão CPF/CNPJ numéricos e limpeza do documento ao mudar tipo de cliente.
+- Sem alteração SQL, sem sobrescrever registros existentes.
+- Testes Node de helpers e sintaxe; homologação de navegador pendente.
+## V1.9.1
+- Recálculo e invalidação de autorização após remoção de itens. Ressalva visual de mensagem residual.
+
+## V1.12
+- Navegação direta à etapa autorizada, consulta secundária, detalhamento expansível e impressão A4.
+- Compactação desktop, menu mobile, tabelas em cards e controles adaptados ao toque.
+- Sem mudanças nas regras financeiras, persistência ou SQL. Homologação visual e operacional pendente.
+
+## V1.12.1 — aguardando reteste
+- C14: ação secundária por ícone acessível no desktop; texto mantido no mobile.
+- C15: toast informativo não intercepta interações.
+- C16: fechamento explícito do menu em todas as opções.
+- C17: omissão de etapas sem registro na impressão, redução de espaçamentos e duplicações, preservação do estado expansível.
+- Sem alteração de SQL, persistência ou regras operacionais.
+
+## V1.13.1
+C14: distribuição proporcional das colunas em resolução reduzida. C18: histórico exibe orçamento pendente/aprovado/reprovado ou execução concluída; reprovação encerrada e cortesia exibem zero; ausência de dados não equivale a zero. Rascunhos não substituem valores aprovados. Sem alteração de armazenamento.
+
+## V1.14
+- Congelamento funcional da V1.13.1; atualização documental e checklist HG01–HG14.
+- C14, C18, P011 e P013 registrados como homologados conforme relatório anterior.
+- P023 e P024 pendentes de validação real.
+
+## V1.14.1
+- C19: valores e natureza financeira nas duas abas do histórico de funcionários.
+- C20: autoria da sessão nos cadastros de clientes e funcionários; exibição no perfil de funcionário.
+- P023/P024 retirados do escopo ativo por decisão do responsável.
+- Sem migração de dados ou alteração de regras financeiras.
+
+## V2.0 — 14/12/2026
+Consolidação documental da V1.14.1 homologada (38/38). Nenhuma alteração funcional, visual, de dados ou SQL. P023/P024 fora do escopo.

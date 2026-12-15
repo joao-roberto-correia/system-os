@@ -1,0 +1,5 @@
+# Arquitetura V1.13
+Aplicação estática com scripts clássicos carregados na ordem de index.html. storage.js encapsula leitura e gravação JSON; core.js mantém seed, estado db, componentes e helpers. views.js e módulos de clientes, funcionários, ordens, orçamento e finalização geram telas; actions.js trata operações; consistencia.js acrescenta validações; ux.js trata navegação e impressão; app.js inicializa e roteia. CSS mantém a cascata histórica, com regras de impressão UX em print.css. Não há servidor. A futura API exigirá operações assíncronas, tratamento de falhas e autorização no servidor; o adaptador atual não resolve isso sozinho.
+
+## Consolidação V2.0
+Código funcional idêntico à V1.14.1. Homologação relatada: 38/38 verificações, seis suítes aprovadas. C19 reutiliza a regra financeira C18; C20 registra a identidade demonstrativa da sessão em clientes e funcionários, sem reatribuir legados. As limitações de servidor e persistência permanecem. Observações de versões anteriores acima são históricas.

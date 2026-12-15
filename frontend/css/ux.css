@@ -1,0 +1,41 @@
+/* V1.12: compact desktop, touch-friendly mobile, A4 printing. */
+.mobile-menu,.nav-overlay,.print-heading{display:none}.os-list-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.os-list-actions button{white-space:nowrap}.ux-section{padding:0!important}.ux-section summary{cursor:pointer;font-weight:600;padding:15px 18px;color:var(--primary)}.ux-section-body{padding:0 18px 16px;min-width:0}.ux-details .grid{gap:4px 16px}.ux-details .os-info p{margin-bottom:6px}.ux-toolbar{margin-bottom:8px}.ux-details .steps{margin:0}.scroll td{overflow-wrap:anywhere}.scroll:not(:has(.budget-table)) td,.scroll:not(:has(.budget-table)) th{padding:6px 8px}.os-module .field{margin-bottom:8px}.os-module h2{margin:9px 0}.os-module hr{margin:12px 0}.os-module .actions{margin:10px 0}.diagnosis-module textarea{min-height:105px}.budget-totals{margin:10px 0;padding:8px}.os-pagination{padding:10px 0}.client-list #client-results,.client-list.panel{min-height:0}.client-module .panel{min-width:0}.os-filters>*{min-width:0}.os-module .row>div:last-child{flex-shrink:1}
+@media(max-width:850px){.mobile-menu{display:flex;align-items:center;gap:12px;width:100%;background:#111827;color:white;border:0;border-radius:0;min-height:48px;text-align:left;position:sticky;top:0;z-index:21}.mobile-menu span{font-size:14px}#main-nav{display:none;position:fixed;inset:48px auto 0 0;width:min(290px,85vw);overflow:auto;z-index:22;flex-direction:column;flex-wrap:nowrap;padding:18px;gap:8px}#main-nav.nav-open{display:flex}#main-nav .brand{display:none}#main-nav footer{display:block;margin-top:auto}#main-nav button{min-height:44px}.nav-overlay.visible{display:block;position:fixed;inset:48px 0 0;background:#11182780;border:0;border-radius:0;z-index:20}main{margin:0;min-width:0}header{height:auto;padding:12px 16px}article{padding:10px 12px 24px}.os-two,.os-filters,.grid,.two,.client-form .four,.profile-columns,.diagnosis-layout{grid-template-columns:minmax(0,1fr)}.row{flex-wrap:wrap}.row>*{min-width:0}.actions{flex-wrap:wrap}.actions button{flex:1 1 auto}.client-module .panel{padding:12px}.ux-section-body{padding:0 12px 12px}.client-total{min-width:0}.profile-person{flex-wrap:wrap}.profile-person h1{overflow-wrap:anywhere}.client-list td:last-child{white-space:normal}.client-module .scroll,.dash-table{overflow:visible}.scroll table,.client-module .scroll table,.dash-table table,.client-profile .profile-history table,.employee-module .profile-history table,.os-module.budget-module .scroll>table.budget-table{display:block;min-width:0;width:100%;table-layout:auto}.scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.scroll tbody{display:grid;gap:10px}.scroll tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--border);border-radius:9px;padding:8px;background:white}.scroll td,.scroll:not(:has(.budget-table)) td,.budget-module .budget-table td{display:grid;grid-template-columns:minmax(85px, .75fr) minmax(0,1.25fr);gap:8px;align-items:center;text-align:left!important;width:auto!important;min-width:0!important;padding:6px;border:0;white-space:normal;overflow-wrap:anywhere}.scroll td:before{content:attr(data-label);font-size:12px;font-weight:600;color:var(--muted)}.scroll td:last-child{grid-template-columns:1fr}.scroll td:last-child:before,.scroll .empty-row td:before{display:none}.scroll .empty-row td{display:block}.scroll td button,.budget-module .budget-table td:last-child button,button{min-height:44px}.budget-module .budget-table input,.budget-module .budget-table select,input,select,textarea,.client-form input,.client-form select,.client-form textarea{font-size:16px;min-height:44px}.budget-module .budget-table td:last-child button{width:100%}.steps{gap:4px}.steps>div{min-width:0;font-size:10px;overflow-wrap:anywhere}.steps>div:after{display:none}.toast{right:12px;bottom:12px;max-width:calc(100vw - 24px)}.auth-right{padding:12px}.auth-card,.recovery .auth-card{padding:22px}.confirmation-label{align-items:flex-start}.confirmation-label input{min-height:20px}.financial-comparison{grid-template-columns:1fr}.os-list-actions{width:100%}.os-list-actions button{flex:1 1 auto}.global-search{min-width:0}.employee-tabs{flex-wrap:wrap}.client-heading{min-width:0}.client-heading h2{overflow-wrap:anywhere}}
+
+.ux-filter summary{cursor:pointer;color:var(--primary);font-weight:600;margin-bottom:8px}@media(min-width:851px){.ux-filter summary{display:none}}
+/* V1.12.1 — targeted usability corrections. */
+.toast{pointer-events:none;overflow-wrap:anywhere}
+#os-results .os-view-action{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#os-results .os-view-action svg{width:16px;height:16px;flex:none}
+@media screen and (min-width:851px){
+ #os-results .os-list-actions{flex-wrap:nowrap;gap:4px}
+ #os-results .os-list-actions button{padding:6px 8px;min-height:32px;font-size:11px}
+ #os-results .os-view-action{width:32px;padding:6px;flex:none}
+ #os-results .os-view-action span{display:none}
+ #os-results td:last-child{width:148px;white-space:nowrap}
+}
+@media screen and (max-width:850px){.toast{bottom:max(12px,env(safe-area-inset-bottom));padding:10px 14px;font-size:13px;max-width:calc(100vw - 24px)}}
+
+
+/* C14: reserve action and badge widths; wrap only descriptive fields. */
+@media screen and (min-width:851px) and (max-width:1100px){
+ article:has(#os-results){padding-left:12px;padding-right:12px}
+ .panel:has(#os-results){padding-left:10px;padding-right:10px}
+ #os-results .scroll table{min-width:0;width:100%;table-layout:fixed}
+ #os-results th,#os-results td{padding:5px 3px;overflow-wrap:normal}
+ #os-results th:nth-child(1){width:13%}
+ #os-results th:nth-child(2){width:12%}
+ #os-results th:nth-child(3){width:11%}
+ #os-results th:nth-child(4){width:12%}
+ #os-results th:nth-child(5){width:10%}
+ #os-results th:nth-child(6){width:13%}
+ #os-results th:nth-child(7){width:13%}
+ #os-results th:nth-child(8),#os-results td:last-child{width:16%}
+ #os-results td:nth-child(-n+4){overflow-wrap:anywhere}
+ #os-results .pill,#os-results .history-tag{white-space:normal;overflow-wrap:normal;padding:3px 4px;font-size:10px}
+ #os-results .os-list-actions{gap:3px;flex-wrap:wrap}
+ #os-results .os-list-actions button,#os-results td:last-child>button{padding:5px 4px;font-size:10px;max-width:100%;white-space:normal}
+ #os-results .os-view-action{width:26px;min-width:26px}
+}
+.history-os-value{display:flex;flex-direction:column;gap:3px;min-width:0}
+.history-os-value small{color:var(--muted);font-size:11px;white-space:normal}

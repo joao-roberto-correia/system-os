@@ -1,0 +1,8 @@
+﻿Operação;Perfil;Data e hora (Fortaleza);Autor conferido no perfil e no evento
+01_clientes_Criacao_Admin;Pessoa Fictícia C20 Admin;10/12/2026, 10:00;Administrador OS
+02_clientes_Edicao_Admin;Pessoa Fictícia C20 Admin;10/12/2026, 11:00;Administrador OS
+03_funcionarios_Criacao_Admin;Funcionário fictício para migração V113;10/12/2026, 12:00;Administrador OS
+04_funcionarios_Edicao_Admin;Funcionário fictício para migração V113;10/12/2026, 13:00;Administrador OS
+05_clientes_Criacao_Padrao;Pessoa Fictícia C20 Padrao;11/12/2026, 09:00;Técnico OS
+06_clientes_Edicao_Padrao;Pessoa Fictícia C20 Padrao;11/12/2026, 10:00;Técnico OS
+07_clientes_Edicao_Padrao;Pessoa Fictícia C20 Admin;11/12/2026, 11:00;Técnico OS

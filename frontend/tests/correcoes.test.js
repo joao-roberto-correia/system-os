@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const handlers={},classes=new Set(['nav-open']);let expanded='true',overlay=true,focused=0;
+const nav={classList:{contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)}};
+const button={offsetWidth:40,setAttribute:(k,v)=>expanded=v,focus:()=>focused++};
+const sections=[{open:false},{open:true}];
+const document={querySelector:s=>s==='#main-nav'?nav:s==='.mobile-menu'?button:s==='.nav-overlay'?{classList:{toggle:(k,v)=>overlay=v}}:null,querySelectorAll:()=>sections,addEventListener:()=>{}};
+const ctx=vm.createContext({document,window:{addEventListener:(k,v)=>handlers[k]=v},localStorage:{getItem:()=>null,setItem:()=>{}},sessionStorage:{getItem:()=> 'admin'},console});
+for(const f of ['storage','core','views','clientes','funcionarios','ordens','orcamentos','finalizacao','consistencia','ux'])vm.runInContext(fs.readFileSync('js/'+f+'.js','utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert(run(`db.os.filter(r=>continuationRoute(r)).every(r=>osListActions(r).includes('aria-label="Ver detalhes"'))`));
+assert(run(`osDetails({...db.os[0],diagnostico:'',orcamento:null,finalizacao:null,solucao:''}).match(/print-omit/g).length===3`));
+run('toggleMobileNav(false)');assert(!classes.has('nav-open'));assert.equal(expanded,'false');assert.equal(overlay,false);assert.equal(focused,1);run('toggleMobileNav(false)');assert.equal(focused,1);
+handlers.beforeprint();handlers.beforeprint();assert(sections.every(s=>s.open));handlers.afterprint();assert.deepEqual(sections.map(s=>s.open),[false,true]);
+assert(fs.readFileSync('css/ux.css','utf8').includes('.toast{pointer-events:none'));
+assert(fs.readFileSync('js/views.js','utf8').includes("toggleMobileNav(false);go('${p}')"));
+console.log('C14–C17: markup, menu state, print visibility/state and toast CSS OK');

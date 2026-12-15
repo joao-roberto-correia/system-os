@@ -1,0 +1,105 @@
+[autoria]
+PASSOU | C20 Autoria | Criação e edição dos dois perfis de cliente, do funcionário como Admin, data e autoria correspondentes ao evento, mudança real de autor Admin→Padrão, persistência e restrição da edição de funcionário confirmadas.
+PASSOU | C20 Legado sem autoria | Cliente e funcionário demonstrativos preexistentes, sem data/autoria de atualização, permaneceram com traço sem autor após recarga.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+
+[desktop]
+PASSOU | C14 1024x768 | 1024×768: altura média 78.0 px, intervalo 78–78 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+PASSOU | C14 1440x1024 | 1440×1024: altura média 45.0 px, intervalo 45–45 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+PASSOU | C14 1440x900 | 1440×900: altura média 45.0 px, intervalo 45–45 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+PASSOU | C14 1366x768 | 1366×768: altura média 51.0 px, intervalo 51–51 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+PASSOU | C14 | Ações, indicadores, altura e larguras medidas antes de qualquer rolagem horizontal.
+PASSOU | C13 Orçamento | Colunas e remoção inteiras em 1440 px; acesso aos controles nas demais larguras, com rolagem interna se necessário.
+PASSOU | C13 Finalização | Colunas e remoção inteiras em 1440 px; acesso aos controles nas demais larguras, com rolagem interna se necessário.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+1024×768: altura média 78.0 px, intervalo 78–78 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+1440×1024: altura média 45.0 px, intervalo 45–45 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+1440×900: altura média 45.0 px, intervalo 45–45 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+1366×768: altura média 51.0 px, intervalo 51–51 px, rolagem interna 0 px, 20 ações, 0 linhas com quebra ou corte.
+1440×1024 | C13 orcamento: contêiner/conteúdo 727/727 px; 3 controles; todos acessíveis: True.
+1440×1024 | orcamento: largura documento/viewport 1440/1440 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1440×900 | C13 orcamento: contêiner/conteúdo 727/727 px; 3 controles; todos acessíveis: True.
+1440×900 | orcamento: largura documento/viewport 1440/1440 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1366×768 | C13 orcamento: contêiner/conteúdo 675/675 px; 3 controles; todos acessíveis: True.
+1366×768 | orcamento: largura documento/viewport 1366/1366 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1024×768 | C13 orcamento: contêiner/conteúdo 490/620 px; 3 controles; todos acessíveis: True.
+1024×768 | orcamento: largura documento/viewport 1024/1024 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1440×1024 | C13 finalizacao: contêiner/conteúdo 727/727 px; 2 controles; todos acessíveis: True.
+1440×1024 | finalizacao: largura documento/viewport 1440/1440 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1440×900 | C13 finalizacao: contêiner/conteúdo 727/727 px; 2 controles; todos acessíveis: True.
+1440×900 | finalizacao: largura documento/viewport 1440/1440 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1366×768 | C13 finalizacao: contêiner/conteúdo 675/675 px; 2 controles; todos acessíveis: True.
+1366×768 | finalizacao: largura documento/viewport 1366/1366 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1024×768 | C13 finalizacao: contêiner/conteúdo 490/620 px; 2 controles; todos acessíveis: True.
+1024×768 | finalizacao: largura documento/viewport 1024/1024 px; sem elementos fora do viewport (exceto contêineres de tabela)
+
+[historico_PF]
+PASSOU | Matriz PF | PF: nove cenários modernos em cliente e funcionário; quatro fechados também em Últimos Atendimentos. Conferidos detalhe, centavos, rótulos, paginação, recarga e orçamentos originais.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+
+[historico_PJ]
+PASSOU | Matriz PJ | PJ: nove cenários modernos em cliente e funcionário; quatro fechados também em Últimos Atendimentos. Conferidos detalhe, centavos, rótulos, paginação, recarga e orçamentos originais.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+
+[historico_legacy]
+PASSOU | Legado | Históricos de clientes PF/PJ e as duas abas de funcionários exibiram traço e Valor executado indisponível para OS genuinamente legadas da base demonstrativa V1.8. Uma cliente foi editada pela interface para PJ; nenhuma OS antiga foi alterada.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+
+[migration]
+PASSOU | HG12.01 | V1.14 → V1.14.1, mesma URL e perfil, JSON idêntico antes/depois da troca e da recarga: {'clientes': 5, 'funcionarios': 12, 'os': 26, 'eventos': 7}; OS-2026-082 retomada com R$ 125,00 e textos preservados.
+PASSOU | HG12.02 | V1.14 → V1.14.1, mesma URL e perfil, JSON idêntico antes/depois da troca e da recarga: {'clientes': 5, 'funcionarios': 12, 'os': 26, 'eventos': 7}; OS-2026-082 retomada com R$ 125,00 e textos preservados.
+PASSOU | HG12.03 | V1.14 → V1.14.1, mesma URL e perfil, JSON idêntico antes/depois da troca e da recarga: {'clientes': 5, 'funcionarios': 12, 'os': 26, 'eventos': 7}; OS-2026-082 retomada com R$ 125,00 e textos preservados.
+PASSOU | HG12.04 | V1.14 → V1.14.1, mesma URL e perfil, JSON idêntico antes/depois da troca e da recarga: {'clientes': 5, 'funcionarios': 12, 'os': 26, 'eventos': 7}; OS-2026-082 retomada com R$ 125,00 e textos preservados.
+PASSOU | HG12.05 | V1.14 → V1.14.1, mesma URL e perfil, JSON idêntico antes/depois da troca e da recarga: {'clientes': 5, 'funcionarios': 12, 'os': 26, 'eventos': 7}; OS-2026-082 retomada com R$ 125,00 e textos preservados.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+
+[mobile1]
+PASSOU | Interface 390 | Login, recuperação, menu com toque/overlay, páginas, cards, filtros, paginação, vazio e campos conferidos.
+PASSOU | C16 e ações | Toque na página ativa, mudanças de página, Abrir OS, fundo e Escape fecharam; botões textuais visíveis nos cards.
+PASSOU | C15 e fluxo True | OS-2026-083: toque em área sobreposta abriu Finalização com notificação ainda visível; rascunho, fechamento e recarga conferidos.
+PASSOU | C15 e fluxo False | OS-2026-084: toque em área sobreposta abriu Finalização com notificação ainda visível; rascunho, fechamento e recarga conferidos.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+390×844 | Login: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Recuperacao: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Página Inicial: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Clientes: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Funcionários: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Ordens de Serviço: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Eventos do Sistema: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Abrir OS: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+
+[mobile2]
+PASSOU | Interface 360 | Login, recuperação, menu com toque/overlay, páginas, cards, filtros, paginação, vazio e campos conferidos.
+PASSOU | C16 e ações | Toque na página ativa, mudanças de página, Abrir OS, fundo e Escape fecharam; botões textuais visíveis nos cards.
+PASSOU | C15 e fluxo True | OS-2026-083: toque em área sobreposta abriu Finalização com notificação ainda visível; rascunho, fechamento e recarga conferidos.
+PASSOU | C15 e fluxo False | OS-2026-084: toque em área sobreposta abriu Finalização com notificação ainda visível; rascunho, fechamento e recarga conferidos.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+360×800 | Login: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Recuperacao: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Página Inicial: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Clientes: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Funcionários: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Ordens de Serviço: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Eventos do Sistema: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Abrir OS: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+
+[perfis_responsivos]
+PASSOU | Perfis responsivos | Perfis e históricos abriram a mesma OS e exibiram R$ 125,00 sem rolagem horizontal na página em 1440×900, 1024×768, 390×844 e 360×800; fluxos de toque conferidos separadamente.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+1440×900 | Histórico Cliente: largura documento/viewport 1440/1440 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1440×900 | Histórico Funcionario: largura documento/viewport 1440/1440 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1024×768 | Histórico Cliente: largura documento/viewport 1024/1024 px; sem elementos fora do viewport (exceto contêineres de tabela)
+1024×768 | Histórico Funcionario: largura documento/viewport 1024/1024 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Histórico Cliente: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+390×844 | Histórico Funcionario: largura documento/viewport 390/390 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Histórico Cliente: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+360×800 | Histórico Funcionario: largura documento/viewport 360/360 px; sem elementos fora do viewport (exceto contêineres de tabela)
+
+[prints]
+PASSOU | C17 Diagnóstico | OS-2026-082, 1 página(s) A4, dados esperados e seções restauradas.
+PASSOU | C17 Pendente | OS-2026-083, 1 página(s) A4, dados esperados e seções restauradas.
+PASSOU | C17 Aprovada | OS-2026-084, 2 página(s) A4, dados esperados e seções restauradas.
+PASSOU | C17 Reprovada | OS-2026-085, 2 página(s) A4, dados esperados e seções restauradas.
+PASSOU | C17 Extensa | OS-2026-086, 5 página(s) A4, dados esperados e seções restauradas. Os 26 itens constam tanto no orçamento como na execução.
+PASSOU | Console | 0 erro(s) JavaScript/console.
+
