@@ -316,6 +316,61 @@ test('Bloco 3 — clientes, funcionários, endereços, autoria e históricos', a
       assert.equal(inativo.json.status, 'Inativo');
     });
 
+    await t.test('edição de funcionário: bloqueia autodesativação e rebaixamento do último Administrador ativo', async () => {
+      const adminId = admin.usuario.funcionarioId;
+      const url = `/api/v1/funcionarios/${adminId}`;
+      const detalhe = await admin.cliente.request('GET', url);
+      assert.equal(detalhe.status, 200);
+      const f = detalhe.json;
+      const bodyBase = {
+        nome: f.nome, documento: f.documento, dataNascimento: f.dataNascimento,
+        cargo: f.cargo, telefone: f.telefone, telefoneAdicional: f.telefoneAdicional,
+        email: f.email, endereco: f.endereco,
+      };
+
+      for (const alteracao of [{ status: 'Inativo' }, { situacao: 'Inativo' }, { ativo: false }]) {
+        const resposta = await admin.cliente.request('PUT', url, {
+          csrf: admin.csrf, body: { ...bodyBase, ...alteracao },
+          headers: { 'if-match': detalhe.headers.get('etag') },
+        });
+        assert.equal(resposta.status, 409, resposta.text);
+        assert.equal(resposta.json.erro.motivo, 'AUTO_INATIVACAO');
+        assert.equal(resposta.json.erro.mensagem, 'Você não pode desativar o seu próprio usuário.');
+      }
+      const [[adminAposAuto]] = await pool.query(
+        'SELECT status FROM funcionario WHERE id_funcionario = ?', [adminId],
+      );
+      assert.equal(adminAposAuto.status, 'Ativo');
+
+      const rebaixamento = await admin.cliente.request('PUT', url, {
+        csrf: admin.csrf, body: { ...bodyBase, cargo: 'Técnico' },
+        headers: { 'if-match': detalhe.headers.get('etag') },
+      });
+      assert.equal(rebaixamento.status, 409, rebaixamento.text);
+      assert.equal(rebaixamento.json.erro.motivo, 'ULTIMO_ADMINISTRADOR_CARGO');
+      assert.equal(
+        rebaixamento.json.erro.mensagem,
+        'Não é possível alterar o cargo do último Administrador ativo do sistema.',
+      );
+      const [[adminDepois]] = await pool.query(
+        `SELECT f.status, c.nome_cargo, n.nome_nivel
+           FROM funcionario f
+           JOIN cargo c ON c.id_cargo = f.id_cargo
+           JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+          WHERE f.id_funcionario = ?`,
+        [adminId],
+      );
+      assert.deepEqual(adminDepois, {
+        status: 'Ativo', nome_cargo: 'Administrador', nome_nivel: 'Administrador',
+      });
+      const [[eventos]] = await pool.query(
+        `SELECT COUNT(*) AS total FROM eventos_sistema
+          WHERE id_funcionario = ? AND tipo_evento = 'FUNCIONARIO_ATUALIZADO'`,
+        [adminId],
+      );
+      assert.equal(Number(eventos.total), 0);
+    });
+
     await t.test('funcionários: Admin cria/edita; Padrão recebe 403; conta nasce com troca obrigatória', async () => {
       const login = email('novo-acesso');
       const body = funcionarioBody({ nome: 'Funcionário Criado', acesso: { login, senhaInicial: 'InicialSegura123' } });
