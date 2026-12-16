@@ -102,6 +102,30 @@ async function idCargo(conn, nomeCargoBanco) {
   return rows[0].id_cargo;
 }
 
+const CAMPOS_SITUACAO_EDICAO = ['status', 'situacao', 'ativo'];
+
+function separarCamposSituacao(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { corpoCadastral: body, camposSituacao: [] };
+  }
+  const camposSituacao = CAMPOS_SITUACAO_EDICAO.filter(
+    (chave) => Object.prototype.hasOwnProperty.call(body, chave),
+  );
+  if (camposSituacao.length === 0) return { corpoCadastral: body, camposSituacao };
+  const corpoCadastral = { ...body };
+  for (const chave of camposSituacao) delete corpoCadastral[chave];
+  return { corpoCadastral, camposSituacao };
+}
+
+function solicitaInativacao(camposSituacao, body) {
+  const valoresInativos = new Set(['inativo', 'inativa', 'false', '0']);
+  return camposSituacao.some((chave) => {
+    const valor = body[chave];
+    if (valor === false || valor === 0) return true;
+    return typeof valor === 'string' && valoresInativos.has(valor.trim().toLowerCase());
+  });
+}
+
 async function validarInativacao(conn, auth, atual, status) {
   if (status !== 'Inativo' || atual.status === 'Inativo') return;
   if (Number(atual.id_funcionario) === Number(auth.usuario.funcionarioId)) {
@@ -262,12 +286,46 @@ export function createFuncionariosService({ pool, passwords }) {
   }
 
   async function atualizar(auth, id, body, ifMatch) {
-    const input = validateFuncionarioInput(body, { criacao: false });
+    const { corpoCadastral, camposSituacao } = separarCamposSituacao(body);
+    const input = validateFuncionarioInput(corpoCadastral, { criacao: false });
     try {
       return await withTransaction(pool, async (conn) => {
         const atual = await carregarFuncionario(conn, id, { bloquear: true });
         assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
         await assertActorAtivo(conn, auth);
+        if (camposSituacao.length > 0) {
+          if (solicitaInativacao(camposSituacao, body)
+            && Number(atual.id_funcionario) === Number(auth.usuario.funcionarioId)) {
+            throw errors.conflito(
+              'AUTO_INATIVACAO',
+              'Você não pode desativar o seu próprio usuário.',
+            );
+          }
+          throw errors.validacao('Revise os dados do funcionário.', camposSituacao.map((chave) => ({
+            campo: chave, codigo: 'CAMPO_NAO_PERMITIDO', mensagem: 'Campo não permitido.',
+          })));
+        }
+        if (atual.status === 'Ativo' && perfilDerivado(atual).admin
+          && input.cargoBanco !== 'Administrador') {
+          const [adminsAtivos] = await conn.query(
+            `SELECT f.id_funcionario
+               FROM funcionario f
+               JOIN cargo c ON c.id_cargo = f.id_cargo
+               JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+              WHERE f.status = 'Ativo' AND n.nome_nivel = 'Administrador'
+              ORDER BY f.id_funcionario
+                FOR UPDATE`,
+          );
+          const outrosAdmins = adminsAtivos.filter(
+            (row) => Number(row.id_funcionario) !== Number(atual.id_funcionario),
+          );
+          if (outrosAdmins.length === 0) {
+            throw errors.conflito(
+              'ULTIMO_ADMINISTRADOR_CARGO',
+              'Não é possível alterar o cargo do último Administrador ativo do sistema.',
+            );
+          }
+        }
         const idEndereco = await obterOuCriarEndereco(conn, input.endereco);
         const cargoId = await idCargo(conn, input.cargoBanco);
         const { cpf, cnpj } = colunasDocumento(input);
