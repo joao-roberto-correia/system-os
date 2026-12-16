@@ -1327,9 +1327,9 @@ try {
   }
 
   // ---------------------------------------------------------------------------
-  // ETAPA 8 — Inativação com OS pendente, revogação, reatribuição e auditoria
+  // ETAPA 8 — Inativação bloqueada com OS vinculada, inativação válida sem OS e auditoria
   // ---------------------------------------------------------------------------
-  exec.registrarPasso('8', 'Inativação do técnico com OS pendente/sessão ativa, revogação, reatribuição, Painel, Eventos e C18/C19');
+  exec.registrarPasso('8', 'Inativação bloqueada com OS vinculada (409), inativação válida sem OS, Painel, Eventos e C18/C19');
   {
     const tituloPend = `OS Pendente Inativacao E2E ${unico}`;
     const osPend = await abrirNovaOs(paginaAdmin, {
@@ -1377,7 +1377,7 @@ try {
     const [sessoesAntesDb] = await pool.query('SELECT COUNT(*) AS total FROM sessao WHERE id_usuario = ?', [ctx.tecnico.usuarioId]);
     exec.check('Há sessão persistida do técnico antes da inativação', Number(sessoesAntesDb[0].total) >= 1, sessoesAntesDb[0]);
 
-    // Administrador inativa o técnico
+    // Nova regra: inativação bloqueada enquanto houver OS vinculada
     await abrirPerfilFuncionario(paginaAdmin, ctx.tecnico.nome);
     await esperarSelector(paginaAdmin, '.employee-module .client-profile-actions button.danger');
     exec.check('Perfil do técnico oferece "Inativar Funcionário" para Administrador',
@@ -1386,76 +1386,94 @@ try {
     await clicarBotao(paginaAdmin, 'Inativar Funcionário', { escopo: '.employee-module .client-profile-actions', exato: true });
     const resInativarTec = await respInativarTec;
     const corpoInativarTec = await resInativarTec.json().catch(() => null);
-    exec.check('Inativação do técnico retornou 200 com lista de OS pendentes',
-      resInativarTec.status() === 200 && Array.isArray(corpoInativarTec?.ordensNaoEncerradasPendentes?.itens)
-      && corpoInativarTec.ordensNaoEncerradasPendentes.itens.some((o) => Number(o.id) === osPendId),
-      { status: resInativarTec.status(), pendentes: corpoInativarTec?.ordensNaoEncerradasPendentes });
-    await aguardarToast(paginaAdmin, 'Funcionário inativo.');
-    await esperarSelector(paginaAdmin, '#api-modal', { visible: true });
-    const modalTexto = await texto(paginaAdmin, '#api-modal');
-    exec.check('Interface lista as OS pendentes de reatribuição no modal', modalTexto.includes('OS pendentes de reatribuição') && modalTexto.includes(osPend.codigo), modalTexto.slice(0, 400));
+    const mensagemVinculo = 'Não é possível desativar este funcionário pois existem Ordens de Serviço vinculadas a ele.';
+    exec.check('Inativação do técnico com OS vinculada é recusada com HTTP 409 FUNCIONARIO_COM_ORDENS_SERVICO',
+      resInativarTec.status() === 409
+      && corpoInativarTec?.erro?.motivo === 'FUNCIONARIO_COM_ORDENS_SERVICO'
+      && corpoInativarTec?.erro?.mensagem === mensagemVinculo,
+      { status: resInativarTec.status(), erro: corpoInativarTec?.erro });
+    await aguardarToast(paginaAdmin, mensagemVinculo);
+    const botaoBloqueado = await paginaAdmin.$eval('.employee-module .client-profile-actions button.danger', (b) => ({ disabled: b.disabled, title: b.title }));
+    exec.check('Botão Inativar fica desabilitado com título explicativo após 409',
+      botaoBloqueado.disabled === true && botaoBloqueado.title === mensagemVinculo, botaoBloqueado);
 
     const [tecInativo] = await pool.query(
       `SELECT f.status, u.id_usuario FROM funcionario f JOIN usuario u ON u.id_funcionario = f.id_funcionario WHERE f.id_funcionario = ?`, [ctx.tecnico.id],
     );
-    exec.check('Funcionário técnico marcado como Inativo', tecInativo[0].status === 'Inativo', tecInativo[0]);
+    exec.check('Funcionário técnico permanece Ativo após bloqueio', tecInativo[0].status === 'Ativo', tecInativo[0]);
     const [sessoesDepoisDb] = await pool.query('SELECT COUNT(*) AS total FROM sessao WHERE id_usuario = ?', [ctx.tecnico.usuarioId]);
-    exec.check('Sessões do técnico revogadas na mesma transação da inativação', Number(sessoesDepoisDb[0].total) === 0, sessoesDepoisDb[0]);
+    exec.check('Sessão do técnico não é revogada quando a inativação é recusada', Number(sessoesDepoisDb[0].total) >= 1, sessoesDepoisDb[0]);
     const [evInativacao] = await pool.query(
       `SELECT * FROM eventos_sistema WHERE id_funcionario = ? AND tipo_evento = 'FUNCIONARIO_SITUACAO_ALTERADA' ORDER BY id_evento DESC LIMIT 1`, [ctx.tecnico.id],
     );
-    exec.check('Evento de inativação do funcionário com autoria do Administrador (C20)',
-      evInativacao[0]?.id_usuario === ctx.adminInfo.usuarioId && evInativacao[0]?.autor_snapshot === ctx.adminInfo.nome && evInativacao[0]?.descricao.includes('Inativo'),
-      { descricao: evInativacao[0]?.descricao, autor: evInativacao[0]?.autor_snapshot });
+    exec.check('Nenhum evento de inativação é registrado no bloqueio', !evInativacao[0], evInativacao[0] || null);
+    const sessaoPreservadaApi = await sessaoApi(paginaTec, '/sessoes/atual');
+    exec.check('API mantém a sessão do técnico válida após o bloqueio', sessaoPreservadaApi.status === 200, { status: sessaoPreservadaApi.status });
+    const [[osPendVinculo]] = await pool.query('SELECT id_funcionario FROM ordem_servico WHERE id_os = ?', [osPendId]);
+    exec.check('OS pendente permanece vinculada ao técnico bloqueado', Number(osPendVinculo.id_funcionario) === ctx.tecnico.id, osPendVinculo);
 
-    // Revogação imediata na janela do técnico
-    const sessaoRevogadaApi = await sessaoApi(paginaTec, '/sessoes/atual');
-    exec.check('API recusa imediatamente a sessão revogada do técnico (401)', sessaoRevogadaApi.status === 401, { status: sessaoRevogadaApi.status, corpo: sessaoRevogadaApi.corpo });
-    const clientesRevogado = await sessaoApi(paginaTec, '/clientes');
-    exec.check('Rota de negócio recusa a sessão revogada (401)', clientesRevogado.status === 401, { status: clientesRevogado.status });
-    await paginaTec.reload({ waitUntil: 'domcontentloaded' });
-    await esperarSelector(paginaTec, '#email', { visible: true });
-    await esperarHash(paginaTec, '#login');
-    exec.check('Segunda janela do técnico volta à tela de login sem acesso ao sistema', await paginaTec.$('.dashboard') === null);
-    await screenshot(paginaTec, exec, '8-tecnico-sessao-revogada-login', logArquivo('08-tecnico-sessao-revogada.png'));
-
-    // Reatribuir todas as OS pendentes listadas para o Administrador autenticado
-    const pendentesModal = await paginaAdmin.$$eval('#api-modal select[id^="reassign-"]', (selects) => selects.map((s) => Number(s.id.replace('reassign-', ''))));
-    exec.check('Modal contém todas as OS não encerradas do técnico', pendentesAntes.every((o) => pendentesModal.includes(Number(o.id_os))), { pendentesModal, esperadas: pendentesAntes.map((o) => Number(o.id_os)) });
-    const opcoesAdmin = await paginaAdmin.$eval(`#reassign-${osPendId}`, (sel, id) => [...sel.options].some((o) => o.value === String(id)), ctx.adminInfo.funcionarioId);
-    exec.check('Administrador autenticado está disponível como destino de reatribuição', opcoesAdmin, ctx.adminInfo.funcionarioId);
-    for (const idPendente of pendentesModal) {
-      await preencher(paginaAdmin, `#reassign-${idPendente}`, String(ctx.adminInfo.funcionarioId));
-      const respReatribuir = paginaAdmin.waitForResponse((r) => r.url().includes(`/api/v1/ordens-servico/${idPendente}/responsavel`) && r.request().method() === 'POST', { timeout: 15000 });
-      await paginaAdmin.evaluate((idPendente) => {
-        const select = document.getElementById(`reassign-${idPendente}`);
-        const box = select.closest('div.field');
-        const botao = [...box.querySelectorAll('button')].find((b) => b.textContent.includes('Reatribuir OS'));
-        botao.click();
-      }, idPendente);
-      const resReatribuir = await respReatribuir;
-      exec.check(`Reatribuição da OS ${idPendente} retornou 200`, resReatribuir.status() === 200, { status: resReatribuir.status() });
-      await aguardarToast(paginaAdmin, 'OS reatribuída.');
-      await esperar(paginaAdmin, (id) => !document.getElementById(`reassign-${id}`), { args: [idPendente], descricao: `remoção do campo de reatribuição da OS ${idPendente}` });
-    }
+    // Inativação válida em técnico sem OS vinculada
+    const cpfSemOs = await criarDocUnico('CPF');
+    const nomeSemOs = `Tecnico Sem OS E2E ${unico}`;
+    const loginSemOs = `sem.os.e2e.${unico}@systemos.local`;
+    const senhaSemOs = `InicialSemOS!${unico}`;
+    await nav(paginaAdmin, 'Funcionários');
+    await esperarSelector(paginaAdmin, '#employee-results tbody tr');
+    await clicarBotao(paginaAdmin, '+ Novo Funcionário', { escopo: '.employee-module', exato: true });
+    await esperarHash(paginaAdmin, '#funcionarios-novo');
+    await esperarSelector(paginaAdmin, '#cargo');
+    await preencher(paginaAdmin, '#cargo', 'Técnico');
+    await preencher(paginaAdmin, '#nome', nomeSemOs);
+    await preencher(paginaAdmin, '#doc', cpfSemOs);
+    await preencher(paginaAdmin, '#login', loginSemOs);
+    await preencher(paginaAdmin, '#senha', senhaSemOs);
+    await preencher(paginaAdmin, '#email', loginSemOs);
+    await preencherEndereco(paginaAdmin, {
+      cep: '62920000', logradouro: `Rua Sem OS E2E ${unico}`, numero: `${Number(unico.slice(-3)) + 500}`,
+      complemento: '', bairro: 'Centro', cidade: 'Aracati', uf: 'CE',
+    });
+    const respSemOs = paginaAdmin.waitForResponse((r) => r.url().endsWith('/api/v1/funcionarios') && r.request().method() === 'POST', { timeout: 20000 });
+    await clicarBotao(paginaAdmin, 'Salvar Cadastro', { escopo: '.employee-form .actions', exato: true });
+    const resSemOs = await respSemOs;
+    const corpoSemOs = await resSemOs.json().catch(() => null);
+    exec.check('Cadastro do técnico sem OS retornou 201', resSemOs.status() === 201, { status: resSemOs.status(), corpo: corpoSemOs });
+    const tecnicoSemOsId = corpoSemOs.id;
+    ctx.tecnicoSemOs = { id: tecnicoSemOsId, nome: nomeSemOs, login: loginSemOs };
+    await esperarHash(paginaAdmin, '#funcionarios-perfil/');
+    await esperar(paginaAdmin, (nome) => document.querySelector('.profile-summary h1')?.textContent.includes(nome) && !document.body.innerText.includes('Carregando dados do servidor'), { args: [nomeSemOs], descricao: 'perfil do técnico sem OS' });
+    const [[semOsCriado]] = await pool.query('SELECT status FROM funcionario WHERE id_funcionario = ?', [tecnicoSemOsId]);
+    exec.check('Técnico sem OS criado ativo', semOsCriado.status === 'Ativo', semOsCriado);
+    const respInativarSemOs = paginaAdmin.waitForResponse((r) => r.url().endsWith(`/api/v1/funcionarios/${tecnicoSemOsId}/situacao`) && r.request().method() === 'PATCH', { timeout: 20000 });
+    await clicarBotao(paginaAdmin, 'Inativar Funcionário', { escopo: '.employee-module .client-profile-actions', exato: true });
+    const resInativarSemOs = await respInativarSemOs;
+    const corpoInativarSemOs = await resInativarSemOs.json().catch(() => null);
+    exec.check('Inativação válida de técnico sem OS retorna 200 com status Inativo',
+      resInativarSemOs.status() === 200 && corpoInativarSemOs?.status === 'Inativo'
+      && Number(corpoInativarSemOs?.ordensNaoEncerradasPendentes?.total) === 0,
+      { status: resInativarSemOs.status(), corpo: corpoInativarSemOs });
+    await aguardarToast(paginaAdmin, 'Funcionário inativo.');
+    await esperarSelector(paginaAdmin, '#api-modal', { visible: true });
+    const modalSemOs = await texto(paginaAdmin, '#api-modal');
+    exec.check('Modal confirma que não há OS pendentes de reatribuição', modalSemOs.includes('Não há OS não encerradas pendentes de reatribuição.'), modalSemOs.slice(0, 300));
     await clicarBotao(paginaAdmin, 'Fechar', { escopo: '#api-modal' });
     await esperar(paginaAdmin, () => !document.getElementById('api-modal'), { descricao: 'fechamento do modal de pendentes' });
+    const [[semOsInativo]] = await pool.query('SELECT status FROM funcionario WHERE id_funcionario = ?', [tecnicoSemOsId]);
+    exec.check('Técnico sem OS marcado como Inativo no banco', semOsInativo.status === 'Inativo', semOsInativo);
+    const [evInativacaoSemOs] = await pool.query(
+      `SELECT * FROM eventos_sistema WHERE id_funcionario = ? AND tipo_evento = 'FUNCIONARIO_SITUACAO_ALTERADA' ORDER BY id_evento DESC LIMIT 1`, [tecnicoSemOsId],
+    );
+    exec.check('Evento de inativação válida com autoria do Administrador (C20)',
+      evInativacaoSemOs[0]?.id_usuario === ctx.adminInfo.usuarioId && evInativacaoSemOs[0]?.autor_snapshot === ctx.adminInfo.nome && evInativacaoSemOs[0]?.descricao.includes('Inativo'),
+      { descricao: evInativacaoSemOs[0]?.descricao, autor: evInativacaoSemOs[0]?.autor_snapshot });
+    const [[semOsVinculos]] = await pool.query('SELECT COUNT(*) AS total FROM ordem_servico WHERE id_funcionario = ?', [tecnicoSemOsId]);
+    exec.check('Técnico inativado não possui OS vinculada', Number(semOsVinculos.total) === 0, semOsVinculos);
 
-    const [pendentesDepois] = await pool.query(
-      `SELECT id_os, id_funcionario, status FROM ordem_servico WHERE id_os IN (${pendentesAntes.map(() => '?').join(',')}) ORDER BY id_os`,
-      pendentesAntes.map((o) => Number(o.id_os)),
-    );
-    exec.check('Todas as OS pendentes foram reatribuídas ao Administrador',
-      pendentesDepois.every((o) => Number(o.id_funcionario) === ctx.adminInfo.funcionarioId && o.status !== 'Finalizada'), pendentesDepois);
-    const [evReatrib] = await pool.query(
-      `SELECT * FROM eventos_sistema WHERE id_os = ? AND tipo_evento = 'OS_RESPONSAVEL_REATRIBUIDO' ORDER BY id_evento DESC LIMIT 1`, [osPendId],
-    );
-    exec.check('Evento de reatribuição registra origem, destino e autoria (C20)',
-      evReatrib[0]?.id_usuario === ctx.adminInfo.usuarioId && evReatrib[0]?.autor_snapshot === ctx.adminInfo.nome
-      && evReatrib[0]?.descricao.includes(ctx.tecnico.nome) && evReatrib[0]?.descricao.includes(ctx.adminInfo.nome),
-      { descricao: evReatrib[0]?.descricao, autor: evReatrib[0]?.autor_snapshot });
     const detalhePend = await sessaoApi(paginaAdmin, `/ordens-servico/${osPendId}`);
-    exec.check('OS pendente agora pertence ao Administrador', detalhePend.corpo?.responsavel?.id === ctx.adminInfo.funcionarioId, detalhePend.corpo?.responsavel);
+    exec.check('OS pendente permanece sob responsabilidade do técnico ativo', detalhePend.corpo?.responsavel?.id === ctx.tecnico.id, detalhePend.corpo?.responsavel);
+    const [evReatrib] = await pool.query(
+      `SELECT * FROM eventos_sistema WHERE id_os = ? AND tipo_evento = 'OS_RESPONSAVEL_REATRIBUIDO'`, [osPendId],
+    );
+    exec.check('Nenhuma reatribuição foi registrada para a OS pendente', evReatrib.length === 0, evReatrib);
 
     // Painel
     await nav(paginaAdmin, 'Página Inicial');
@@ -1546,7 +1564,7 @@ try {
     exec.check('Eventos do Sistema não expõem senhas', !Object.values(ctx.senhas).some((s) => corpoEventos.includes(s)), Object.keys(ctx.senhas));
     const eventosApiPorOs = await sessaoApi(paginaAdmin, `/eventos?ordemServicoId=${osPendId}&porPagina=100`);
     const evDiagNaApi = (eventosApiPorOs.corpo?.itens || []).find((e) => e.tipoEvento === 'OS_DIAGNOSTICO_SALVO');
-    exec.check('API de eventos preserva snapshot do técnico mesmo após inativação',
+    exec.check('API de eventos preserva snapshot do técnico mesmo após tentativa de inativação bloqueada',
       evDiagNaApi?.autor?.nome === ctx.tecnico.nome && evDiagNaApi?.autor?.usuarioId === ctx.tecnico.usuarioId,
       evDiagNaApi?.autor);
     await screenshot(paginaAdmin, exec, '8-eventos-sistema', logArquivo('08-eventos-sistema.png'));
@@ -1564,7 +1582,7 @@ try {
     const evFuncAdmin = evFunc.filter((e) => e.tipo_evento !== 'SENHA_ALTERADA');
     const evFuncAutoSenha = evFunc.filter((e) => e.tipo_evento === 'SENHA_ALTERADA');
     exec.check('Eventos administrativos do técnico têm autoria do Administrador; troca da própria senha tem autoria do técnico (C20)',
-      evFuncAdmin.length >= 3 && evFuncAdmin.every((e) => Number(e.id_usuario) === ctx.adminInfo.usuarioId && e.autor_snapshot === ctx.adminInfo.nome)
+      evFuncAdmin.length >= 2 && evFuncAdmin.every((e) => Number(e.id_usuario) === ctx.adminInfo.usuarioId && e.autor_snapshot === ctx.adminInfo.nome)
       && evFuncAutoSenha.length === 1 && Number(evFuncAutoSenha[0].id_usuario) === ctx.tecnico.usuarioId && evFuncAutoSenha[0].autor_snapshot === ctx.tecnico.nome
       && !evFunc.some((e) => Object.values(ctx.senhas).some((s) => (e.descricao || '').includes(s))),
       evFunc.map((e) => ({ tipo: e.tipo_evento, autor: e.autor_snapshot, usuarioId: Number(e.id_usuario) })));
@@ -1628,9 +1646,10 @@ try {
     const historicoTecApi = await sessaoApi(paginaAdmin, `/funcionarios/${ctx.tecnico.id}/historico-os?porPagina=100`);
     const idsTec = (historicoTecApi.corpo?.itens || []).map((i) => i.ordem.id);
     const finalizadasEsperadas = [ctx.os.feliz.id, ctx.os.acrescimo.id, ctx.os.reprovacao.id, ctx.os.cortesia.id].sort((a, b) => a - b);
-    exec.check('Histórico do técnico contém suas 4 OS finalizadas (pendentes foram reatribuídas)',
-      JSON.stringify(idsTec.slice().sort((a, b) => a - b)) === JSON.stringify(finalizadasEsperadas),
-      { api: idsTec, esperado: finalizadasEsperadas });
+    const idsTecEsperados = [...finalizadasEsperadas, osPendId].sort((a, b) => a - b);
+    exec.check('Histórico do técnico contém suas 4 OS finalizadas e a OS pendente vinculada',
+      JSON.stringify(idsTec.slice().sort((a, b) => a - b)) === JSON.stringify(idsTecEsperados),
+      { api: idsTec, esperado: idsTecEsperados });
     const historicoTecFinalizadas = await sessaoApi(paginaAdmin, `/funcionarios/${ctx.tecnico.id}/historico-os?porPagina=100&finalizadas=true`);
     exec.check('Filtro finalizadas=true do histórico confirma somente Finalizadas',
       (historicoTecFinalizadas.corpo?.itens || []).every((i) => i.ordem.status === 'Finalizada') && historicoTecFinalizadas.corpo?.total === 4,
@@ -1692,6 +1711,7 @@ try {
       clientePF: ctx.clientePF,
       clientePJ: ctx.clientePJ,
       tecnico: ctx.tecnico ? { id: ctx.tecnico.id, usuarioId: ctx.tecnico.usuarioId, login: ctx.tecnico.login, nome: ctx.tecnico.nome } : null,
+      tecnicoSemOs: ctx.tecnicoSemOs || null,
       os: ctx.os,
     },
     rede: exec.rede,

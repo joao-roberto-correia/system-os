@@ -6,6 +6,7 @@ import { createPool } from '../src/db.js';
 import { createLogger } from '../src/logger.js';
 import { createPasswordService } from '../src/security/password.js';
 import { createApp } from '../src/app.js';
+import { createFuncionariosService } from '../src/cadastros/funcionarios-service.js';
 import { createTestDatabase, mysqlTestConfig } from './helpers/test-db.js';
 
 const baseMysql = mysqlTestConfig();
@@ -392,34 +393,124 @@ test('Bloco 3 — clientes, funcionários, endereços, autoria e históricos', a
       assert.equal(dupDoc.json.erro.motivo, 'DOCUMENTO_DUPLICADO');
     });
 
-    await t.test('inativação revoga sessão e reatribuição condicional de OS', async () => {
+    await t.test('inativação: bloqueios de regra de negócio e revogação de sessão', async () => {
+      const adminId = admin.usuario.funcionarioId;
+
+      const detalheAdmin = await admin.cliente.request('GET', `/api/v1/funcionarios/${adminId}`);
+      assert.equal(detalheAdmin.status, 200);
+      const autoInativacao = await admin.cliente.request('PATCH', `/api/v1/funcionarios/${adminId}/situacao`, {
+        csrf: admin.csrf, body: { status: 'Inativo' },
+        headers: { 'if-match': detalheAdmin.headers.get('etag') },
+      });
+      assert.equal(autoInativacao.status, 409);
+      assert.equal(autoInativacao.json.erro.motivo, 'AUTO_INATIVACAO');
+      assert.equal(autoInativacao.json.erro.mensagem, 'Você não pode desativar o seu próprio usuário.');
+      const [[adminDepois]] = await pool.query(
+        'SELECT status FROM funcionario WHERE id_funcionario = ?', [adminId],
+      );
+      assert.equal(adminDepois.status, 'Ativo');
+
+      const [outrosAdmins] = await pool.query(
+        `SELECT f.id_funcionario
+           FROM funcionario f
+           JOIN cargo c ON c.id_cargo = f.id_cargo
+           JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+          WHERE f.status = 'Ativo' AND n.nome_nivel = 'Administrador' AND f.id_funcionario <> ?`,
+        [adminId],
+      );
+      const outrosIds = outrosAdmins.map((row) => row.id_funcionario);
+      try {
+        if (outrosIds.length > 0) {
+          await pool.query(
+            `UPDATE funcionario SET status = 'Inativo'
+              WHERE id_funcionario IN (${outrosIds.map(() => '?').join(',')})`,
+            outrosIds,
+          );
+        }
+        const servico = createFuncionariosService({ pool, passwords: passwordService });
+        const atorAdmin = {
+          isAdmin: true,
+          usuario: {
+            id: padraoFixture.idUsuario,
+            funcionarioId: padraoFixture.id,
+            nome: padraoFixture.nome,
+          },
+        };
+        const detalhe = await servico.detalhe(atorAdmin, adminId);
+        await assert.rejects(
+          () => servico.alterarSituacao(atorAdmin, adminId, { status: 'Inativo' }, detalhe.etag),
+          (error) => error.status === 409
+            && error.motivo === 'ULTIMO_ADMINISTRADOR'
+            && error.mensagem === 'Não é possível desativar o último Administrador ativo do sistema.',
+        );
+      } finally {
+        if (outrosIds.length > 0) {
+          await pool.query(
+            `UPDATE funcionario SET status = 'Ativo'
+              WHERE id_funcionario IN (${outrosIds.map(() => '?').join(',')})`,
+            outrosIds,
+          );
+        }
+      }
+
       const alvoFixture = await criarUsuarioDireto('Tecnico', 'Alvo Inativação');
       const alvoLogin = await entrar(baseUrl, alvoFixture.email, alvoFixture.senha);
-      const destino = await criarUsuarioDireto('Tecnico', 'Destino Ativo');
       const cliente = await admin.cliente.request('POST', '/api/v1/clientes', {
-        csrf: admin.csrf, body: clientePf({ nome: 'Cliente Reatribuição' }),
+        csrf: admin.csrf, body: clientePf({ nome: 'Cliente Inativação Vinculada' }),
       });
       assert.equal(cliente.status, 201);
       const osId = (await pool.query(
         `INSERT INTO ordem_servico
            (id_cliente, id_funcionario, titulo, descricao_problema, codigo_os)
-         VALUES (?, ?, 'OS para reatribuir', 'Problema fictício', ?)`,
-        [cliente.json.id, alvoFixture.id, `REATR-${seq += 1}`],
+         VALUES (?, ?, 'OS vinculada ao funcionário', 'Problema fictício', ?)`,
+        [cliente.json.id, alvoFixture.id, `VINC-${seq += 1}`],
       ))[0].insertId;
 
       const detalheAlvo = await admin.cliente.request('GET', `/api/v1/funcionarios/${alvoFixture.id}`);
       assert.equal(detalheAlvo.status, 200);
-      const inativado = await admin.cliente.request('PATCH', `/api/v1/funcionarios/${alvoFixture.id}/situacao`, {
+      const bloqueada = await admin.cliente.request('PATCH', `/api/v1/funcionarios/${alvoFixture.id}/situacao`, {
         csrf: admin.csrf, body: { status: 'Inativo' },
         headers: { 'if-match': detalheAlvo.headers.get('etag') },
       });
+      assert.equal(bloqueada.status, 409);
+      assert.equal(bloqueada.json.erro.motivo, 'FUNCIONARIO_COM_ORDENS_SERVICO');
+      assert.equal(
+        bloqueada.json.erro.mensagem,
+        'Não é possível desativar este funcionário pois existem Ordens de Serviço vinculadas a ele.',
+      );
+      const [[alvoDepois]] = await pool.query(
+        'SELECT status FROM funcionario WHERE id_funcionario = ?', [alvoFixture.id],
+      );
+      assert.equal(alvoDepois.status, 'Ativo');
+      assert.equal((await alvoLogin.cliente.request('GET', '/api/v1/sessoes/atual')).status, 200);
+      const [[vinculo]] = await pool.query(
+        'SELECT id_funcionario FROM ordem_servico WHERE id_os = ?', [osId],
+      );
+      assert.equal(vinculo.id_funcionario, alvoFixture.id);
+
+      const valido = await criarUsuarioDireto('Tecnico', 'Sem OS Vinculada');
+      const validoLogin = await entrar(baseUrl, valido.email, valido.senha);
+      const detalheValido = await admin.cliente.request('GET', `/api/v1/funcionarios/${valido.id}`);
+      assert.equal(detalheValido.status, 200);
+      const inativado = await admin.cliente.request('PATCH', `/api/v1/funcionarios/${valido.id}/situacao`, {
+        csrf: admin.csrf, body: { status: 'Inativo' },
+        headers: { 'if-match': detalheValido.headers.get('etag') },
+      });
       assert.equal(inativado.status, 200, inativado.text);
       assert.equal(inativado.json.status, 'Inativo');
-      assert.equal(inativado.json.ordensNaoEncerradasPendentes.total, 1);
-      assert.equal(inativado.json.ordensNaoEncerradasPendentes.itens[0].id, osId);
-      assert.equal((await alvoLogin.cliente.request('GET', '/api/v1/sessoes/atual')).status, 401);
+      assert.equal(inativado.json.ordensNaoEncerradasPendentes.total, 0);
+      assert.equal((await validoLogin.cliente.request('GET', '/api/v1/sessoes/atual')).status, 401);
 
-      const osUrl = `/api/v1/ordens-servico/${osId}`;
+      const legado = await criarUsuarioDireto('Tecnico', 'Legado Inativo', 'SenhaSegura1234', 0, 'Inativo');
+      const destino = await criarUsuarioDireto('Tecnico', 'Destino Ativo');
+      const osLegadoId = (await pool.query(
+        `INSERT INTO ordem_servico
+           (id_cliente, id_funcionario, titulo, descricao_problema, codigo_os)
+         VALUES (?, ?, 'OS de legado para reatribuir', 'Problema fictício', ?)`,
+        [cliente.json.id, legado.id, `REATR-${seq += 1}`],
+      ))[0].insertId;
+
+      const osUrl = `/api/v1/ordens-servico/${osLegadoId}`;
       const semPermissao = await padrao.cliente.request('POST', `${osUrl}/responsavel`, {
         csrf: padrao.csrf, body: { responsavelId: destino.id },
       });
@@ -438,11 +529,11 @@ test('Bloco 3 — clientes, funcionários, endereços, autoria e históricos', a
       });
       assert.equal(reassign.status, 200, reassign.text);
       assert.equal(reassign.json.responsavel.id, destino.id);
-      const [[osRow]] = await pool.query('SELECT id_funcionario FROM ordem_servico WHERE id_os = ?', [osId]);
+      const [[osRow]] = await pool.query('SELECT id_funcionario FROM ordem_servico WHERE id_os = ?', [osLegadoId]);
       assert.equal(osRow.id_funcionario, destino.id);
       const [eventos] = await pool.query(
         "SELECT tipo_evento FROM eventos_sistema WHERE id_os = ? AND tipo_evento = 'OS_RESPONSAVEL_REATRIBUIDO'",
-        [osId],
+        [osLegadoId],
       );
       assert.equal(eventos.length, 1);
       const repetir = await admin.cliente.request('POST', `${osUrl}/responsavel`, {

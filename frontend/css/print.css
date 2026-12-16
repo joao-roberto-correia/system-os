@@ -21,6 +21,7 @@
  .ux-details .scroll table{min-width:0!important;width:100%!important;table-layout:fixed!important}
  .ux-details .scroll td,.ux-details .scroll th{width:auto!important;min-width:0!important;white-space:normal!important;padding:3pt!important;font-size:8pt}
  .ux-details .scroll tr{border:0!important;padding:0!important;break-inside:avoid}
+ .budget-status-row{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #999}
  .ux-details .budget-totals{margin:4pt 0;padding:4pt;break-inside:avoid}
  .ux-details .client-heading{margin:0!important}
 }

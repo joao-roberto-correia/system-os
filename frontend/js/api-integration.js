@@ -281,7 +281,7 @@
   };
 
   function eventosView() {
-    return `${panel(`<h2>Histórico de eventos do sistema</h2><form class="client-filter" onsubmit="event.preventDefault();apiEventsPage(0)"><div class="filter-fields">${field('event-type', 'Tipo de evento')}${field('event-from', 'De (AAAA-MM-DD)')}${field('event-to', 'Até (AAAA-MM-DD)')}</div><button class="primary">Filtrar</button></form>`)}${panel(`<div id="event-results"></div>`)}`;
+    return `${panel(`<h2>Histórico de eventos do sistema</h2><form class="client-filter" onsubmit="event.preventDefault();apiEventsPage(0)"><div class="filter-fields">${field('event-type', 'Tipo de evento')}${field('event-from', 'De (DD/MM/AAAA)', '', false, 'date')}${field('event-to', 'Até (DD/MM/AAAA)', '', false, 'date')}</div><button class="primary">Filtrar</button></form>`)}${panel(`<div id="event-results"></div>`)}`;
   }
 
   global.apiEventsPage = async function apiEventsPage(delta) {
@@ -578,7 +578,16 @@
       if (novo === 'Inativo') {
         await abrirPendentes(data.ordensNaoEncerradasPendentes || { total: 0, itens: [] });
       }
-    } catch (error) { mostrarErroApi(error); }
+    } catch (error) {
+      if (error?.status === 409) {
+        document.querySelectorAll(`button[onclick="apiToggleFuncionario(${funcionarioId})"]`).forEach((botao) => {
+          botao.disabled = true;
+          botao.title = error.mensagem || 'Não é possível alterar a situação deste funcionário.';
+          botao.setAttribute('aria-disabled', 'true');
+        });
+      }
+      mostrarErroApi(error);
+    }
   };
 
   async function abrirPendentes(pendentes) {
@@ -715,8 +724,14 @@
       }
       if (mEmp) {
         const r = db.funcionarios.find((f) => f.id == mEmp[1]);
+        const proprio = Number(mEmp[1]) === Number(currentEmployeeId());
         atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Funcionário' : 'Reativar Funcionário', r?.status === 'Ativo' ? 'user-x' : 'user-check');
         botao.setAttribute('onclick', `apiToggleFuncionario(${mEmp[1]})`);
+        if (proprio && r?.status === 'Ativo') {
+          botao.disabled = true;
+          botao.title = 'Você não pode desativar o seu próprio usuário.';
+          botao.setAttribute('aria-disabled', 'true');
+        }
       }
     });
     if (page === 'funcionarios-perfil' && isAdmin()) {
