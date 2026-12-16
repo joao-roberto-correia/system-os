@@ -154,7 +154,7 @@
   // ---------- Listagens ----------
   global.clientList = function clientList() {
     clientPage = 1;
-    return `<div class="client-module">${panel(`<div class="row">${clientTitle('users', 'Buscar Cliente', 'Consulte clientes cadastrados e acesse seu histórico de atendimentos')}${btn('+ Novo Cliente', 'clientes-novo', '', 'primary')}</div>`)}${panel(`<form class="client-filter" onsubmit="event.preventDefault();clientPage=1;clientRows()"><div class="filter-fields">${field('client-query', 'Buscar Cliente')}${field('client-status', 'Status', '', false, 'select', ['Ativo', 'Inativo'])}</div><button class="primary">${icon('filter')} Filtrar</button> <button type="button" onclick="this.form.reset();clientPage=1;clientRows()">↻ Limpar</button></form>`)}<section class="panel client-list"><div id="client-results"></div></section></div>`;
+    return `<div class="client-module">${panel(`<div class="row">${clientTitle('users', 'Buscar Cliente', 'Consulte clientes cadastrados e acesse seu histórico de atendimentos')}${btn('+ Novo Cliente', 'clientes-novo', '', 'primary')}</div>`)}${panel(`<form class="client-filter" onsubmit="event.preventDefault();clientPage=1;clientRows()"><div class="filter-fields">${field('client-query', 'Buscar Cliente')}${field('client-status', 'Status', '', false, 'select', ['Ativo', 'Inativo'])}</div><button class="primary">${icon('filter','sm')} Filtrar</button> <button type="button" onclick="this.form.reset();clientPage=1;clientRows()">↻ Limpar</button></form>`)}<section class="panel client-list"><div id="client-results"></div></section></div>`;
   };
 
   global.clientRows = async function clientRows() {
@@ -170,7 +170,7 @@
         String(c.id).padStart(4, '0'), esc(c.nome), esc(A.maskDoc(c.documento?.numero)),
         esc(c.telefone || '—'), c.totalOrdens,
         btn('Ver Perfil →', 'clientes-perfil', c.id, 'primary')
-          + `<button class="edit-client" title="Editar cliente" aria-label="Editar cliente" onclick="go('clientes-editar',${c.id})">${icon('edit')}</button>`,
+          + `<button class="edit-client" title="Editar cliente" aria-label="Editar cliente" onclick="go('clientes-editar',${c.id})">${icon('edit','sm')}</button>`,
       ]);
       $('#client-results').innerHTML = table(['ID', 'Cliente', 'CPF/CNPJ', 'Telefone', 'Total de OS', 'Ações'], rows)
         + paginacao('clientes', data.total, data.pagina, data.porPagina, data.totalPaginas, 'apiClientPage');
@@ -180,7 +180,7 @@
 
   global.employeeList = function employeeList() {
     employeePage = 1;
-    return `<div class="client-module employee-module">${panel(`<div class="row">${clientTitle('users', 'Buscar Funcionário', 'Consulte a equipe e faça a gestão de acessos do sistema')}${isAdmin() ? btn('+ Novo Funcionário', 'funcionarios-novo', '', 'primary') : ''}</div>`)}${panel(`<form class="client-filter" onsubmit="event.preventDefault();employeePage=1;employeeRows()"><div class="filter-fields">${field('employee-query', 'Buscar Funcionário')}${field('employee-status', 'Status', '', false, 'select', ['Ativo', 'Inativo'])}</div><button class="primary">${icon('filter')} Filtrar</button> <button type="button" onclick="this.form.reset();employeePage=1;employeeRows()">↻ Limpar</button></form>`)}<section class="panel client-list"><div id="employee-results"></div></section></div>`;
+    return `<div class="client-module employee-module">${panel(`<div class="row">${clientTitle('users', 'Buscar Funcionário', 'Consulte a equipe e faça a gestão de acessos do sistema')}${isAdmin() ? btn('+ Novo Funcionário', 'funcionarios-novo', '', 'primary') : ''}</div>`)}${panel(`<form class="client-filter" onsubmit="event.preventDefault();employeePage=1;employeeRows()"><div class="filter-fields">${field('employee-query', 'Buscar Funcionário')}${field('employee-status', 'Status', '', false, 'select', ['Ativo', 'Inativo'])}</div><button class="primary">${icon('filter','sm')} Filtrar</button> <button type="button" onclick="this.form.reset();employeePage=1;employeeRows()">↻ Limpar</button></form>`)}<section class="panel client-list"><div id="employee-results"></div></section></div>`;
   };
 
   global.employeeRows = async function employeeRows() {
@@ -193,11 +193,11 @@
       db.funcionarios = data.itens.map(A.funcionarioFromApi);
       const rows = data.itens.map((r) => [
         String(r.id).padStart(4, '0'), esc(r.nome), esc(r.cargo),
-        `<span class="client-phone">${icon('phone')} ${esc(r.telefone || '—')}</span>`,
+        `<span class="client-phone">${icon('phone','sm')} ${esc(r.telefone || '—')}</span>`,
         employeeTag(r.nivel, r.nivel === 'Administrador' ? 'admin' : ''),
         employeeTag(r.status, r.status === 'Inativo' ? 'high' : 'done'),
         btn('Ver Perfil →', 'funcionarios-perfil', r.id, 'primary')
-          + (isAdmin() ? ` <button class="edit-client" title="Editar funcionário" aria-label="Editar funcionário" onclick="go('funcionarios-editar',${r.id})">${icon('edit')}</button>` : ''),
+          + (isAdmin() ? ` <button class="edit-client" title="Editar funcionário" aria-label="Editar funcionário" onclick="go('funcionarios-editar',${r.id})">${icon('edit','sm')}</button>` : ''),
       ]);
       $('#employee-results').innerHTML = table(['ID', 'Nome do Funcionário', 'Cargo', 'Telefone', 'Nível de Acesso', 'Status', 'Ações'], rows)
         + paginacao('funcionarios', data.total, data.pagina, data.porPagina, data.totalPaginas, 'apiEmployeePage');
@@ -277,7 +277,7 @@
       const mapped = { ...A.osResumoFromApi(o), resumoFinanceiro: o.resumoFinanceiro };
       return [esc(mapped.codigo), esc(osDisplayDate(mapped)), esc(mapped.clienteNome), esc(mapped.titulo), pill(mapped.status), btn('→', 'detalhes', mapped.id, 'round-action')];
     });
-    return `<div class="dashboard"><h1>Olá, ${esc(currentName())}</h1><p class="muted">Acompanhe as ordens de serviço e os atendimentos da equipe.</p><div class="dash-stats">${stats.map(([s, t, c, n]) => `<section class="panel stat-card ${c}"><div class="row"><h3>${t}</h3>${pill(s)}</div><div class="stat">${String(n || 0).padStart(2, '0')}</div><button class="text-button" onclick="sessionStorage.setItem('os-status-filter','${s}');go('os')">Ver Ordens →</button></section>`).join('')}</div><h2>Ações Rápidas</h2><div class="grid two quick">${[['funcionarios', 'Funcionário'], ['clientes', 'Cliente']].filter(([p]) => p !== 'funcionarios' || isAdmin()).map(([p, t]) => `<button class="panel quick-card" onclick="go('${p}-novo')"><span class="round-icon">${icon('users')}</span><span><b>Cadastrar ${t}</b><small>Adicionar um novo ${t.toLowerCase()} ao sistema</small></span><span class="arrow">›</span></button>`).join('')}</div><div class="row"><h2>Ordens de Serviço Abertas e em Andamento</h2><button class="text-button" onclick="go('os')">Ver Todas →</button></div><section class="panel dash-table">${table(['OS', 'DATA/HORA', 'CLIENTE', 'SERVIÇO', 'STATUS', 'AÇÃO'], ultimas)}</section></div>`;
+    return `<div class="dashboard"><h1>Olá, ${esc(currentName())}</h1><p class="muted">Acompanhe as ordens de serviço e os atendimentos da equipe.</p><div class="dash-stats">${stats.map(([s, t, c, n]) => `<section class="panel stat-card ${c}"><div class="row"><h3>${t}</h3>${pill(s)}</div><div class="stat">${String(n || 0).padStart(2, '0')}</div><button class="text-button" onclick="sessionStorage.setItem('os-status-filter','${s}');go('os')">Ver Ordens →</button></section>`).join('')}</div><h2>Ações Rápidas</h2><div class="grid two quick">${[['funcionarios', 'Funcionário'], ['clientes', 'Cliente']].filter(([p]) => p !== 'funcionarios' || isAdmin()).map(([p, t]) => `<button class="panel quick-card" onclick="go('${p}-novo')"><span class="round-icon">${icon('users','lg')}</span><span><b>Cadastrar ${t}</b><small>Adicionar um novo ${t.toLowerCase()} ao sistema</small></span><span class="arrow">›</span></button>`).join('')}</div><div class="row"><h2>Ordens de Serviço Abertas e em Andamento</h2><button class="text-button" onclick="go('os')">Ver Todas →</button></div><section class="panel dash-table">${table(['OS', 'DATA/HORA', 'CLIENTE', 'SERVIÇO', 'STATUS', 'AÇÃO'], ultimas)}</section></div>`;
   };
 
   function eventosView() {
@@ -701,9 +701,8 @@
 
   // ---------- Pós-render ----------
   function ajustarPerfis() {
-    const atualizarRotulo = (botaoAlvo, texto) => {
-      const icone = botaoAlvo.querySelector('svg.ico');
-      botaoAlvo.replaceChildren(...(icone ? [icone] : []), document.createTextNode(texto));
+    const atualizarRotulo = (botaoAlvo, texto, icone) => {
+      botaoAlvo.innerHTML = `${icon(icone, 'md')} ${texto}`;
     };
     document.querySelectorAll('button.danger').forEach((botao) => {
       const onclick = botao.getAttribute('onclick') || '';
@@ -711,12 +710,12 @@
       const mEmp = /removeRecord\('funcionarios',\s*(\d+)\)/.exec(onclick);
       if (mClient) {
         const r = db.clientes.find((c) => c.id == mClient[1]);
-        atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Cliente' : 'Reativar Cliente');
+        atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Cliente' : 'Reativar Cliente', r?.status === 'Ativo' ? 'user-x' : 'user-check');
         botao.setAttribute('onclick', `apiToggleCliente(${mClient[1]})`);
       }
       if (mEmp) {
         const r = db.funcionarios.find((f) => f.id == mEmp[1]);
-        atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Funcionário' : 'Reativar Funcionário');
+        atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Funcionário' : 'Reativar Funcionário', r?.status === 'Ativo' ? 'user-x' : 'user-check');
         botao.setAttribute('onclick', `apiToggleFuncionario(${mEmp[1]})`);
       }
     });
@@ -724,7 +723,7 @@
       const r = db.funcionarios.find((f) => f.id == id);
       const box = document.querySelector('.employee-module .client-profile-actions > div');
       if (r && box && !box.querySelector('.reset-password-button')) {
-        box.insertAdjacentHTML('afterbegin', `<button type="button" class="reset-password-button" onclick="apiAbrirResetSenha(${r.id})">${icon('lock')} Redefinir Senha</button> `);
+        box.insertAdjacentHTML('afterbegin', `<button type="button" class="reset-password-button" onclick="apiAbrirResetSenha(${r.id})">${icon('lock','md')} Redefinir Senha</button> `);
       }
     }
   }
@@ -743,7 +742,7 @@
     if (r.permissoes?.arquivar) {
       const toolbar = document.querySelector('.ux-toolbar .os-list-actions');
       if (toolbar && !toolbar.querySelector('.archive-os-button')) {
-        toolbar.insertAdjacentHTML('beforeend', `<button type="button" class="archive-os-button" onclick="apiArquivarOs()">Arquivar OS</button>`);
+        toolbar.insertAdjacentHTML('beforeend', `<button type="button" class="archive-os-button" onclick="apiArquivarOs()">${icon('archive','md')} Arquivar OS</button>`);
       }
     }
   }
