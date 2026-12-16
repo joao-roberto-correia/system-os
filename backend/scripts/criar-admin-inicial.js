@@ -54,19 +54,51 @@ async function main() {
   const pool = createPool(config.db);
   let senha = '';
   let confirmacao = '';
+  const naoInterativo = process.env.SYSOS_ADMIN_BOOTSTRAP === '1';
   try {
-    const rl = createInterface({ input: process.stdin, output: process.stdout });
-    const nome = (await rl.question('Nome completo do Administrador: ')).trim();
-    const cpf = (await rl.question('CPF (11 dígitos): ')).replace(/\D/g, '');
-    const email = normalizeEmail(await rl.question('E-mail de acesso: '));
-    const cep = (await rl.question('CEP (8 dígitos): ')).replace(/\D/g, '');
-    const logradouro = (await rl.question('Logradouro: ')).trim();
-    const numero = (await rl.question('Número: ')).trim();
-    const complemento = (await rl.question('Complemento (opcional): ')).trim() || null;
-    const bairro = (await rl.question('Bairro: ')).trim();
-    const cidade = (await rl.question('Cidade: ')).trim();
-    const uf = (await rl.question('UF (2 letras): ')).trim().toUpperCase();
-    rl.close();
+    let nome;
+    let cpf;
+    let email;
+    let cep;
+    let logradouro;
+    let numero;
+    let complemento;
+    let bairro;
+    let cidade;
+    let uf;
+    if (naoInterativo) {
+      const exigir = (chave) => {
+        const valor = process.env[chave];
+        if (valor === undefined || valor === '') throw new Error(`Variável ${chave} obrigatória no modo não interativo.`);
+        return valor;
+      };
+      nome = exigir('SYSOS_ADMIN_NOME').trim();
+      cpf = exigir('SYSOS_ADMIN_CPF').replace(/\D/g, '');
+      email = normalizeEmail(exigir('SYSOS_ADMIN_EMAIL'));
+      cep = exigir('SYSOS_ADMIN_CEP').replace(/\D/g, '');
+      logradouro = exigir('SYSOS_ADMIN_LOGRADOURO').trim();
+      numero = exigir('SYSOS_ADMIN_NUMERO').trim();
+      complemento = (process.env.SYSOS_ADMIN_COMPLEMENTO || '').trim() || null;
+      bairro = exigir('SYSOS_ADMIN_BAIRRO').trim();
+      cidade = exigir('SYSOS_ADMIN_CIDADE').trim();
+      uf = exigir('SYSOS_ADMIN_UF').trim().toUpperCase();
+      senha = exigir('SYSOS_ADMIN_SENHA');
+      confirmacao = senha;
+      delete process.env.SYSOS_ADMIN_SENHA;
+    } else {
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      nome = (await rl.question('Nome completo do Administrador: ')).trim();
+      cpf = (await rl.question('CPF (11 dígitos): ')).replace(/\D/g, '');
+      email = normalizeEmail(await rl.question('E-mail de acesso: '));
+      cep = (await rl.question('CEP (8 dígitos): ')).replace(/\D/g, '');
+      logradouro = (await rl.question('Logradouro: ')).trim();
+      numero = (await rl.question('Número: ')).trim();
+      complemento = (await rl.question('Complemento (opcional): ')).trim() || null;
+      bairro = (await rl.question('Bairro: ')).trim();
+      cidade = (await rl.question('Cidade: ')).trim();
+      uf = (await rl.question('UF (2 letras): ')).trim().toUpperCase();
+      rl.close();
+    }
 
     if (!nome || nome.length > 150) throw new Error('Informe um nome válido.');
     if (!cpfValido(cpf)) throw new Error('CPF inválido.');
@@ -76,9 +108,11 @@ async function main() {
       throw new Error('Endereço incompleto.');
     }
 
-    senha = await lerSenhaOculta('Senha inicial (não aparece ao digitar): ');
+    if (!naoInterativo) {
+      senha = await lerSenhaOculta('Senha inicial (não aparece ao digitar): ');
+      confirmacao = await lerSenhaOculta('Confirme a senha inicial: ');
+    }
     assertPasswordPolicy(senha, 'senhaInicial');
-    confirmacao = await lerSenhaOculta('Confirme a senha inicial: ');
     if (senha !== confirmacao) throw new Error('As senhas não coincidem.');
 
     const passwords = await createPasswordService(config.argon2);

@@ -1,4 +1,14 @@
 # Histórico
+## Acabamento de listagens e status de clientes (16/12/2026)
+- Clientes exibem badge Ativo/Inativo na listagem (antes de Ações) e no cabeçalho do perfil, no mesmo padrão de Funcionários; o adaptador aceita `status`, `situacao` ou `ativo`.
+- Tabelas de Clientes, Funcionários e Ordens de Serviço com células `vertical-align: middle`, colunas textuais à esquerda, Status/Total de OS/Nível de Acesso centralizados e Ações à direita; ações em container flex com botão de edição 28×28px; telefone vazio sem ícone e filtros em linha única.
+
+## Instalação automática no Windows (16/12/2026)
+- Scripts `scripts/instalar-system-os.bat` e `scripts/instalar-system-os.ps1`: verificam Node.js 20+, Git e MySQL (com oferta de instalação silenciosa via winget), executam `npm install --omit=dev`, validam a senha do root no MySQL, geram `backend/.env` (com `SESSION_SECRET` via `System.Security.Cryptography.RandomNumberGenerator` e confirmação antes de sobrescrever), criam `system_os_v3_0` e aplicam `001`–`003` em ordem via `mysql.exe`, provisionam o Administrador inicial sem gravar a senha em disco e criam o atalho `System-OS.lnk` na Área de Trabalho.
+- `scripts/iniciar-system-os.bat`: verifica `/api/v1/saude`, inicia `node src/server.js` em janela minimizada quando necessário, aguarda `200 OK` e abre o sistema em modo app do Edge/Chrome ou navegador padrão.
+- `backend/src/app.js` ganhou `GET /api/v1/saude` (público, sem dados de negócio) e `backend/scripts/criar-admin-inicial.js` aceita modo bootstrap seguro por variáveis de ambiente temporárias do processo filho.
+- Validação: parser PowerShell sem erros; endpoint de saúde 200 em porta alternativa; bootstrap testado em schema descartável; SQLs reais `001`–`003` aplicados via `mysql.exe` em schema descartável; backend 29/29 e front-end aprovados. Nenhum teste foi executado contra o banco `system_os_v3_0` atual e os SQLs `001`–`003` permanecem intactos. Documentação em `scripts/README.md`.
+
 ## Bloco 5 — E2E automatizado no navegador real (16/12/2026)
 - Script `backend/tests/e2e/homologacao_bloco5.js` (`npm run e2e:bloco5`), com Chrome via `puppeteer-core` (devDependency), valida as 8 etapas do roteiro contra `http://127.0.0.1:3000`: login/Home, clientes PF/PJ e endereço imutável, técnico com troca obrigatória, fluxo feliz com impressão A4/arquivamento, acréscimo com invalidação de autorização, reprovação/cortesia, concorrência 412 e inativação com revogação/reatribuição/auditoria.
 - Execução aprovada: **8/8 etapas, 219 asserções, 0 falhas**; evidências (PNG, PDF A4, JSON e relatório) em `frontend/homologacao/evidencias-e2e/`.

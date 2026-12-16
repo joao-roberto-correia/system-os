@@ -41,6 +41,11 @@ export async function createApp({
   app.use(requireJsonBody);
   app.use(express.json({ limit: '16kb', strict: true, type: 'application/json' }));
 
+  app.get('/api/v1/saude', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ status: 'ok' });
+  });
+
   const api = express.Router();
   api.use((req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
