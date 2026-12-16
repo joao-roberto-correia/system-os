@@ -1,7 +1,7 @@
 # Plano de execução — integração da API
 
-Status: Bloco 0 aprovado pela equipe; fluxo de senhas e preservação do SQL definidos.  
-Referência: front-end V2.0 homologado como demonstração e SQL V3.0 candidato, ainda não executado no MySQL.  
+Status: Blocos 0 a 5 concluídos; homologação E2E do Bloco 5 confirmada pela equipe em 16/12/2026 (8/8 etapas, 219 asserções, backend 29/29 e todas as suítes do front-end aprovadas).  
+Referência: front-end V2.0 homologado como demonstração e SQL V3.0 validado em MySQL 8.0.46 descartável; publicação permanece manual e fora do escopo do commit.  
 Documentos de apoio deste bloco: [análise do SQL](ANALISE_SQL_V3_0.md), [auditoria da interface](AUDITORIA_UI_BLOCO_0.md) e [contrato da API](backend/CONTRACT_API.md).
 
 ## 1. Regras que valem em todos os blocos
@@ -128,7 +128,7 @@ Regras específicas:
 
 **Reversão:** recurso desligado sem apagar OS ou eventos de teste; banco descartável é preservado apenas como evidência até o aceite.
 
-### Bloco 5 — adaptação do front-end e homologação integrada (implementação concluída; aceite de navegador pendente)
+### Bloco 5 — adaptação do front-end e homologação integrada (concluído em 16/12/2026)
 
 **Pré-condição:** blocos anteriores aceitos e contrato estável.
 
@@ -136,9 +136,11 @@ Regras específicas:
 
 **Homologação:** duas contas reais em navegadores distintos; permissões; concorrência; primeiro acesso com troca obrigatória; redefinição administrativa; bloqueio após encerrar; C18/C19 incluindo zero, `null` e rascunho; C20; filtros e paginação; impressão e responsividade contra a referência homologada; backup e restauração; teste de restauração com integridade de eventos, endereços e OS. A tela “Esqueceu sua senha?” mantém a apresentação, sem envio, e orienta o contato com o Administrador. Suítes do front-end e verificação de sintaxe devem passar quando houver alteração de front-end. Evidências de navegador, API e banco ficam juntas.
 
-**Evidência de implementação (15/12/2026):** front-end integrado ao cliente HTTP em `frontend/js/api.js`, adaptadores e integração operacional; Express serve `frontend/` na mesma origem; script local cria o primeiro Administrador. Validação automatizada: sintaxe de todos os JS, sete scripts de teste do front-end (seis suítes legadas e cliente HTTP) e 29/29 testes backend em MySQL 8.0.46, incluindo o teste de arquivos estáticos + API na mesma origem. Smoke em Chrome headless confirmou login, troca obrigatória, Página Inicial, listagem/criação de cliente, abertura de OS, diagnóstico, orçamento e decisão. O roteiro completo está em `frontend/HOMOLOGACAO_BLOCO5.md`; o aceite visual/operacional em navegador e impressão permanece com a equipe.
+**Evidência de implementação (15/12/2026):** front-end integrado ao cliente HTTP em `frontend/js/api.js`, adaptadores e integração operacional; Express serve `frontend/` na mesma origem; script local cria o primeiro Administrador. Validação automatizada: sintaxe de todos os JS, sete scripts de teste do front-end (seis suítes legadas e cliente HTTP) e 29/29 testes backend em MySQL 8.0.46, incluindo o teste de arquivos estáticos + API na mesma origem. Smoke em Chrome headless confirmou login, troca obrigatória, Página Inicial, listagem/criação de cliente, abertura de OS, diagnóstico, orçamento e decisão. O roteiro completo está em `frontend/HOMOLOGACAO_BLOCO5.md`.
 
-**Saída:** aceite formal da equipe com limitações conhecidas. Publicação não faz parte automática deste bloco.
+**Evidência de homologação E2E (16/12/2026):** script `backend/tests/e2e/homologacao_bloco5.js` (`npm run e2e:bloco5`), executado em Chrome real `159.0.8154.59` (headless, via `puppeteer-core`) contra `http://127.0.0.1:3000` e base descartável `system_os_v3_0`, cobrindo as 8 etapas do roteiro: login/Home; clientes PF/PJ com endereço compartilhado, edição imutável e inativar/reativar; técnico com redefinição de senha, troca obrigatória e menu oculto para Padrão; fluxo feliz com orçamento, decisão, finalização, impressão A4/PDF, arquivamento; acréscimo com rascunho, bloqueio sem autorização, invalidação automática e reautorização; reprovação/permanência Aberta e cortesia; concorrência 412 entre duas abas; inativação do técnico com revogação imediata de sessão, reatribuição das OS pendentes ao Administrador, Painel, Eventos do Sistema (C20) e históricos financeiros C18/C19. Resultado: **8/8 etapas, 219 asserções, 0 falhas, 0 erros JavaScript**. Correções de UI/integração encontradas e aplicadas durante a execução: menu Funcionários oculto para perfil Padrão (`frontend/js/views.js`) e exibição do Resumo financeiro no detalhamento de OS decidida/encerrada (`frontend/js/api-integration.js`). Regressão: sintaxe e 7 arquivos de teste do front-end aprovados; backend 29/29 em MySQL 8.0.46. Evidências (relatório, JSON, capturas e PDF A4) em `frontend/homologacao/evidencias-e2e/20261216191200/`. Aceite confirmado pela equipe em 16/12/2026.
+
+**Saída:** homologação integrada concluída e aceite registrado pela equipe, com limitações conhecidas (recuperação autônoma desativada; aceite visual/físico de impressão e dispositivo físico segmentados pelas decisões vigentes). Publicação não faz parte automática deste bloco.
 
 **Reversão:** desligar o adaptador de API e voltar ao modo local preservado, sem migrar nem apagar a base local. Dados criados no servidor permanecem no servidor para exportação/restauração; não são copiados para o navegador.
 

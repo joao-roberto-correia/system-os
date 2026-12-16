@@ -1,4 +1,10 @@
 # Histórico
+## Bloco 5 — E2E automatizado no navegador real (16/12/2026)
+- Script `backend/tests/e2e/homologacao_bloco5.js` (`npm run e2e:bloco5`), com Chrome via `puppeteer-core` (devDependency), valida as 8 etapas do roteiro contra `http://127.0.0.1:3000`: login/Home, clientes PF/PJ e endereço imutável, técnico com troca obrigatória, fluxo feliz com impressão A4/arquivamento, acréscimo com invalidação de autorização, reprovação/cortesia, concorrência 412 e inativação com revogação/reatribuição/auditoria.
+- Execução aprovada: **8/8 etapas, 219 asserções, 0 falhas**; evidências (PNG, PDF A4, JSON e relatório) em `frontend/homologacao/evidencias-e2e/`.
+- Correções de UI encontradas durante a execução: menu **Funcionários** oculto para perfil Padrão (`frontend/js/views.js`); **Resumo financeiro** do detalhamento exibido também em OS sem bloco de ações/decidida ou encerrada (`frontend/js/api-integration.js`).
+- Regressão: sintaxe e 7 arquivos de teste do front-end aprovados; backend 29/29 em MySQL 8.0.46. Aceite manual/visual final segue com a equipe.
+
 ## Bloco 5 — front-end na API real e homologação (implementação concluída; aceite manual pendente)
 - Cliente HTTP central com cookie de sessão, CSRF em memória, ETag/If-Match, tratamento de 401/403/409/412/422 e modo local preservado para referência.
 - Rotas, listagens paginadas/filtradas, cadastros, ciclo completo de OS, troca obrigatória de senha, redefinição administrativa, inativação com OS pendentes e reatribuição usam a API real.

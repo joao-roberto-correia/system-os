@@ -692,7 +692,8 @@
       let html = budgetDetailsLegacy(r);
       if (r?.resumoFinanceiro) {
         const resumo = `<div class="os-info"><small>Resumo financeiro</small><p>${esc(r.resumoFinanceiro.rotulo)}${r.resumoFinanceiro.valorCentavos === null ? '' : ' — ' + budgetMoney(r.resumoFinanceiro.valorCentavos)}</p></div>`;
-        html = html.replace('<div class="actions">', `${resumo}<div class="actions">`);
+        if (html.includes('<div class="actions">')) html = html.replace('<div class="actions">', `${resumo}<div class="actions">`);
+        else html += resumo;
       }
       return html;
     };
