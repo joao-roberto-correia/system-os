@@ -5,3 +5,8 @@
 
 /* V1.4 Funcionários */
 .employee-module .history-tag.admin{background:#193887;color:white}.employee-note{font-size:12px;color:#64748b;margin:8px 0 0}.employee-tabs{display:flex;gap:8px}.employee-tabs button{border:0;background:transparent;color:#64748b;display:inline-flex;align-items:center;gap:8px;border-radius:0;padding:12px 16px}.employee-tabs button.selected{color:#193887;border-bottom:1px solid #193887}.employee-form input[readonly]{color:#64748b}.employee-module .profile-history table{min-width:1000px}
+
+
+/* Alinhamento dos botões de ação nos perfis (Bloco 5) */
+.client-profile-actions > div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.client-profile-actions button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}

@@ -701,18 +701,22 @@
 
   // ---------- Pós-render ----------
   function ajustarPerfis() {
+    const atualizarRotulo = (botaoAlvo, texto) => {
+      const icone = botaoAlvo.querySelector('svg.ico');
+      botaoAlvo.replaceChildren(...(icone ? [icone] : []), document.createTextNode(texto));
+    };
     document.querySelectorAll('button.danger').forEach((botao) => {
       const onclick = botao.getAttribute('onclick') || '';
       const mClient = /removeRecord\('clientes',\s*(\d+)\)/.exec(onclick);
       const mEmp = /removeRecord\('funcionarios',\s*(\d+)\)/.exec(onclick);
       if (mClient) {
         const r = db.clientes.find((c) => c.id == mClient[1]);
-        botao.textContent = r?.status === 'Ativo' ? 'Inativar Cliente' : 'Reativar Cliente';
+        atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Cliente' : 'Reativar Cliente');
         botao.setAttribute('onclick', `apiToggleCliente(${mClient[1]})`);
       }
       if (mEmp) {
         const r = db.funcionarios.find((f) => f.id == mEmp[1]);
-        botao.textContent = r?.status === 'Ativo' ? 'Inativar Funcionário' : 'Reativar Funcionário';
+        atualizarRotulo(botao, r?.status === 'Ativo' ? 'Inativar Funcionário' : 'Reativar Funcionário');
         botao.setAttribute('onclick', `apiToggleFuncionario(${mEmp[1]})`);
       }
     });
