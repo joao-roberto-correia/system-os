@@ -25,6 +25,8 @@
 
   function clienteFromApi(c) {
     const end = enderecoFlat(c.endereco);
+    const statusBruto = c.status ?? c.situacao ?? (c.ativo === true ? 'Ativo' : c.ativo === false ? 'Inativo' : null);
+    const status = String(statusBruto || 'Ativo').trim().toLowerCase() === 'inativo' ? 'Inativo' : 'Ativo';
     return {
       id: c.id, nome: c.nome, tipo: c.tipoCliente,
       doc: maskDoc(c.documento?.numero), docDigitos: c.documento?.numero || '',
@@ -33,7 +35,7 @@
       municipal: c.inscricaoMunicipal || '', nascimento: c.dataNascimento || '',
       telefone: digits(c.telefone), telefone2: digits(c.telefoneAdicional),
       email: c.email || '', ...end,
-      obs: c.observacoes || '', status: c.status,
+      obs: c.observacoes || '', status,
       cadastro: c.criadoEm, atualizacao: c.atualizadoEm,
       atualizadoPor: autorNome(c.autoria?.atualizadoPor),
       criadoPor: autorNome(c.autoria?.criadoPor),

@@ -164,15 +164,16 @@
     try {
       const { data } = await Api.request('GET', `/clientes${Api.query({ busca, status, pagina: clientPage, porPagina: 10 })}`);
       if (seq !== I.listSeq.clientes) return;
-      db.clientes = data.itens.map((c) => ({ ...A.clienteFromApi(c), totalOrdens: c.totalOrdens }));
+      const itens = data.itens.map((c) => ({ ...A.clienteFromApi(c), totalOrdens: c.totalOrdens }));
+      db.clientes = itens;
       I.pagination.clientes = data;
-      const rows = data.itens.map((c) => [
-        String(c.id).padStart(4, '0'), esc(c.nome), esc(A.maskDoc(c.documento?.numero)),
-        esc(c.telefone || '—'), c.totalOrdens,
-        btn('Ver Perfil →', 'clientes-perfil', c.id, 'primary')
-          + `<button class="edit-client" title="Editar cliente" aria-label="Editar cliente" onclick="go('clientes-editar',${c.id})">${icon('edit','sm')}</button>`,
+      const rows = itens.map((c) => [
+        String(c.id).padStart(4, '0'), esc(c.nome), esc(c.doc || '—'),
+        c.telefone ? `<span class="client-phone">${icon('phone','sm')} ${esc(c.telefone)}</span>` : '—', c.totalOrdens,
+        employeeTag(c.status || 'Ativo', c.status === 'Inativo' ? 'high' : 'done'),
+        `<div class="table-actions">${btn('Ver Perfil →', 'clientes-perfil', c.id, 'primary')}<button class="edit-client" title="Editar cliente" aria-label="Editar cliente" onclick="go('clientes-editar',${c.id})">${icon('edit','sm')}</button></div>`,
       ]);
-      $('#client-results').innerHTML = table(['ID', 'Cliente', 'CPF/CNPJ', 'Telefone', 'Total de OS', 'Ações'], rows)
+      $('#client-results').innerHTML = table(['ID', 'Cliente', 'CPF/CNPJ', 'Telefone', 'Total de OS', 'Status', 'Ações'], rows)
         + paginacao('clientes', data.total, data.pagina, data.porPagina, data.totalPaginas, 'apiClientPage');
     } catch (error) { mostrarErroApi(error); }
   };
@@ -193,11 +194,10 @@
       db.funcionarios = data.itens.map(A.funcionarioFromApi);
       const rows = data.itens.map((r) => [
         String(r.id).padStart(4, '0'), esc(r.nome), esc(r.cargo),
-        `<span class="client-phone">${icon('phone','sm')} ${esc(r.telefone || '—')}</span>`,
+        r.telefone ? `<span class="client-phone">${icon('phone','sm')} ${esc(r.telefone)}</span>` : '—',
         employeeTag(r.nivel, r.nivel === 'Administrador' ? 'admin' : ''),
         employeeTag(r.status, r.status === 'Inativo' ? 'high' : 'done'),
-        btn('Ver Perfil →', 'funcionarios-perfil', r.id, 'primary')
-          + (isAdmin() ? ` <button class="edit-client" title="Editar funcionário" aria-label="Editar funcionário" onclick="go('funcionarios-editar',${r.id})">${icon('edit','sm')}</button>` : ''),
+        `<div class="table-actions">${btn('Ver Perfil →', 'funcionarios-perfil', r.id, 'primary')}${isAdmin() ? `<button class="edit-client" title="Editar funcionário" aria-label="Editar funcionário" onclick="go('funcionarios-editar',${r.id})">${icon('edit','sm')}</button>` : ''}</div>`,
       ]);
       $('#employee-results').innerHTML = table(['ID', 'Nome do Funcionário', 'Cargo', 'Telefone', 'Nível de Acesso', 'Status', 'Ações'], rows)
         + paginacao('funcionarios', data.total, data.pagina, data.porPagina, data.totalPaginas, 'apiEmployeePage');
