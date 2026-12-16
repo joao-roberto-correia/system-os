@@ -102,6 +102,41 @@ async function idCargo(conn, nomeCargoBanco) {
   return rows[0].id_cargo;
 }
 
+async function validarInativacao(conn, auth, atual, status) {
+  if (status !== 'Inativo' || atual.status === 'Inativo') return;
+  if (Number(atual.id_funcionario) === Number(auth.usuario.funcionarioId)) {
+    throw errors.conflito('AUTO_INATIVACAO', 'Você não pode desativar o seu próprio usuário.');
+  }
+  const perfil = perfilDerivado(atual);
+  if (perfil.admin) {
+    const [adminsAtivos] = await conn.query(
+      `SELECT f.id_funcionario
+         FROM funcionario f
+         JOIN cargo c ON c.id_cargo = f.id_cargo
+         JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+        WHERE f.status = 'Ativo' AND n.nome_nivel = 'Administrador'
+        ORDER BY f.id_funcionario
+          FOR UPDATE`,
+    );
+    if (adminsAtivos.length <= 1) {
+      throw errors.conflito(
+        'ULTIMO_ADMINISTRADOR',
+        'Não é possível desativar o último Administrador ativo do sistema.',
+      );
+    }
+  }
+  const [ordens] = await conn.query(
+    'SELECT COUNT(*) AS total FROM ordem_servico WHERE id_funcionario = ?',
+    [atual.id_funcionario],
+  );
+  if (Number(ordens[0].total) > 0) {
+    throw errors.conflito(
+      'FUNCIONARIO_COM_ORDENS_SERVICO',
+      'Não é possível desativar este funcionário pois existem Ordens de Serviço vinculadas a ele.',
+    );
+  }
+}
+
 async function ordensPendentes(conn, idFuncionario) {
   const [rows] = await conn.query(
     `SELECT id_os, codigo_os, titulo, etapa_atual, status
@@ -263,6 +298,7 @@ export function createFuncionariosService({ pool, passwords }) {
       const atual = await carregarFuncionario(conn, id, { bloquear: true });
       assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
       await assertActorAtivo(conn, auth);
+      await validarInativacao(conn, auth, atual, status);
       if (atual.status !== status) {
         await conn.query('UPDATE funcionario SET status = ? WHERE id_funcionario = ?', [status, id]);
         const ator = eventActor(auth);
