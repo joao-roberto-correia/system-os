@@ -1,0 +1,333 @@
+import { errors } from '../errors.js';
+import { withTransaction } from '../db.js';
+import { resolveCargo } from '../auth/policy.js';
+import {
+  validateFuncionarioInput, validateSenhaBody, validateSituacao,
+} from './validators.js';
+import { obterOuCriarEndereco, enderecoDto } from './enderecos.js';
+import {
+  EVENTO, EVENTOS_CADASTRAIS_FUNCIONARIO, autoriaDaPessoa, registrarEvento, ultimoEventoId,
+} from './eventos.js';
+import {
+  assertActorAtivo, assertIfMatch, dbDateTimeToIso, eventActor, makeEtag, mapUniqueError,
+  pageResult, parsePagination,
+} from './common.js';
+import { obterHistoricoOs } from './historicos.js';
+
+const SELECT_FUNCIONARIO = `
+  SELECT f.*, e.cep, e.logradouro, e.numero, e.complemento, e.bairro, e.cidade, e.uf,
+         c.nome_cargo, n.nome_nivel,
+         u.id_usuario, u.login, u.deve_trocar_senha,
+         u.data_criacao AS usuario_criado_em, u.ultima_atualizacao AS usuario_atualizado_em
+    FROM funcionario f
+    JOIN endereco e ON e.id_endereco = f.id_endereco
+    JOIN cargo c ON c.id_cargo = f.id_cargo
+    JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+    LEFT JOIN usuario u ON u.id_funcionario = f.id_funcionario`;
+
+function documentoDe(row) {
+  return row.cpf ? { tipo: 'CPF', numero: row.cpf } : { tipo: 'CNPJ', numero: row.cnpj };
+}
+
+function perfilDerivado(row) {
+  const perfil = resolveCargo(row.nome_cargo, row.nome_nivel);
+  if (!perfil) throw errors.erroInterno();
+  return perfil;
+}
+
+function etagDe(row, eventoId) {
+  return makeEtag([
+    'funcionario', row.id_funcionario, row.nome, row.cpf, row.cnpj, row.data_nascimento,
+    row.telefone_principal, row.telefone_adicional, row.email, row.id_endereco, row.id_cargo,
+    row.status, row.data_cadastro, row.ultima_atualizacao, enderecoDto(row),
+    row.id_usuario, row.login, row.deve_trocar_senha,
+    row.usuario_criado_em, row.usuario_atualizado_em, eventoId,
+  ]);
+}
+
+async function carregarFuncionario(conn, id, { bloquear = false } = {}) {
+  if (bloquear) {
+    const [bloqueio] = await conn.query(
+      'SELECT id_funcionario FROM funcionario WHERE id_funcionario = ? FOR UPDATE', [id],
+    );
+    if (!bloqueio[0]) throw errors.naoEncontrado();
+  }
+  const [rows] = await conn.query(`${SELECT_FUNCIONARIO} WHERE f.id_funcionario = ?`, [id]);
+  if (!rows[0]) throw errors.naoEncontrado();
+  return rows[0];
+}
+
+async function etagFuncionario(conn, row) {
+  return etagDe(row, await ultimoEventoId(conn, 'id_funcionario', row.id_funcionario));
+}
+
+async function dtoFuncionario(conn, row) {
+  const perfil = perfilDerivado(row);
+  const autoria = await autoriaDaPessoa(
+    conn, 'id_funcionario', row.id_funcionario,
+    EVENTOS_CADASTRAIS_FUNCIONARIO, EVENTO.FUNCIONARIO_CRIADO,
+  );
+  return {
+    id: Number(row.id_funcionario),
+    nome: row.nome,
+    documento: documentoDe(row),
+    dataNascimento: row.data_nascimento,
+    cargo: perfil.apiCargo,
+    nivel: perfil.apiNivel,
+    telefone: row.telefone_principal,
+    telefoneAdicional: row.telefone_adicional,
+    email: row.email,
+    endereco: enderecoDto(row),
+    status: row.status,
+    login: row.login,
+    exigirTrocaSenha: Boolean(row.deve_trocar_senha),
+    criadoEm: dbDateTimeToIso(row.data_cadastro),
+    atualizadoEm: dbDateTimeToIso(row.ultima_atualizacao),
+    autoria,
+  };
+}
+
+function colunasDocumento(input) {
+  return {
+    cpf: input.documento.tipo === 'CPF' ? input.documento.numero : null,
+    cnpj: input.documento.tipo === 'CNPJ' ? input.documento.numero : null,
+  };
+}
+
+async function idCargo(conn, nomeCargoBanco) {
+  const [rows] = await conn.query('SELECT id_cargo FROM cargo WHERE nome_cargo = ?', [nomeCargoBanco]);
+  if (!rows[0]) throw errors.validacao('Cargo inválido.', [{
+    campo: 'cargo', codigo: 'FORMATO_INVALIDO', mensagem: 'Selecione um cargo válido.',
+  }]);
+  return rows[0].id_cargo;
+}
+
+async function ordensPendentes(conn, idFuncionario) {
+  const [rows] = await conn.query(
+    `SELECT id_os, codigo_os, titulo, etapa_atual, status
+       FROM ordem_servico
+      WHERE id_funcionario = ? AND etapa_atual <> 'Concluida'
+      ORDER BY data_abertura DESC, id_os DESC`,
+    [idFuncionario],
+  );
+  const etapas = { Diagnostico: 1, Orcamento: 2, Finalizacao: 3, Concluida: 4 };
+  const itens = rows.map((row) => ({
+    id: Number(row.id_os),
+    codigo: row.codigo_os,
+    titulo: row.titulo,
+    etapa: etapas[row.etapa_atual],
+    status: row.status,
+  }));
+  return { total: itens.length, itens };
+}
+
+export function createFuncionariosService({ pool, passwords }) {
+  async function listar(auth, query) {
+    const { pagina, porPagina, offset } = parsePagination(query);
+    const status = query.status;
+    if (status !== undefined && status !== '' && !['Ativo', 'Inativo'].includes(status)) {
+      throw errors.requisicaoInvalida('status inválido.');
+    }
+    const busca = typeof query.busca === 'string' ? query.busca.trim() : '';
+    const digitosBusca = busca.replace(/\D/g, '');
+    const condicoes = ['1=1'];
+    const params = [];
+    if (status) {
+      condicoes.push('f.status = ?');
+      params.push(status);
+    }
+    if (busca) {
+      const partes = ['LOCATE(?, f.nome) > 0', 'LOCATE(?, u.login) > 0'];
+      params.push(busca, busca);
+      if (digitosBusca) {
+        partes.push('LOCATE(?, f.cpf) > 0', 'LOCATE(?, f.cnpj) > 0');
+        params.push(digitosBusca, digitosBusca);
+      }
+      condicoes.push(`(${partes.join(' OR ')})`);
+    }
+    const where = condicoes.join(' AND ');
+    const [totalRows] = await pool.query(
+      `SELECT COUNT(*) AS total
+         FROM funcionario f
+         JOIN cargo c ON c.id_cargo = f.id_cargo
+         JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+         LEFT JOIN usuario u ON u.id_funcionario = f.id_funcionario
+        WHERE ${where}`,
+      params,
+    );
+    const [rows] = await pool.query(
+      `SELECT f.id_funcionario, f.nome, f.cpf, f.cnpj, f.telefone_principal, f.email, f.status,
+              c.nome_cargo, n.nome_nivel, u.login, u.deve_trocar_senha
+         FROM funcionario f
+         JOIN cargo c ON c.id_cargo = f.id_cargo
+         JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+         LEFT JOIN usuario u ON u.id_funcionario = f.id_funcionario
+        WHERE ${where}
+        ORDER BY f.id_funcionario DESC
+        LIMIT ? OFFSET ?`,
+      [...params, porPagina, offset],
+    );
+    const itens = rows.map((row) => {
+      const perfil = perfilDerivado(row);
+      return {
+        id: Number(row.id_funcionario),
+        nome: row.nome,
+        documento: documentoDe(row),
+        cargo: perfil.apiCargo,
+        nivel: perfil.apiNivel,
+        telefone: row.telefone_principal,
+        email: row.email,
+        status: row.status,
+        login: row.login,
+        exigirTrocaSenha: Boolean(row.deve_trocar_senha),
+      };
+    });
+    return pageResult(itens, Number(totalRows[0].total), pagina, porPagina);
+  }
+
+  async function detalhe(auth, id) {
+    const row = await carregarFuncionario(pool, id);
+    return { funcionario: await dtoFuncionario(pool, row), etag: await etagFuncionario(pool, row) };
+  }
+
+  async function criar(auth, body) {
+    const input = validateFuncionarioInput(body, { criacao: true });
+    const hash = await passwords.hash(input.acesso.senhaInicial);
+    try {
+      return await withTransaction(pool, async (conn) => {
+        await assertActorAtivo(conn, auth);
+        const idEndereco = await obterOuCriarEndereco(conn, input.endereco);
+        const cargoId = await idCargo(conn, input.cargoBanco);
+        const { cpf, cnpj } = colunasDocumento(input);
+        const [resultado] = await conn.query(
+          `INSERT INTO funcionario
+             (nome, cpf, cnpj, data_nascimento, telefone_principal, telefone_adicional,
+              email, id_endereco, id_cargo, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Ativo')`,
+          [input.nome, cpf, cnpj, input.dataNascimento, input.telefone,
+            input.telefoneAdicional, input.email, idEndereco, cargoId],
+        );
+        const id = resultado.insertId;
+        await conn.query(
+          `INSERT INTO usuario (login, senha_hash, id_funcionario, deve_trocar_senha)
+           VALUES (?, ?, ?, TRUE)`,
+          [input.acesso.login, hash, id],
+        );
+        const ator = eventActor(auth);
+        await registrarEvento(conn, {
+          idUsuario: ator.idUsuario, idFuncionario: id, snapshot: ator.snapshot,
+          tipo: EVENTO.FUNCIONARIO_CRIADO, descricao: 'Funcionário e conta cadastrados.',
+        });
+        const row = await carregarFuncionario(conn, id);
+        return { funcionario: await dtoFuncionario(conn, row), etag: await etagFuncionario(conn, row) };
+      });
+    } catch (error) {
+      throw mapUniqueError(error);
+    }
+  }
+
+  async function atualizar(auth, id, body, ifMatch) {
+    const input = validateFuncionarioInput(body, { criacao: false });
+    try {
+      return await withTransaction(pool, async (conn) => {
+        const atual = await carregarFuncionario(conn, id, { bloquear: true });
+        assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
+        await assertActorAtivo(conn, auth);
+        const idEndereco = await obterOuCriarEndereco(conn, input.endereco);
+        const cargoId = await idCargo(conn, input.cargoBanco);
+        const { cpf, cnpj } = colunasDocumento(input);
+        await conn.query(
+          `UPDATE funcionario
+              SET nome = ?, cpf = ?, cnpj = ?, data_nascimento = ?, telefone_principal = ?,
+                  telefone_adicional = ?, email = ?, id_endereco = ?, id_cargo = ?
+            WHERE id_funcionario = ?`,
+          [input.nome, cpf, cnpj, input.dataNascimento, input.telefone,
+            input.telefoneAdicional, input.email, idEndereco, cargoId, id],
+        );
+        const ator = eventActor(auth);
+        await registrarEvento(conn, {
+          idUsuario: ator.idUsuario, idFuncionario: id, snapshot: ator.snapshot,
+          tipo: EVENTO.FUNCIONARIO_ATUALIZADO, descricao: 'Cadastro de funcionário atualizado.',
+        });
+        const row = await carregarFuncionario(conn, id);
+        return { funcionario: await dtoFuncionario(conn, row), etag: await etagFuncionario(conn, row) };
+      });
+    } catch (error) {
+      throw mapUniqueError(error);
+    }
+  }
+
+  async function alterarSituacao(auth, id, body, ifMatch) {
+    const status = validateSituacao(body);
+    return withTransaction(pool, async (conn) => {
+      const atual = await carregarFuncionario(conn, id, { bloquear: true });
+      assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
+      await assertActorAtivo(conn, auth);
+      if (atual.status !== status) {
+        await conn.query('UPDATE funcionario SET status = ? WHERE id_funcionario = ?', [status, id]);
+        const ator = eventActor(auth);
+        await registrarEvento(conn, {
+          idUsuario: ator.idUsuario, idFuncionario: id, snapshot: ator.snapshot,
+          tipo: EVENTO.FUNCIONARIO_SITUACAO,
+          descricao: `Situação do funcionário alterada para ${status}.`,
+        });
+      }
+      if (status === 'Inativo') {
+        await conn.query(
+          `DELETE s FROM sessao s
+             JOIN usuario u ON u.id_usuario = s.id_usuario
+            WHERE u.id_funcionario = ?`,
+          [id],
+        );
+      }
+      const row = await carregarFuncionario(conn, id);
+      const resultado = { funcionario: await dtoFuncionario(conn, row), etag: await etagFuncionario(conn, row) };
+      if (status === 'Inativo') {
+        resultado.ordensNaoEncerradasPendentes = await ordensPendentes(conn, id);
+      }
+      return resultado;
+    });
+  }
+
+  async function redefinirSenha(auth, id, body, ifMatch) {
+    const senhaNova = validateSenhaBody(body);
+    const novoHash = await passwords.hash(senhaNova);
+    return withTransaction(pool, async (conn) => {
+      const atual = await carregarFuncionario(conn, id, { bloquear: true });
+      const [usuarios] = await conn.query(
+        'SELECT id_usuario FROM usuario WHERE id_funcionario = ? FOR UPDATE', [id],
+      );
+      if (!usuarios[0]) throw errors.naoEncontrado();
+      assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
+      await assertActorAtivo(conn, auth);
+      await conn.query(
+        'UPDATE usuario SET senha_hash = ?, deve_trocar_senha = TRUE WHERE id_usuario = ?',
+        [novoHash, usuarios[0].id_usuario],
+      );
+      await conn.query('DELETE FROM sessao WHERE id_usuario = ?', [usuarios[0].id_usuario]);
+      const ator = eventActor(auth);
+      await registrarEvento(conn, {
+        idUsuario: ator.idUsuario, idFuncionario: id, snapshot: ator.snapshot,
+        tipo: EVENTO.FUNCIONARIO_SENHA, descricao: 'Senha temporária definida pelo Administrador.',
+      });
+      const row = await carregarFuncionario(conn, id);
+      return { etag: await etagFuncionario(conn, row) };
+    });
+  }
+
+  async function historico(auth, id, query) {
+    await carregarFuncionario(pool, id);
+    let finalizadas = null;
+    if (query.finalizadas !== undefined && query.finalizadas !== '') {
+      if (!['true', 'false'].includes(query.finalizadas)) {
+        throw errors.requisicaoInvalida('finalizadas inválido.');
+      }
+      finalizadas = query.finalizadas === 'true';
+    }
+    return obterHistoricoOs(pool, {
+      coluna: 'o.id_funcionario', pessoaId: id, query, finalizadas,
+    });
+  }
+
+  return { listar, detalhe, criar, atualizar, alterarSituacao, redefinirSenha, historico };
+}

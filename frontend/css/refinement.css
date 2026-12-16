@@ -5,7 +5,7 @@
   --border: #dbe3ef;
   --muted: #64748b;
 }
-.ico { width: 19px; height: 19px; flex-shrink: 0; vertical-align: middle; }
+.ico { flex-shrink: 0; vertical-align: middle; }
 .brand { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .brand > span { display: grid; place-items: center; width: 32px; height: 32px; background: white; color: var(--primary); border-radius: 9px; }
 aside { gap: 4px; }
@@ -37,8 +37,8 @@ header h1 { margin: 4px 0 0; }
 .quick-card { display: flex; align-items: center; text-align: left; gap: 16px; padding: 20px 12px; color: #1e293b; min-height: 110px; }
 .quick-card b { display: block; font-size: 20px; margin-bottom: 4px; }
 .quick-card small { font-size: 15px; }
-.round-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #e5eaf6; color: var(--primary); flex-shrink: 0; }
-.round-icon .ico { width: 32px; height: 32px; }
+.round-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #e5eaf6; color: var(--primary); flex-shrink: 0; }
+.round-icon .ico { width: 20px; height: 20px; }
 .arrow { margin-left: auto; font-size: 26px; color: var(--primary); }
 .dash-table { padding: 0 8px 32px; margin-top: 10px; }
 .round-action { border: 0; background: #e5eaf6; border-radius: 50%; padding: 5px 10px; }
@@ -95,7 +95,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #91b1f5; outline-offse
 header { height:82px; padding:0 40px; }
 header h1 { font-size:20px; }
 .global-search input { height:40px; border-radius:11px; font-size:13px; }
-.global-search .ico { top:10px; }
+.global-search .ico { top:12px; }
 .bell { width:40px; height:40px; padding:10px; }
 aside { background:var(--navy); }
 aside .brand { margin-bottom:44px; }

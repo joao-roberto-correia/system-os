@@ -1,4 +1,50 @@
 # Histórico
+## Acabamento de listagens e status de clientes (16/12/2026)
+- Clientes exibem badge Ativo/Inativo na listagem (antes de Ações) e no cabeçalho do perfil, no mesmo padrão de Funcionários; o adaptador aceita `status`, `situacao` ou `ativo`.
+- Tabelas de Clientes, Funcionários e Ordens de Serviço com células `vertical-align: middle`, colunas textuais à esquerda, Status/Total de OS/Nível de Acesso centralizados e Ações à direita; ações em container flex com botão de edição 28×28px; telefone vazio sem ícone e filtros em linha única.
+
+## Instalação automática no Windows (16/12/2026)
+- Scripts `scripts/instalar-system-os.bat` e `scripts/instalar-system-os.ps1`: verificam Node.js 20+, Git e MySQL (com oferta de instalação silenciosa via winget), executam `npm install --omit=dev`, validam a senha do root no MySQL, geram `backend/.env` (com `SESSION_SECRET` via `System.Security.Cryptography.RandomNumberGenerator` e confirmação antes de sobrescrever), criam `system_os_v3_0` e aplicam `001`–`003` em ordem via `mysql.exe`, provisionam o Administrador inicial sem gravar a senha em disco e criam o atalho `System-OS.lnk` na Área de Trabalho.
+- `scripts/iniciar-system-os.bat`: verifica `/api/v1/saude`, inicia `node src/server.js` em janela minimizada quando necessário, aguarda `200 OK` e abre o sistema em modo app do Edge/Chrome ou navegador padrão.
+- `backend/src/app.js` ganhou `GET /api/v1/saude` (público, sem dados de negócio) e `backend/scripts/criar-admin-inicial.js` aceita modo bootstrap seguro por variáveis de ambiente temporárias do processo filho.
+- Validação: parser PowerShell sem erros; endpoint de saúde 200 em porta alternativa; bootstrap testado em schema descartável; SQLs reais `001`–`003` aplicados via `mysql.exe` em schema descartável; backend 29/29 e front-end aprovados. Nenhum teste foi executado contra o banco `system_os_v3_0` atual e os SQLs `001`–`003` permanecem intactos. Documentação em `scripts/README.md`.
+
+## Bloco 5 — E2E automatizado no navegador real (16/12/2026)
+- Script `backend/tests/e2e/homologacao_bloco5.js` (`npm run e2e:bloco5`), com Chrome via `puppeteer-core` (devDependency), valida as 8 etapas do roteiro contra `http://127.0.0.1:3000`: login/Home, clientes PF/PJ e endereço imutável, técnico com troca obrigatória, fluxo feliz com impressão A4/arquivamento, acréscimo com invalidação de autorização, reprovação/cortesia, concorrência 412 e inativação com revogação/reatribuição/auditoria.
+- Execução aprovada: **8/8 etapas, 219 asserções, 0 falhas**; evidências (PNG, PDF A4, JSON e relatório) em `frontend/homologacao/evidencias-e2e/`.
+- Correções de UI encontradas durante a execução: menu **Funcionários** oculto para perfil Padrão (`frontend/js/views.js`); **Resumo financeiro** do detalhamento exibido também em OS sem bloco de ações/decidida ou encerrada (`frontend/js/api-integration.js`).
+- Acabamento visual (16/12/2026): ícones SVG padronizados no estilo Lucide (`viewBox` 24, traço 1.75) com classes `.sys-icon`, `.sys-icon-sm`, `.sys-icon-md`, `.sys-icon-nav` e `.sys-icon-lg` em `frontend/css/icons.css`; badges de 36/44px com ícone 20px; botões de ação (Editar, Inativar/Reativar, Redefinir Senha, Imprimir, Arquivar, Voltar), abas, ações rápidas, copiar e cabeçalhos de cards alinhados sem alterar ids, handlers, textos, SQL ou regras. Validação: suítes do front-end aprovadas e E2E 8/8 (219 asserções) em Chrome real.
+- Regressão: sintaxe e 7 arquivos de teste do front-end aprovados; backend 29/29 em MySQL 8.0.46. Aceite manual/visual final segue com a equipe.
+
+## Bloco 5 — front-end na API real e homologação (implementação concluída; aceite manual pendente)
+- Cliente HTTP central com cookie de sessão, CSRF em memória, ETag/If-Match, tratamento de 401/403/409/412/422 e modo local preservado para referência.
+- Rotas, listagens paginadas/filtradas, cadastros, ciclo completo de OS, troca obrigatória de senha, redefinição administrativa, inativação com OS pendentes e reatribuição usam a API real.
+- Express passa a servir `frontend/` na mesma origem; script CLI local `criar-admin-inicial` provisiona o primeiro Administrador sem credencial padrão.
+- Validação: sintaxe do front-end, suítes legadas + cliente HTTP, backend 29/29 em MySQL 8.0.46 e smoke em Chrome headless. Roteiro em `frontend/HOMOLOGACAO_BLOCO5.md`. Aceite de navegador/impressão da equipe ainda pendente.
+
+## Bloco 4 — ciclo de vida de OS, eventos e painel (concluído em 15/12/2026)
+- Abertura com código `OS-AAAA-NNNN`, listagem filtrada, detalhe completo com ETag e permissões, dados iniciais/equipamento, diagnóstico, orçamento, decisão, rascunho, autorização de acréscimo, conclusão e arquivamento.
+- Bloqueio da OS e validação de `If-Match` em todas as mutações; eventos com snapshot na mesma transação; C18 no detalhe, listagem e painel.
+- Consultas `GET /eventos` e `GET /painel/resumo`. Ordem de lock da reatribuição alinhada para OS antes dos funcionários.
+- Validação em MySQL 8.0.46: 28/28 testes, 0 falhas na suíte completa dos Blocos 2 a 4. Nenhuma alteração em `frontend/` ou nos SQLs `001`–`003`.
+
+## Bloco 3 — cadastros, endereços imutáveis e reatribuição de OS (concluído em 15/12/2026)
+- Clientes e funcionários com listagem, detalhe, criação, edição por ETag/If-Match, situação, senha administrativa, histórico financeiro C18/C19 e eventos C20 com snapshot.
+- Endereços compartilhados localizados por comparação nula-segura; edição troca apenas a FK, sem UPDATE ou DELETE de endereço.
+- Reatribuição condicional de OS de responsável inativo por Administrador, com leitura mínima da OS para ETag.
+- Validação em MySQL 8.0.46: 20/20 testes e 0 falhas na suíte combinada dos Blocos 2 e 3. Nenhuma alteração em `frontend/` ou nos SQLs `001`–`003`.
+
+## Bloco 2 — estrutura da API, sessão, CSRF e autorização (concluído em 15/12/2026)
+- API Express com `mysql2/promise` em UTC, Argon2id, cookie `sysos_sid` (`HttpOnly`, `SameSite=Strict`, `Secure` em HTTPS), CSRF global, limitação de login por origem, envelope de erros e logs sanitizados.
+- Migração `database/003_sessoes_bloco2.sql`: tabela `sessao` com hash SHA-256 do token, CSRF, último uso e expiração; revogação imediata. `001` e `002` permanecem intactos.
+- Login exclusivamente por e-mail, respostas genéricas para credencial inadequada/conta inativa, bloqueio `TROCA_SENHA_OBRIGATORIA`, troca da própria senha revogando as demais sessões e redefinição local por CLI com origem do sistema.
+- Validação em MySQL 8.0.46: 11/11 testes, 0 falhas. Limitações: limitador local ao processo, rota administrativa exercitada somente em teste e entrada oculta da CLI não automatizada.
+
+## Bloco 1 — validação do SQL V3.0 (concluído em 15/12/2026)
+- Execução local em MySQL 8.0.46, conforme retorno da equipe: `001` isolado com 26 regras atendidas e 3 falhas esperadas; `001` + `002` com 29/29 regras atendidas e 0 falhas.
+- Revisão `database/002_revisao_v3_0.sql` (SHA-256 `7d2d8899337399dc52cdbec23adf3763eebb04db2cd755287b6f2cdf739eddb2`): `codigo_os NOT NULL` com recusa prévia de registros nulos e filtro `estado = 'Concluida'` na view de execução. `001` permaneceu intacto (SHA-256 `643030f8b033b04ab0d7db4729509694883f3a6d7d0d09d95b6e3369b00904b1`).
+- `001_System_OS_Banco_V3_0_Workbench.sql` e o front-end permanecem intactos. Bloco 1 concluído; próximo passo é o Bloco 2.
+
 ## V1.13 (candidata)
 - Extração da persistência e dos estilos de impressão de UX.
 - Ajustes residuais C14/C17; validação visual pendente.
