@@ -105,6 +105,104 @@ function Executar-Winget {
   Write-Ok "$Nome instalado via winget."
 }
 
+function Add-NodeAoPath {
+  $pastas = @()
+  if ($env:ProgramFiles) { $pastas += (Join-Path $env:ProgramFiles 'nodejs') }
+  if (${env:ProgramFiles(x86)}) { $pastas += (Join-Path ${env:ProgramFiles(x86)} 'nodejs') }
+  foreach ($pasta in $pastas) {
+    if (-not (Test-Path -LiteralPath (Join-Path $pasta 'node.exe'))) { continue }
+    $atual = ($env:Path -split ';') | ForEach-Object { $_.Trim().TrimEnd('\') }
+    if ($atual -notcontains $pasta.TrimEnd('\')) {
+      $env:Path = "$pasta;$env:Path"
+    }
+  }
+}
+
+function Atualizar-PathNode {
+  Atualizar-Path
+  Add-NodeAoPath
+}
+
+function Get-NodeLtsMsiUrl {
+  $urlPadrao = 'https://nodejs.org/dist/v22.14.0/node-v22.14.0-x64.msi'
+  try {
+    $indice = Invoke-RestMethod -Uri 'https://nodejs.org/dist/index.json' -UseBasicParsing -TimeoutSec 30
+    foreach ($item in $indice) {
+      if (-not $item.lts) { continue }
+      $versao = [string]$item.version
+      if ($versao -notmatch '^v\d+\.\d+\.\d+$') { continue }
+      $arquivos = @($item.files)
+      if ($arquivos.Count -gt 0 -and ($arquivos -notcontains 'win-x64-msi')) { continue }
+      return "https://nodejs.org/dist/$versao/node-$versao-x64.msi"
+    }
+  } catch {
+    Write-Aviso "Não foi possível consultar a lista oficial de versões do Node.js: $($_.Exception.Message)"
+  }
+  return $urlPadrao
+}
+
+function Instalar-NodeViaMsi {
+  Garantir-Administrador 'A instalação do Node.js LTS via instalador MSI requer privilégios de Administrador.'
+  $url = Get-NodeLtsMsiUrl
+  $arquivoMsi = Join-Path $env:TEMP ("system-os-node-lts-" + [Guid]::NewGuid().ToString('N') + '.msi')
+  try {
+    Write-Passo "Baixando Node.js LTS de $url..."
+    try {
+      Invoke-WebRequest -Uri $url -OutFile $arquivoMsi -UseBasicParsing -TimeoutSec 300
+    } catch {
+      Write-Aviso "Não foi possível baixar o instalador do Node.js: $($_.Exception.Message)"
+      return $false
+    }
+    Write-Passo 'Instalando Node.js LTS via msiexec (silencioso)...'
+    try {
+      $processo = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', "`"$arquivoMsi`"", '/qn', '/norestart') -Wait -PassThru
+    } catch {
+      Write-Aviso "Falha ao executar o instalador MSI do Node.js: $($_.Exception.Message)"
+      return $false
+    }
+    if ($processo.ExitCode -notin @(0, 3010)) {
+      Write-Aviso "O instalador MSI do Node.js retornou código $($processo.ExitCode)."
+      return $false
+    }
+    Atualizar-PathNode
+    Write-Ok 'Node.js LTS instalado via MSI oficial.'
+    return $true
+  } finally {
+    if (Test-Path -LiteralPath $arquivoMsi) {
+      Remove-Item -LiteralPath $arquivoMsi -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
+function Instalar-NodeLts {
+  param([string]$Nome = 'Node.js LTS')
+
+  if (Get-Command winget -ErrorAction SilentlyContinue) {
+    try {
+      Executar-Winget -Id 'OpenJS.NodeJS.LTS' -Nome $Nome
+      Atualizar-PathNode
+      return $true
+    } catch {
+      Write-Aviso "Instalação via winget não concluída: $($_.Exception.Message)"
+      Write-Aviso 'Tentando instalação direta pelo instalador MSI oficial do Node.js LTS...'
+    }
+  } else {
+    Write-Aviso 'winget não encontrado. Tentando instalação direta pelo instalador MSI oficial do Node.js LTS...'
+  }
+
+  if (Instalar-NodeViaMsi) {
+    return $true
+  }
+
+  Write-Host ''
+  Write-Aviso 'Não foi possível instalar o Node.js automaticamente (winget e download do MSI falharam).'
+  Write-Host '  Baixe e instale manualmente o Node.js LTS em: https://nodejs.org' -ForegroundColor Yellow
+  Write-Host '  Após concluir a instalação, pressione Enter para revalidar o Node.js.' -ForegroundColor Yellow
+  [void](Read-Host 'Pressione Enter após instalar o Node.js')
+  Atualizar-PathNode
+  return $false
+}
+
 function Get-NodeInfo {
   $comando = Get-Command node.exe -ErrorAction SilentlyContinue
   if (-not $comando) { $comando = Get-Command node -ErrorAction SilentlyContinue }
@@ -251,24 +349,19 @@ try {
   Write-Titulo 'Verificação de pré-requisitos'
 
   $nodeInfo = Get-NodeInfo
-  if (-not $nodeInfo) {
-    Write-Aviso 'Node.js não encontrado.'
-    $resp = Read-Host 'Deseja instalar o Node.js LTS via winget agora? (S/N)'
-    if ($resp -notmatch '^[Ss]') { throw 'Node.js 20+ é obrigatório para continuar.' }
-    Executar-Winget -Id 'OpenJS.NodeJS.LTS' -Nome 'Node.js LTS'
-    $nodeInfo = Get-NodeInfo
+  if (-not $nodeInfo -or -not $nodeInfo.Valido) {
     if (-not $nodeInfo) {
-      throw 'Node.js foi instalado, mas não foi localizado no PATH. Feche e reabra o terminal (ou reinicie o computador) e execute novamente.'
+      Write-Aviso 'Node.js não encontrado.'
+    } else {
+      Write-Aviso "Node.js encontrado, mas a versão $($nodeInfo.Versao) é anterior à v20."
     }
-  }
-  if (-not $nodeInfo.Valido) {
-    Write-Aviso "Node.js encontrado, mas a versão $($nodeInfo.Versao) é anterior à v20."
-    $resp = Read-Host 'Deseja instalar/atualizar o Node.js LTS via winget agora? (S/N)'
-    if ($resp -notmatch '^[Ss]') { throw 'Node.js 20 ou superior é obrigatório.' }
-    Executar-Winget -Id 'OpenJS.NodeJS.LTS' -Nome 'Node.js LTS'
+    $resp = Read-Host 'Deseja instalar/atualizar o Node.js LTS agora? (S/N)'
+    if ($resp -notmatch '^[Ss]') { throw 'Node.js 20 ou superior é obrigatório para continuar.' }
+    Instalar-NodeLts -Nome 'Node.js LTS' | Out-Null
+    Atualizar-PathNode
     $nodeInfo = Get-NodeInfo
     if (-not $nodeInfo -or -not $nodeInfo.Valido) {
-      throw 'Não foi possível confirmar Node.js 20+ após a instalação via winget.'
+      throw 'Node.js 20 ou superior não foi localizado após a instalação. Instale manualmente a partir de https://nodejs.org e execute o instalador novamente.'
     }
   }
   Write-Ok "Node.js $($nodeInfo.Versao) em $($nodeInfo.Exe)"
