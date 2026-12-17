@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { parseId } from '../cadastros/common.js';
 import { asyncHandler } from './helpers.js';
 
-export function createOrdensRouter({ service, middleware }) {
+export function createOrdensRouter({ service, middleware, idempotency = (req, res, next) => next() }) {
   const router = Router();
   router.use(middleware.exigirAutenticacao);
 
@@ -10,7 +10,7 @@ export function createOrdensRouter({ service, middleware }) {
     res.status(200).json(await service.listar(req.auth, req.query));
   }));
 
-  router.post('/', asyncHandler(async (req, res) => {
+  router.post('/', idempotency, asyncHandler(async (req, res) => {
     const resultado = await service.criar(req.auth, req.body);
     res.setHeader('ETag', resultado.etag);
     res.setHeader('Location', `/api/v1/ordens-servico/${resultado.ordem.id}`);

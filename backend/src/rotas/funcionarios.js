@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { parseId } from '../cadastros/common.js';
 import { asyncHandler } from './helpers.js';
 
-export function createFuncionariosRouter({ service, middleware }) {
+export function createFuncionariosRouter({ service, middleware, idempotency = (req, res, next) => next() }) {
   const router = Router();
   router.use(middleware.exigirAutenticacao);
 
@@ -10,7 +10,11 @@ export function createFuncionariosRouter({ service, middleware }) {
     res.status(200).json(await service.listar(req.auth, req.query));
   }));
 
-  router.post('/', middleware.exigirAdmin, asyncHandler(async (req, res) => {
+  router.get('/cargos', asyncHandler(async (req, res) => {
+    res.status(200).json(await service.listarCargos(req.auth));
+  }));
+
+  router.post('/', middleware.exigirAdmin, idempotency, asyncHandler(async (req, res) => {
     const resultado = await service.criar(req.auth, req.body);
     res.setHeader('ETag', resultado.etag);
     res.setHeader('Location', `/api/v1/funcionarios/${resultado.funcionario.id}`);

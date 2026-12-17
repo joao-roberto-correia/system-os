@@ -133,3 +133,72 @@ td.col-actions .os-list-actions { justify-content: flex-end; }
     min-height: 44px;
   }
 }
+
+/* QA-08 — responsividade das listagens, ações e filtros (desktop e tablet). */
+.scroll { max-width: 100%; }
+.scroll table { width: 100%; }
+.scroll th, .scroll td { overflow-wrap: anywhere; }
+
+/* Alinhamento consistente de ícones SVG em ações principais, secundárias e de tabela. */
+button:has(> .ico), button:has(> .sys-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button > .ico, button > .sys-icon { flex: 0 0 auto; }
+button .ico, button .sys-icon { vertical-align: middle; }
+
+/* Filtros: campos flexíveis para acomodar Cargo/Status sem estourar a barra (QA-07). */
+.client-filter .filter-fields .field {
+  flex: 1 1 170px;
+  max-width: 288px;
+  min-width: 0;
+}
+.client-filter .filter-fields .field:last-child {
+  flex: 1 1 170px;
+  max-width: 258px;
+}
+.client-filter .filter-fields .field select { text-overflow: ellipsis; }
+
+@media screen and (min-width: 851px) and (max-width: 1250px) {
+  .client-list td, .client-list th,
+  .profile-history td, .profile-history th,
+  .dash-table td, .dash-table th {
+    padding: 6px 6px;
+  }
+  .client-list th, .profile-history th, .dash-table th { font-size: 11px; }
+  .client-list td, .profile-history td, .dash-table td { font-size: 12px; }
+  .client-list td:last-child, .profile-history td:last-child { white-space: normal; }
+  .client-list .table-actions { gap: 6px; }
+  .client-list .table-actions > button.primary { padding: 0 9px; font-size: 11px; }
+  .client-list .table-actions .edit-client { width: 28px; height: 28px; }
+  .client-list .pill, .client-list .history-tag,
+  .profile-history .pill, .profile-history .history-tag {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    padding: 4px 7px;
+    line-height: 1.25;
+    text-align: center;
+    max-width: 100%;
+  }
+  .profile-history td button { padding: 7px 8px; font-size: 11px; }
+  .client-phone { overflow-wrap: anywhere; }
+  .profile-history .client-heading { padding: 12px 14px; }
+  .profile-history .client-heading p { font-size: 11px; }
+  .client-pagination { padding: 12px 14px; }
+  .client-pagination button { min-width: 32px; min-height: 32px; padding: 6px 10px; }
+  .client-pagination .page-number { padding: 8px; font-size: 12px; }
+  .client-filter button { padding: 0 12px; }
+}
+
+/* Eventos/Histórico: descrições longas quebram sem alargar a tabela. */
+#event-results .scroll table { table-layout: fixed; }
+#event-results th:nth-child(1) { width: 16%; }
+#event-results th:nth-child(2) { width: 20%; }
+#event-results th:nth-child(3) { width: 16%; }
+#event-results th:nth-child(4) { width: 48%; }
+@media screen and (max-width: 850px) {
+  #event-results .scroll table { table-layout: auto; }
+}

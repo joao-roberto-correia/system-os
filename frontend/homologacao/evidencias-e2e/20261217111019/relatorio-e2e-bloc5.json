@@ -1,0 +1,4625 @@
+{
+  "runId": "20261217111019",
+  "executadoEm": "2026-12-17T11:10:30.308Z",
+  "baseUrl": "http://127.0.0.1:3100",
+  "banco": "sysos_e2e_stage5_mxrgiplk@127.0.0.1:3306",
+  "navegador": "Chrome/159.0.8154.59",
+  "admin": {
+    "login": "admin.e2e.1797505819449@systemos.local",
+    "nome": "Administrador E2E 5819449",
+    "provisionado": true
+  },
+  "resumo": {
+    "passos": 8,
+    "aprovados": 8,
+    "assercoes": 222,
+    "falhas": 0
+  },
+  "passos": [
+    {
+      "id": "1",
+      "titulo": "Login como Administrador e carregamento da Página Inicial",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:19.804Z",
+      "assercoes": [
+        {
+          "descricao": "POST /api/v1/sessoes retornou 201",
+          "ok": true,
+          "evidencia": {
+            "status": 201
+          }
+        },
+        {
+          "descricao": "Sessão exige troca de senha? não",
+          "ok": true,
+          "evidencia": {
+            "id": 1,
+            "funcionarioId": 1,
+            "nome": "Administrador E2E 5819449",
+            "login": "admin.e2e.1797505819449@systemos.local",
+            "cargo": "Administrador",
+            "nivel": "Administrador",
+            "exigirTrocaSenha": false
+          }
+        },
+        {
+          "descricao": "Sessão autenticada em memória com CSRF",
+          "ok": true,
+          "evidencia": {
+            "usuario": {
+              "id": 1,
+              "funcionarioId": 1,
+              "nome": "Administrador E2E 5819449",
+              "login": "admin.e2e.1797505819449@systemos.local",
+              "cargo": "Administrador",
+              "nivel": "Administrador",
+              "exigirTrocaSenha": false
+            },
+            "temCsrf": true
+          }
+        },
+        {
+          "descricao": "Perfil da sessão é Administrador",
+          "ok": true,
+          "evidencia": {
+            "id": 1,
+            "funcionarioId": 1,
+            "nome": "Administrador E2E 5819449",
+            "login": "admin.e2e.1797505819449@systemos.local",
+            "cargo": "Administrador",
+            "nivel": "Administrador",
+            "exigirTrocaSenha": false
+          }
+        },
+        {
+          "descricao": "Menu lateral contém \"Página Inicial\" para Administrador",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Funcionários",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Menu lateral contém \"Clientes\" para Administrador",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Funcionários",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Menu lateral contém \"Funcionários\" para Administrador",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Funcionários",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Menu lateral contém \"Ordens de Serviço\" para Administrador",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Funcionários",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Menu lateral contém \"Eventos do Sistema\" para Administrador",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Funcionários",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Menu contém \"Abrir OS\" e \"Sair do sistema\"",
+          "ok": true,
+          "evidencia": "SYSTEM OS Abrir OS Página Inicial Clientes Funcionários Ordens de Serviço Eventos do SistemaADAdministrador E2E 5819449Administrador Sair do sistema"
+        },
+        {
+          "descricao": "Página Inicial cumprimenta o Administrador autenticado",
+          "ok": true,
+          "evidencia": "Administrador E2E 5819449"
+        },
+        {
+          "descricao": "Página Inicial exibe os três cartões de contagem",
+          "ok": true,
+          "evidencia": null
+        }
+      ],
+      "evidencias": {
+        "adminSessao": {
+          "id": 1,
+          "funcionarioId": 1,
+          "nome": "Administrador E2E 5819449",
+          "login": "admin.e2e.1797505819449@systemos.local",
+          "cargo": "Administrador",
+          "nivel": "Administrador",
+          "exigirTrocaSenha": false
+        },
+        "urlInicial": "http://127.0.0.1:3100/#home"
+      },
+      "screenshots": [
+        {
+          "nome": "1-pagina-inicial-admin",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\01-pagina-inicial-admin.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:20.500Z"
+    },
+    {
+      "id": "2",
+      "titulo": "Clientes: PF e PJ com endereço compartilhado, edição imutável, inativar/reativar",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:20.500Z",
+      "assercoes": [
+        {
+          "descricao": "Cadastro PF retornou 201",
+          "ok": true,
+          "evidencia": {
+            "status": 201,
+            "corpo": {
+              "id": 1,
+              "tipoCliente": "Pessoa Física",
+              "nome": "Cliente PF E2E 05819448",
+              "documento": {
+                "tipo": "CPF",
+                "numero": "20582050065"
+              },
+              "nomeFantasia": null,
+              "inscricaoEstadual": null,
+              "inscricaoMunicipal": null,
+              "dataNascimento": "1990-05-20",
+              "telefone": "85999990011",
+              "telefoneAdicional": null,
+              "email": "pf.05819448@example.com",
+              "endereco": {
+                "cep": "62910000",
+                "logradouro": "Rua Compartilhada E2E 05819448",
+                "numero": "548",
+                "complemento": "Sala 448",
+                "bairro": "Centro",
+                "cidade": "Aracati",
+                "uf": "CE"
+              },
+              "observacoes": "Cliente PF da homologação E2E.",
+              "status": "Ativo",
+              "criadoEm": "2026-12-17T11:10:20Z",
+              "atualizadoEm": "2026-12-17T11:10:20Z",
+              "autoria": {
+                "criadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                },
+                "atualizadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                }
+              }
+            }
+          }
+        },
+        {
+          "descricao": "Cliente PF persistido com CPF, tipo PF e status Ativo",
+          "ok": true,
+          "evidencia": {
+            "id_cliente": 1,
+            "tipo_cliente": "PF",
+            "nome": "Cliente PF E2E 05819448",
+            "cpf": "20582050065",
+            "cnpj": null,
+            "nome_fantasia": null,
+            "inscricao_estadual": null,
+            "inscricao_municipal": null,
+            "data_nascimento": "1990-05-20T03:00:00.000Z",
+            "telefone_principal": "85999990011",
+            "telefone_adicional": null,
+            "email": "pf.05819448@example.com",
+            "id_endereco": 2,
+            "observacoes": "Cliente PF da homologação E2E.",
+            "status": "Ativo",
+            "data_cadastro": "2026-12-17T14:10:20.000Z",
+            "ultima_atualizacao": "2026-12-17T14:10:20.000Z",
+            "id_usuario_atualizacao": null,
+            "cep": "62910000",
+            "logradouro": "Rua Compartilhada E2E 05819448",
+            "numero": "548",
+            "complemento": "Sala 448",
+            "bairro": "Centro",
+            "cidade": "Aracati",
+            "uf": "CE"
+          }
+        },
+        {
+          "descricao": "Endereço inicial do PF persistido",
+          "ok": true,
+          "evidencia": {
+            "id_endereco": 2,
+            "logradouro": "Rua Compartilhada E2E 05819448",
+            "complemento": "Sala 448"
+          }
+        },
+        {
+          "descricao": "Evento CLIENTE_CRIADO registra autoria do Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "id_usuario": 1,
+            "autor_snapshot": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Perfil do PF exibe autoria do Administrador",
+          "ok": true,
+          "evidencia": "Administrador E2E 5819449"
+        },
+        {
+          "descricao": "Cadastro PJ retornou 201",
+          "ok": true,
+          "evidencia": {
+            "status": 201,
+            "corpo": {
+              "id": 2,
+              "tipoCliente": "Pessoa Jurídica",
+              "nome": "Empresa PJ E2E 05819448 LTDA",
+              "documento": {
+                "tipo": "CNPJ",
+                "numero": "99750582050295"
+              },
+              "nomeFantasia": "PJ E2E 05819448",
+              "inscricaoEstadual": "ISENTO E2E",
+              "inscricaoMunicipal": "12345",
+              "dataNascimento": null,
+              "telefone": "85999990022",
+              "telefoneAdicional": null,
+              "email": "pj.05819448@example.com",
+              "endereco": {
+                "cep": "62910000",
+                "logradouro": "Rua Compartilhada E2E 05819448",
+                "numero": "548",
+                "complemento": "Sala 448",
+                "bairro": "Centro",
+                "cidade": "Aracati",
+                "uf": "CE"
+              },
+              "observacoes": "Cliente PJ da homologação E2E.",
+              "status": "Ativo",
+              "criadoEm": "2026-12-17T11:10:21Z",
+              "atualizadoEm": "2026-12-17T11:10:21Z",
+              "autoria": {
+                "criadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                },
+                "atualizadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                }
+              }
+            }
+          }
+        },
+        {
+          "descricao": "Cliente PJ persistido com CNPJ e tipo PJ",
+          "ok": true,
+          "evidencia": {
+            "id_cliente": 2,
+            "tipo_cliente": "PJ",
+            "nome": "Empresa PJ E2E 05819448 LTDA",
+            "cpf": null,
+            "cnpj": "99750582050295",
+            "nome_fantasia": "PJ E2E 05819448",
+            "inscricao_estadual": "ISENTO E2E",
+            "inscricao_municipal": "12345",
+            "data_nascimento": null,
+            "telefone_principal": "85999990022",
+            "telefone_adicional": null,
+            "email": "pj.05819448@example.com",
+            "id_endereco": 2,
+            "observacoes": "Cliente PJ da homologação E2E.",
+            "status": "Ativo",
+            "data_cadastro": "2026-12-17T14:10:21.000Z",
+            "ultima_atualizacao": "2026-12-17T14:10:21.000Z",
+            "id_usuario_atualizacao": null
+          }
+        },
+        {
+          "descricao": "PF e PJ compartilham a mesma FK de endereço",
+          "ok": true,
+          "evidencia": {
+            "pf": 2,
+            "pj": 2
+          }
+        },
+        {
+          "descricao": "Endereço equivalente cadastrado uma única vez",
+          "ok": true,
+          "evidencia": {
+            "total": 1
+          }
+        },
+        {
+          "descricao": "Formulário de edição carrega o endereço atual do PF",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "PUT do cliente PF retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Perfil do PF exibe o novo logradouro",
+          "ok": true,
+          "evidencia": "Rua Compartilhada E2E Editada 05819448"
+        },
+        {
+          "descricao": "Endereço antigo permanece imutável (nenhum UPDATE)",
+          "ok": true,
+          "evidencia": {
+            "antes": {
+              "id_endereco": 2,
+              "cep": "62910000",
+              "logradouro": "Rua Compartilhada E2E 05819448",
+              "numero": "548",
+              "complemento": "Sala 448",
+              "bairro": "Centro",
+              "cidade": "Aracati",
+              "uf": "CE",
+              "data_cadastro": "2026-12-17T14:10:20.000Z",
+              "ultima_atualizacao": "2026-12-17T14:10:20.000Z"
+            },
+            "depois": {
+              "id_endereco": 2,
+              "cep": "62910000",
+              "logradouro": "Rua Compartilhada E2E 05819448",
+              "numero": "548",
+              "complemento": "Sala 448",
+              "bairro": "Centro",
+              "cidade": "Aracati",
+              "uf": "CE",
+              "data_cadastro": "2026-12-17T14:10:20.000Z",
+              "ultima_atualizacao": "2026-12-17T14:10:20.000Z"
+            }
+          }
+        },
+        {
+          "descricao": "FK do PF aponta para um novo endereço",
+          "ok": true,
+          "evidencia": {
+            "antigo": 2,
+            "novo": 3
+          }
+        },
+        {
+          "descricao": "FK e dados do PJ permanecem intactos",
+          "ok": true,
+          "evidencia": {
+            "id_endereco": 2,
+            "logradouro": "Rua Compartilhada E2E 05819448"
+          }
+        },
+        {
+          "descricao": "Novo endereço do PF gravado com os campos editados",
+          "ok": true,
+          "evidencia": {
+            "id_endereco": 3,
+            "cep": "62910000",
+            "logradouro": "Rua Compartilhada E2E Editada 05819448",
+            "numero": "549",
+            "complemento": "Sala 448",
+            "bairro": "Centro",
+            "cidade": "Aracati",
+            "uf": "CE",
+            "data_cadastro": "2026-12-17T14:10:21.000Z",
+            "ultima_atualizacao": "2026-12-17T14:10:21.000Z"
+          }
+        },
+        {
+          "descricao": "Perfil do PJ continua exibindo o endereço original",
+          "ok": true,
+          "evidencia": "Rua Compartilhada E2E 05819448"
+        },
+        {
+          "descricao": "Botão de situação do PF inicia como \"Inativar Cliente\"",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "PATCH de inativação retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Cliente PF inativado sem exclusão física",
+          "ok": true,
+          "evidencia": {
+            "status": "Inativo"
+          }
+        },
+        {
+          "descricao": "Evento de inativação registra autor Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "tipo": "CLIENTE_SITUACAO_ALTERADA",
+            "descricao": "Situação do cliente alterada para Inativo.",
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "PATCH de reativação retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Cliente PF reativado mantendo o registro",
+          "ok": true,
+          "evidencia": {
+            "status": "Ativo"
+          }
+        },
+        {
+          "descricao": "Evento de reativação registra autor Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "descricao": "Situação do cliente alterada para Ativo.",
+            "autor": "Administrador E2E 5819449"
+          }
+        }
+      ],
+      "evidencias": {
+        "idsCompartilhados": {
+          "pfId": 1,
+          "pjId": 2,
+          "idEndereco": 2
+        },
+        "endereco": {
+          "original": {
+            "cep": "62910000",
+            "logradouro": "Rua Compartilhada E2E Editada 05819448",
+            "numero": "549",
+            "complemento": "Sala 448",
+            "bairro": "Centro",
+            "cidade": "Aracati",
+            "uf": "CE"
+          },
+          "pjIntacto": {
+            "cep": "62910000",
+            "logradouro": "Rua Compartilhada E2E 05819448",
+            "numero": "548",
+            "complemento": "Sala 448",
+            "bairro": "Centro",
+            "cidade": "Aracati",
+            "uf": "CE"
+          },
+          "idEnderecoOriginalPJ": 2,
+          "idEnderecoNovoPF": 3
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "2-perfil-cliente-pf",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\02-perfil-cliente-pf.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:22.073Z"
+    },
+    {
+      "id": "3",
+      "titulo": "Funcionários: técnico Padrão, redefinição de senha, troca obrigatória e menu oculto",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:22.073Z",
+      "assercoes": [
+        {
+          "descricao": "Nível derivado automaticamente como Padrão",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Cadastro de funcionário retornou 201",
+          "ok": true,
+          "evidencia": {
+            "status": 201,
+            "corpo": {
+              "id": 2,
+              "nome": "Tecnico E2E 05819448",
+              "documento": {
+                "tipo": "CPF",
+                "numero": "20582207304"
+              },
+              "dataNascimento": "1992-03-15",
+              "cargo": "Técnico",
+              "nivel": "Padrão",
+              "telefone": null,
+              "telefoneAdicional": null,
+              "email": "tecnico.e2e.05819448@systemos.local",
+              "endereco": {
+                "cep": "62920000",
+                "logradouro": "Rua do Técnico E2E 05819448",
+                "numero": "648",
+                "complemento": null,
+                "bairro": "Centro",
+                "cidade": "Aracati",
+                "uf": "CE"
+              },
+              "status": "Ativo",
+              "login": "tecnico.e2e.05819448@systemos.local",
+              "exigirTrocaSenha": true,
+              "criadoEm": "2026-12-17T11:10:22Z",
+              "atualizadoEm": "2026-12-17T11:10:22Z",
+              "autoria": {
+                "criadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                },
+                "atualizadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                }
+              }
+            }
+          }
+        },
+        {
+          "descricao": "Técnico criado ativo, cargo Técnico, nível Padrão",
+          "ok": true,
+          "evidencia": {
+            "status": "Ativo",
+            "cargo": "Tecnico",
+            "nivel": "Padrao"
+          }
+        },
+        {
+          "descricao": "Conta criada com login por e-mail e troca de senha obrigatória",
+          "ok": true,
+          "evidencia": {
+            "login": "tecnico.e2e.05819448@systemos.local",
+            "deve_trocar_senha": 1
+          }
+        },
+        {
+          "descricao": "Senha inicial armazenada como hash (não texto puro)",
+          "ok": true,
+          "evidencia": {
+            "prefixoHash": "$argon2id$v=19$m=194"
+          }
+        },
+        {
+          "descricao": "Evento FUNCIONARIO_CRIADO com autoria do Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "id_usuario": 1,
+            "autor_snapshot": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Perfil do técnico exibe cargo Técnico, nível Padrão e login",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Modal valida confirmação divergente antes de enviar",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Redefinição administrativa de senha retornou 204",
+          "ok": true,
+          "evidencia": {
+            "status": 204
+          }
+        },
+        {
+          "descricao": "Nova senha temporária armazenada como hash diferente",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Evento de redefinição auditado sem registrar senha",
+          "ok": true,
+          "evidencia": {
+            "descricao": "Senha temporária definida pelo Administrador.",
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Nenhuma sessão ativa do técnico após redefinição (antes do primeiro acesso)",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Senha inicial deixa de funcionar após redefinição (401)",
+          "ok": true,
+          "evidencia": {
+            "status": 401
+          }
+        },
+        {
+          "descricao": "Mensagem de erro genérica sem revelar existência da conta",
+          "ok": true,
+          "evidencia": "SYSTEM OS Gerenciamento simplificado de Ordens de Serviço. Acesse sua conta para monitorar atendimentos, consultar o histórico de OS e gerenciar a produtividade da sua equipe em tempo real. SISTEMA DE"
+        },
+        {
+          "descricao": "Login com senha temporária retornou 201 com exigência de troca",
+          "ok": true,
+          "evidencia": {
+            "status": 201,
+            "usuario": {
+              "id": 2,
+              "funcionarioId": 2,
+              "nome": "Tecnico E2E 05819448",
+              "login": "tecnico.e2e.05819448@systemos.local",
+              "cargo": "Técnico",
+              "nivel": "Padrão",
+              "exigirTrocaSenha": true
+            }
+          }
+        },
+        {
+          "descricao": "Tela obrigatória de alteração de senha exibida antes do sistema",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Navegar para #clientes continua bloqueado pela troca obrigatória",
+          "ok": true,
+          "evidencia": "#clientes"
+        },
+        {
+          "descricao": "API recusa rota de negócio durante troca obrigatória (403 TROCA_SENHA_OBRIGATORIA)",
+          "ok": true,
+          "evidencia": {
+            "status": 403,
+            "codigo": "TROCA_SENHA_OBRIGATORIA"
+          }
+        },
+        {
+          "descricao": "Nova senha curta é recusada pela política (12–128)",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Nova senha igual à atual é recusada",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Troca de senha do primeiro acesso retornou 204",
+          "ok": true,
+          "evidencia": {
+            "status": 204
+          }
+        },
+        {
+          "descricao": "Técnico autenticado como Padrão após a troca",
+          "ok": true,
+          "evidencia": {
+            "id": 2,
+            "funcionarioId": 2,
+            "nome": "Tecnico E2E 05819448",
+            "login": "tecnico.e2e.05819448@systemos.local",
+            "cargo": "Técnico",
+            "nivel": "Padrão",
+            "exigirTrocaSenha": false
+          }
+        },
+        {
+          "descricao": "Exigência de troca de senha removida no banco",
+          "ok": true,
+          "evidencia": {
+            "deve_trocar_senha": 0
+          }
+        },
+        {
+          "descricao": "Menu Funcionários oculto para perfil Padrão",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Demais itens permanecem no menu do Padrão",
+          "ok": true,
+          "evidencia": [
+            "Página Inicial",
+            "Clientes",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        },
+        {
+          "descricao": "Padrão não acessa o formulário de cadastro de funcionário",
+          "ok": true,
+          "evidencia": null
+        }
+      ],
+      "evidencias": {
+        "tecnico": {
+          "id": 2,
+          "usuarioId": 2,
+          "login": "tecnico.e2e.05819448@systemos.local",
+          "menus": [
+            "Página Inicial",
+            "Clientes",
+            "Ordens de Serviço",
+            "Eventos do Sistema"
+          ]
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "3-home-tecnico-padrao",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\03-home-tecnico-padrao.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:23.817Z"
+    },
+    {
+      "id": "4",
+      "titulo": "Ciclo completo da OS (Fluxo Feliz), impressão A4 e arquivamento",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:23.817Z",
+      "assercoes": [
+        {
+          "descricao": "Código da OS gerado pelo servidor no padrão OS-AAAA-NNNN",
+          "ok": true,
+          "evidencia": "OS-2026-0001"
+        },
+        {
+          "descricao": "OS criada com cliente PF, responsável técnico, etapa Diagnóstico e status Aberta",
+          "ok": true,
+          "evidencia": {
+            "cliente": 1,
+            "responsavel": 2,
+            "etapa": "Diagnostico",
+            "status": "Aberta"
+          }
+        },
+        {
+          "descricao": "Equipamento persistido na mesma transação da OS",
+          "ok": true,
+          "evidencia": {
+            "tipo": "Notebook",
+            "marca": "Dell",
+            "serie": "SN-FF-05819448"
+          }
+        },
+        {
+          "descricao": "Evento OS_ABERTA registrado com autoria",
+          "ok": true,
+          "evidencia": {
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Detalhamento exibe título, status Aberta e etapa Diagnóstico",
+          "ok": true,
+          "evidencia": "SYSTEM OS Abrir OS Página Inicial Clientes Funcionários Ordens de Serviço Eventos do Sistema AD Administrador E2E 5819449 Administrador Sair do sistema SYSTEM OS / DETALHAMENTO DA ORDEM DE SERVIÇO Detalhamento da Ordem de Serviço Voltar para a listagem Continuar OS → Editar OS Imprimir OS-2026-0001 17/12/2026, 08:10:24 Média Aberta Diagnóstico Fluxo Feliz E2E 05819448 Cliente Cliente PF E2E 058194"
+        },
+        {
+          "descricao": "Salvar diagnóstico avança a OS para Orçamento mantendo status Aberta",
+          "ok": true,
+          "evidencia": {
+            "status": "Aberta",
+            "etapa_atual": "Orcamento"
+          }
+        },
+        {
+          "descricao": "Diagnóstico único persistido",
+          "ok": true,
+          "evidencia": {
+            "id_diagnostico": 1,
+            "id_os": 1,
+            "descricao": "Diagnóstico E2E: capacitor estufado na placa de vídeo.",
+            "solucao_proposta": "Substituição do capacitor e limpeza interna.",
+            "data_diagnostico": "2026-12-17T14:10:24.000Z",
+            "ultima_atualizacao": "2026-12-17T14:10:24.000Z",
+            "id_usuario_atualizacao": 1
+          }
+        },
+        {
+          "descricao": "Evento de diagnóstico com autoria (C20)",
+          "ok": true,
+          "evidencia": {
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Total do orçamento calculado na tela (R$ 200,00)",
+          "ok": true,
+          "evidencia": {
+            "total": "R$ 200,00"
+          }
+        },
+        {
+          "descricao": "Subtotal de serviços na tela (R$ 150,00)",
+          "ok": true,
+          "evidencia": {
+            "servicos": "R$ 150,00"
+          }
+        },
+        {
+          "descricao": "Subtotal de peças na tela (R$ 50,00)",
+          "ok": true,
+          "evidencia": {
+            "pecas": "R$ 50,00"
+          }
+        },
+        {
+          "descricao": "Orçamento único salvo como Pendente com 2 itens",
+          "ok": true,
+          "evidencia": {
+            "status": "Pendente",
+            "itens": [
+              {
+                "tipo_item": "Servico",
+                "descricao": "Troca de capacitor E2E",
+                "quantidade": 1,
+                "valor_unitario": "150.00",
+                "subtotal": "150.00"
+              },
+              {
+                "tipo_item": "Peca",
+                "descricao": "Capacitor 25V E2E",
+                "quantidade": 2,
+                "valor_unitario": "25.00",
+                "subtotal": "50.00"
+              }
+            ]
+          }
+        },
+        {
+          "descricao": "Valores monetários persistidos em DECIMAL com centavos corretos",
+          "ok": true,
+          "evidencia": [
+            {
+              "tipo": "Servico",
+              "unit": "150.00",
+              "subtotal": "150.00"
+            },
+            {
+              "tipo": "Peca",
+              "unit": "25.00",
+              "subtotal": "50.00"
+            }
+          ]
+        },
+        {
+          "descricao": "Detalhamento exibe resumo financeiro \"Orçado — R$ 200,00\"",
+          "ok": true,
+          "evidencia": "Resumo financeiro Orçado — R$ 200,00 Editar orçamento Reprovar orçamento Aprovar orçamento Finalização Finalização So"
+        },
+        {
+          "descricao": "Aprovação move OS para Em andamento / Finalização",
+          "ok": true,
+          "evidencia": {
+            "status": "Em andamento",
+            "etapa_atual": "Finalizacao",
+            "orcamento_status": "Aprovado",
+            "finalizacao_estado": null
+          }
+        },
+        {
+          "descricao": "Decisão registra usuário da sessão e mantém orçamento bloqueado",
+          "ok": true,
+          "evidencia": {
+            "id_usuario_decisao": 1
+          }
+        },
+        {
+          "descricao": "Detalhamento após aprovação exibe Aprovado e R$ 200,00",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Botão de edição do orçamento não é exibido após decisão",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Evento de decisão do orçamento com autoria (C20)",
+          "ok": true,
+          "evidencia": {
+            "descricao": "Orçamento aprovado.",
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Acesso direto à edição de diagnóstico após decisão é bloqueado com retorno ao detalhamento",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Finalização pré-carrega 2 itens do orçamento aprovado",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Total executado inicial igual ao aprovado (R$ 200,00)",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Finalização conclui a OS (Finalizada / Concluída)",
+          "ok": true,
+          "evidencia": {
+            "status": "Finalizada",
+            "etapa_atual": "Concluida",
+            "orcamento_status": "Aprovado",
+            "finalizacao_estado": "Concluida"
+          }
+        },
+        {
+          "descricao": "Finalização registra resultado \"Reparo executado\" e itens executados",
+          "ok": true,
+          "evidencia": {
+            "resultado": "Reparo executado",
+            "itens": 2
+          }
+        },
+        {
+          "descricao": "Resumo financeiro retornado pela conclusão é Executado R$ 200,00",
+          "ok": true,
+          "evidencia": {
+            "situacao": "executado",
+            "rotulo": "Executado",
+            "valorCentavos": 20000
+          }
+        },
+        {
+          "descricao": "Eventos de rascunho e conclusão registrados com autoria (C20)",
+          "ok": true,
+          "evidencia": {
+            "rascunho": 1,
+            "conclusao": 1,
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Detalhamento finalizado exibe status Finalizada e resumo Executado — R$ 200,00",
+          "ok": true,
+          "evidencia": "Resumo financeiro Executado — R$ 200,00 Finalização Finalização Situação Concluída Resultado Repa"
+        },
+        {
+          "descricao": "Vista de detalhe oferece botão Imprimir",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Botão Imprimir aciona window.print()",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Evento beforeprint expande todas as seções e afterprint restaura o estado",
+          "ok": true,
+          "evidencia": {
+            "antes": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "durante": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "depois": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        {
+          "descricao": "Mídia de impressão oculta menu, cabeçalho e botões e exibe cabeçalho de impressão",
+          "ok": true,
+          "evidencia": {
+            "menuOculto": true,
+            "cabecalhoOculto": true,
+            "botoesOcultos": true,
+            "printHeadingVisivel": true,
+            "corposSecoes": [
+              "block",
+              "block",
+              "block",
+              "block",
+              "block"
+            ]
+          }
+        },
+        {
+          "descricao": "Mídia de impressão mantém os corpos das seções visíveis",
+          "ok": true,
+          "evidencia": [
+            "block",
+            "block",
+            "block",
+            "block",
+            "block"
+          ]
+        },
+        {
+          "descricao": "Vista de impressão gera PDF A4 válido",
+          "ok": true,
+          "evidencia": {
+            "arquivo": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\04-impressao-os-fluxo-feliz.pdf",
+            "bytes": 373684,
+            "paginas": 5
+          }
+        },
+        {
+          "descricao": "Resumo financeiro antes do arquivamento é Executado 20000",
+          "ok": true,
+          "evidencia": {
+            "situacao": "executado",
+            "rotulo": "Executado",
+            "valorCentavos": 20000
+          }
+        },
+        {
+          "descricao": "Arquivamento exige confirmação personalizada com código e aviso de Histórico",
+          "ok": true,
+          "evidencia": "Arquivar Ordem de ServiçoConfirma o arquivamento da OS OS-2026-0001?A OS permanecerá disponível no Histórico e não poderá ser desarquivada pela interface.Cancelar Arquivar OS"
+        },
+        {
+          "descricao": "Arquivamento retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "OS arquivada preserva status Finalizada e preenche arquivado_em",
+          "ok": true,
+          "evidencia": {
+            "status": "Finalizada",
+            "etapa_atual": "Concluida",
+            "arquivado_em": "2026-12-17T14:10:25.000Z"
+          }
+        },
+        {
+          "descricao": "Resumo financeiro não muda após arquivamento (Executado 20000)",
+          "ok": true,
+          "evidencia": {
+            "resumo": {
+              "situacao": "executado",
+              "rotulo": "Executado",
+              "valorCentavos": 20000
+            },
+            "arquivada": true
+          }
+        },
+        {
+          "descricao": "Evento OS_ARQUIVADA com autoria do Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Detalhamento pós-arquivamento mantém Executado — R$ 200,00",
+          "ok": true,
+          "evidencia": null
+        }
+      ],
+      "evidencias": {
+        "osFeliz": {
+          "id": 1,
+          "codigo": "OS-2026-0001",
+          "paginasImpressao": 5,
+          "pdf": "frontend\\homologacao\\evidencias-e2e\\20261217111019\\04-impressao-os-fluxo-feliz.pdf"
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "4-os-fluxo-feliz-finalizada",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\04-os-fluxo-feliz-finalizada.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:24.935Z"
+    },
+    {
+      "id": "5",
+      "titulo": "Acréscimo de valor: rascunho 150, bloqueio sem autorização, autorização, edição para 160 e reautorização",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:24.935Z",
+      "assercoes": [
+        {
+          "descricao": "Total do orçamento calculado na tela (R$ 100,00)",
+          "ok": true,
+          "evidencia": {
+            "total": "R$ 100,00"
+          }
+        },
+        {
+          "descricao": "Finalização inicia com item de R$ 100,00 do orçamento",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Acréscimo para R$ 150,00 calcula diferença de R$ 50,00",
+          "ok": true,
+          "evidencia": "R$ 50,00"
+        },
+        {
+          "descricao": "Checkbox de autorização inicia desmarcado",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Salvar rascunho de finalização retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Rascunho mantém OS Em andamento / Finalização e não encerra",
+          "ok": true,
+          "evidencia": {
+            "status": "Em andamento",
+            "etapa_atual": "Finalizacao",
+            "orcamento_status": "Aprovado",
+            "finalizacao_estado": "Rascunho"
+          }
+        },
+        {
+          "descricao": "Rascunho persiste item de R$ 150,00, justificativa e nenhuma autorização",
+          "ok": true,
+          "evidencia": {
+            "itens": [
+              {
+                "tipo_item": "Servico",
+                "descricao": "Reparo inicial E2E",
+                "quantidade": 1,
+                "valor_unitario": "150.00",
+                "subtotal": "150.00"
+              }
+            ],
+            "justificativa": "Acréscimo E2E: peça extra autorizada pelo cliente.",
+            "data_autorizacao": null
+          }
+        },
+        {
+          "descricao": "Detalhamento do rascunho exibe \"Autorização adicional Não confirmada\"",
+          "ok": true,
+          "evidencia": "Autorização adicional Não confirmada Considerações finais Rascunho de acréscimo E2E. Última atualizaç"
+        },
+        {
+          "descricao": "Retomada carrega item de R$ 150,00 e justificativa",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Retomada inicia com autorização desmarcada",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Conclusão sem autorização é bloqueada com mensagem de justificativa/autorização",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Bloqueio não dispara confirmação nem chamada de conclusão",
+          "ok": true,
+          "evidencia": {
+            "dialogs": [],
+            "rede": [
+              {
+                "pagina": "admin",
+                "metodo": "GET",
+                "url": "/api/v1/ordens-servico/2",
+                "status": 200,
+                "quando": "2026-12-17T11:10:25.656Z"
+              },
+              {
+                "pagina": "admin",
+                "metodo": "GET",
+                "url": "/api/v1/clientes/1",
+                "status": 200,
+                "quando": "2026-12-17T11:10:25.659Z"
+              },
+              {
+                "pagina": "admin",
+                "metodo": "GET",
+                "url": "/api/v1/funcionarios/2",
+                "status": 200,
+                "quando": "2026-12-17T11:10:25.659Z"
+              }
+            ]
+          }
+        },
+        {
+          "descricao": "OS continua em rascunho sem autorização após tentativa bloqueada",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Rascunho não aparece como concluído no resumo financeiro",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Autorização adicional retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Autorização registra data e autor da sessão",
+          "ok": true,
+          "evidencia": {
+            "data": "2026-12-17T14:10:26.000Z",
+            "autor": 1
+          }
+        },
+        {
+          "descricao": "Evento de autorização adicional com autoria (C20)",
+          "ok": true,
+          "evidencia": {
+            "quantidade": 1,
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Detalhamento exibe autorização confirmada pelo Administrador",
+          "ok": true,
+          "evidencia": "Autorização adicional Confirmada por Administrador E2E 5819449 em 17/12/2026, 08:10:26 Considerações finais Rascunho de a"
+        },
+        {
+          "descricao": "Retomada após autorização recarrega checkbox marcado",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Editar item para R$ 160,00 recalcula diferença para R$ 60,00 e desmarca autorização local",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Segundo rascunho salvo com sucesso",
+          "ok": true,
+          "evidencia": {
+            "status": 200,
+            "autorizacao": null
+          }
+        },
+        {
+          "descricao": "Servidor invalida automaticamente a autorização anterior ao mudar o item para R$ 160,00",
+          "ok": true,
+          "evidencia": {
+            "data_autorizacao": null,
+            "autor": null,
+            "item": {
+              "tipo_item": "Servico",
+              "descricao": "Reparo inicial E2E",
+              "quantidade": 1,
+              "valor_unitario": "160.00",
+              "subtotal": "160.00"
+            }
+          }
+        },
+        {
+          "descricao": "Detalhamento volta a exibir \"Autorização adicional Não confirmada\"",
+          "ok": true,
+          "evidencia": "Autorização adicional Não confirmada Considerações finais Rascunho de acréscimo E2E. Última atualizaç"
+        },
+        {
+          "descricao": "Formulário reaberto com autorização desmarcada após invalidação",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Reautorização retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Nova autorização gera novo evento auditado",
+          "ok": true,
+          "evidencia": {
+            "eventos": 2
+          }
+        },
+        {
+          "descricao": "Finalização reaberta reconhece a nova autorização marcada",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Total executado final é R$ 160,00",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "OS com acréscimo conclui como Finalizada / Concluída",
+          "ok": true,
+          "evidencia": {
+            "status": "Finalizada",
+            "etapa_atual": "Concluida",
+            "orcamento_status": "Aprovado",
+            "finalizacao_estado": "Concluida"
+          }
+        },
+        {
+          "descricao": "Execução persistida com R$ 160,00 e resumo financeiro Executado 16000",
+          "ok": true,
+          "evidencia": {
+            "item": {
+              "tipo_item": "Servico",
+              "descricao": "Reparo inicial E2E",
+              "quantidade": 1,
+              "valor_unitario": "160.00",
+              "subtotal": "160.00"
+            },
+            "resumo": {
+              "situacao": "executado",
+              "rotulo": "Executado",
+              "valorCentavos": 16000
+            }
+          }
+        },
+        {
+          "descricao": "Orçamento original permanece intacto em R$ 100,00",
+          "ok": true,
+          "evidencia": {
+            "valor_unitario": "100.00"
+          }
+        },
+        {
+          "descricao": "Detalhamento do acréscimo exibe Executado — R$ 160,00",
+          "ok": true,
+          "evidencia": "Resumo financeiro Executado — R$ 160,00 Finalização Finalização Situação Concluída Resultado Repa"
+        }
+      ],
+      "evidencias": {
+        "osAcrescimo": {
+          "id": 2,
+          "codigo": "OS-2026-0002",
+          "resumo": {
+            "situacao": "executado",
+            "rotulo": "Executado",
+            "valorCentavos": 16000
+          },
+          "autorizacoes": 2
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "5-bloqueio-conclusao-sem-autorizacao",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\05-bloqueio-sem-autorizacao.png"
+        },
+        {
+          "nome": "5-os-acrescimo-concluida",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\05-os-acrescimo-concluida.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:26.364Z"
+    },
+    {
+      "id": "6",
+      "titulo": "Reprovação com motivo (permanece Aberta) e fluxo de Cortesia (R$ 0,00)",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:26.364Z",
+      "assercoes": [
+        {
+          "descricao": "Total do orçamento calculado na tela (R$ 300,00)",
+          "ok": true,
+          "evidencia": {
+            "total": "R$ 300,00"
+          }
+        },
+        {
+          "descricao": "Reprovação sem motivo é bloqueada na interface",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Decisão de reprovação retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Reprovação mantém OS Aberta na etapa Finalização",
+          "ok": true,
+          "evidencia": {
+            "status": "Aberta",
+            "etapa_atual": "Finalizacao",
+            "orcamento_status": "Reprovado",
+            "finalizacao_estado": null
+          }
+        },
+        {
+          "descricao": "Motivo da reprovação persistido",
+          "ok": true,
+          "evidencia": "Cliente não autorizou o custo do reparo E2E."
+        },
+        {
+          "descricao": "Detalhamento exibe status Aberta, etapa Finalização e Orçamento reprovado",
+          "ok": true,
+          "evidencia": "Resumo financeiro Orçamento reprovado — R$ 300,00 Finalização Finalização Solução efetivamente ap"
+        },
+        {
+          "descricao": "Evento de reprovação registra autoria (C20)",
+          "ok": true,
+          "evidencia": {
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Finalização de reprovada não oferece itens executados",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Encerramento reprovado sem considerações é bloqueado",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "OS reprovada encerra como Finalizada / Concluída com resultado \"Sem reparo\" e zero itens",
+          "ok": true,
+          "evidencia": {
+            "estado": "Concluida",
+            "resultado": "Sem reparo",
+            "itens": 0
+          }
+        },
+        {
+          "descricao": "Resumo financeiro de reprovada encerrada é Encerrada sem reparo com valor zero",
+          "ok": true,
+          "evidencia": {
+            "situacao": "encerrada_sem_reparo",
+            "rotulo": "Encerrada sem reparo",
+            "valorCentavos": 0
+          }
+        },
+        {
+          "descricao": "Detalhamento exibe Encerrada sem reparo — R$ 0,00",
+          "ok": true,
+          "evidencia": "Resumo financeiro Encerrada sem reparo — R$ 0,00 Finalização Finalização Situação Concluída Resul"
+        },
+        {
+          "descricao": "Total do orçamento calculado na tela (R$ 0,00)",
+          "ok": true,
+          "evidencia": {
+            "total": "R$ 0,00"
+          }
+        },
+        {
+          "descricao": "Orçamento de R$ 0,00 pendente é exibido como Cortesia",
+          "ok": true,
+          "evidencia": "Resumo financeiro Cortesia — R$ 0,00 Editar orçamento Reprovar orçamento Aprovar orçamento Finali"
+        },
+        {
+          "descricao": "Finalização da cortesia inicia com total executado R$ 0,00",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "OS cortesia conclui como Finalizada / Concluída",
+          "ok": true,
+          "evidencia": {
+            "status": "Finalizada",
+            "etapa_atual": "Concluida",
+            "orcamento_status": "Aprovado",
+            "finalizacao_estado": "Concluida"
+          }
+        },
+        {
+          "descricao": "Item executado de cortesia permanece com valor zero",
+          "ok": true,
+          "evidencia": {
+            "tipo_item": "Servico",
+            "descricao": "Limpeza gratuita E2E",
+            "quantidade": 1,
+            "valor_unitario": "0.00",
+            "subtotal": "0.00"
+          }
+        },
+        {
+          "descricao": "Resumo financeiro da cortesia é Cortesia com valor zero",
+          "ok": true,
+          "evidencia": {
+            "situacao": "cortesia",
+            "rotulo": "Cortesia",
+            "valorCentavos": 0
+          }
+        },
+        {
+          "descricao": "Detalhamento exibe Cortesia — R$ 0,00",
+          "ok": true,
+          "evidencia": "Resumo financeiro Cortesia — R$ 0,00 Finalização Finalização Situação Concluída Resultado Reparo "
+        }
+      ],
+      "evidencias": {
+        "reprovacao": {
+          "id": 3,
+          "codigo": "OS-2026-0003",
+          "resumo": {
+            "situacao": "encerrada_sem_reparo",
+            "rotulo": "Encerrada sem reparo",
+            "valorCentavos": 0
+          }
+        },
+        "cortesia": {
+          "id": 4,
+          "codigo": "OS-2026-0004",
+          "resumo": {
+            "situacao": "cortesia",
+            "rotulo": "Cortesia",
+            "valorCentavos": 0
+          }
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "6-os-cortesia-concluida",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\06-os-cortesia-concluida.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:27.944Z"
+    },
+    {
+      "id": "7",
+      "titulo": "Concorrência em duas abas na mesma OS: gravação da aba 1 vence e aba 2 recebe 412",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:27.944Z",
+      "assercoes": [
+        {
+          "descricao": "Aba 1 carregou o título original",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "As duas abas mantêm o mesmo ETag inicial da OS",
+          "ok": true,
+          "evidencia": [
+            "\"EYifJyO9KT5_kdLutHUR7IgTS1IlA2g9CKroQAFwMeg\"",
+            "\"EYifJyO9KT5_kdLutHUR7IgTS1IlA2g9CKroQAFwMeg\""
+          ]
+        },
+        {
+          "descricao": "Aba 1 gravou com sucesso (200)",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Título da Aba 1 persistido",
+          "ok": true,
+          "evidencia": {
+            "titulo": "Concorrencia E2E 05819448 Original Aba 1"
+          }
+        },
+        {
+          "descricao": "Aba 2 com ETag antigo recebe HTTP 412",
+          "ok": true,
+          "evidencia": {
+            "status": 412,
+            "corpo": {
+              "erro": {
+                "codigo": "VERSAO_DESATUALIZADA",
+                "mensagem": "O recurso foi alterado por outra operação.",
+                "requisicaoId": "87d9d1ef-f2eb-47e5-80b4-73020696da9f"
+              }
+            }
+          }
+        },
+        {
+          "descricao": "Tratamento visual exibe toast de alteração por outra sessão",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Confirmação visual oferece recarregar a versão atualizada",
+          "ok": true,
+          "evidencia": "Dados desatualizadosOs dados foram alterados por outra pessoa. Deseja recarregar a versão atualizada?Continuar nesta telaRecarregar"
+        },
+        {
+          "descricao": "Gravação da Aba 2 não sobrescreve a da Aba 1",
+          "ok": true,
+          "evidencia": {
+            "titulo": "Concorrencia E2E 05819448 Original Aba 1"
+          }
+        },
+        {
+          "descricao": "Apenas uma atualização foi registrada na auditoria",
+          "ok": true,
+          "evidencia": {
+            "eventos": 1
+          }
+        }
+      ],
+      "evidencias": {
+        "concorrencia": {
+          "osId": 5,
+          "etagInicial": "\"EYifJyO9KT5_kdLutHUR7IgTS1IlA2g9CKroQAFwMeg\"",
+          "statusAba1": 200,
+          "statusAba2": 412,
+          "dialogo": "Dados desatualizadosOs dados foram alterados por outra pessoa. Deseja recarregar a versão atualizada?Continuar nesta telaRecarregar",
+          "tituloPersistido": "Concorrencia E2E 05819448 Original Aba 1"
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "7-conflito-412-aba2",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\07-conflito-412-aba2.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:28.444Z"
+    },
+    {
+      "id": "8",
+      "titulo": "Inativação bloqueada com OS não concluída (409) e transferência, inativação válida sem OS, Painel, Eventos e C18/C19",
+      "status": "aprovado",
+      "inicio": "2026-12-17T11:10:28.444Z",
+      "assercoes": [
+        {
+          "descricao": "Sessão do técnico continua ativa na segunda janela antes da inativação",
+          "ok": true,
+          "evidencia": {
+            "status": 200,
+            "usuario": {
+              "id": 2,
+              "funcionarioId": 2,
+              "nome": "Tecnico E2E 05819448",
+              "login": "tecnico.e2e.05819448@systemos.local",
+              "cargo": "Técnico",
+              "nivel": "Padrão",
+              "exigirTrocaSenha": false
+            }
+          }
+        },
+        {
+          "descricao": "Técnico Padrão salva diagnóstico da própria OS com sucesso",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Evento do diagnóstico registra o técnico como autor real (C20)",
+          "ok": true,
+          "evidencia": {
+            "id_usuario": 2,
+            "autor_snapshot": "Tecnico E2E 05819448"
+          }
+        },
+        {
+          "descricao": "OS pendente permanece Aberta (etapa Orçamento) para o teste de inativação",
+          "ok": true,
+          "evidencia": {
+            "status": "Aberta",
+            "etapa": "Orcamento"
+          }
+        },
+        {
+          "descricao": "Técnico possui OS não encerradas pendentes (inclui a OS designada)",
+          "ok": true,
+          "evidencia": [
+            {
+              "id_os": 5,
+              "codigo_os": "OS-2026-0005"
+            },
+            {
+              "id_os": 6,
+              "codigo_os": "OS-2026-0006"
+            }
+          ]
+        },
+        {
+          "descricao": "Há sessão persistida do técnico antes da inativação",
+          "ok": true,
+          "evidencia": {
+            "total": 1
+          }
+        },
+        {
+          "descricao": "Perfil do técnico oferece \"Inativar Funcionário\" para Administrador",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Inativação do técnico com OS não concluída é recusada com HTTP 409 FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS",
+          "ok": true,
+          "evidencia": {
+            "status": 409,
+            "erro": {
+              "codigo": "CONFLITO_DE_ESTADO",
+              "mensagem": "Não é possível desativar este funcionário, pois existem ordens de serviço não concluídas sob sua responsabilidade. Finalize ou transfira os atendimentos pendentes para outro funcionário ativo antes de prosseguir.",
+              "motivo": "FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS",
+              "requisicaoId": "bba7ac3f-447e-4fcb-a1c3-1fd6fb28516d"
+            }
+          }
+        },
+        {
+          "descricao": "Botão Inativar fica desabilitado com título explicativo após 409",
+          "ok": true,
+          "evidencia": {
+            "disabled": true,
+            "title": "Não é possível desativar este funcionário, pois existem ordens de serviço não concluídas sob sua responsabilidade. Finalize ou transfira os atendimentos pendentes para outro funcionário ativo antes de prosseguir."
+          }
+        },
+        {
+          "descricao": "Funcionário técnico permanece Ativo após bloqueio",
+          "ok": true,
+          "evidencia": {
+            "status": "Ativo",
+            "id_usuario": 2
+          }
+        },
+        {
+          "descricao": "Sessão do técnico não é revogada quando a inativação é recusada",
+          "ok": true,
+          "evidencia": {
+            "total": 1
+          }
+        },
+        {
+          "descricao": "Nenhum evento de inativação é registrado no bloqueio",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "API mantém a sessão do técnico válida após o bloqueio",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "OS pendente permanece vinculada ao técnico bloqueado",
+          "ok": true,
+          "evidencia": {
+            "id_funcionario": 2
+          }
+        },
+        {
+          "descricao": "Modal de transferência lista a OS não concluída do técnico",
+          "ok": true,
+          "evidencia": "OS pendentes de transferênciaExistem 2 OS não concluídas sob responsabilidade deste funcionário. Escolha outro funcionário ativo para transferir antes de inativar.OS-2026-0006 — OS Pendente Inativacao E2E 05819448Novo responsávelSelecioneAdministrador E2E 5819449Transferir OSOS-2026-0005 — Concorrencia E2E 05819448 Original Aba 1Novo responsávelSelecioneAdministrador E2E 5819449Transferir OSFechar"
+        },
+        {
+          "descricao": "Cadastro do técnico sem OS retornou 201",
+          "ok": true,
+          "evidencia": {
+            "status": 201,
+            "corpo": {
+              "id": 3,
+              "nome": "Tecnico Sem OS E2E 05819448",
+              "documento": {
+                "tipo": "CPF",
+                "numero": "20582890217"
+              },
+              "dataNascimento": null,
+              "cargo": "Técnico",
+              "nivel": "Padrão",
+              "telefone": null,
+              "telefoneAdicional": null,
+              "email": "sem.os.e2e.05819448@systemos.local",
+              "endereco": {
+                "cep": "62920000",
+                "logradouro": "Rua Sem OS E2E 05819448",
+                "numero": "948",
+                "complemento": null,
+                "bairro": "Centro",
+                "cidade": "Aracati",
+                "uf": "CE"
+              },
+              "status": "Ativo",
+              "login": "sem.os.e2e.05819448@systemos.local",
+              "exigirTrocaSenha": true,
+              "criadoEm": "2026-12-17T11:10:29Z",
+              "atualizadoEm": "2026-12-17T11:10:29Z",
+              "autoria": {
+                "criadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                },
+                "atualizadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                }
+              }
+            }
+          }
+        },
+        {
+          "descricao": "Técnico sem OS criado ativo",
+          "ok": true,
+          "evidencia": {
+            "status": "Ativo"
+          }
+        },
+        {
+          "descricao": "Inativação válida de técnico sem OS retorna 200 com status Inativo",
+          "ok": true,
+          "evidencia": {
+            "status": 200,
+            "corpo": {
+              "id": 3,
+              "nome": "Tecnico Sem OS E2E 05819448",
+              "documento": {
+                "tipo": "CPF",
+                "numero": "20582890217"
+              },
+              "dataNascimento": null,
+              "cargo": "Técnico",
+              "nivel": "Padrão",
+              "telefone": null,
+              "telefoneAdicional": null,
+              "email": "sem.os.e2e.05819448@systemos.local",
+              "endereco": {
+                "cep": "62920000",
+                "logradouro": "Rua Sem OS E2E 05819448",
+                "numero": "948",
+                "complemento": null,
+                "bairro": "Centro",
+                "cidade": "Aracati",
+                "uf": "CE"
+              },
+              "status": "Inativo",
+              "login": "sem.os.e2e.05819448@systemos.local",
+              "exigirTrocaSenha": true,
+              "criadoEm": "2026-12-17T11:10:29Z",
+              "atualizadoEm": "2026-12-17T11:10:29Z",
+              "autoria": {
+                "criadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                },
+                "atualizadoPor": {
+                  "usuarioId": 1,
+                  "nome": "Administrador E2E 5819449"
+                }
+              },
+              "ordensNaoEncerradasPendentes": {
+                "total": 0,
+                "itens": []
+              }
+            }
+          }
+        },
+        {
+          "descricao": "Inativação válida não abre modal de transferência",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Técnico sem OS marcado como Inativo no banco",
+          "ok": true,
+          "evidencia": {
+            "status": "Inativo"
+          }
+        },
+        {
+          "descricao": "Evento de inativação válida com autoria do Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "descricao": "Situação do funcionário alterada para Inativo.",
+            "autor": "Administrador E2E 5819449"
+          }
+        },
+        {
+          "descricao": "Técnico inativado não possui OS vinculada",
+          "ok": true,
+          "evidencia": {
+            "total": 0
+          }
+        },
+        {
+          "descricao": "OS pendente permanece sob responsabilidade do técnico ativo",
+          "ok": true,
+          "evidencia": {
+            "id": 2,
+            "nome": "Tecnico E2E 05819448",
+            "status": "Ativo"
+          }
+        },
+        {
+          "descricao": "Nenhuma reatribuição foi registrada para a OS pendente",
+          "ok": true,
+          "evidencia": []
+        },
+        {
+          "descricao": "GET /painel/resumo retornou 200",
+          "ok": true,
+          "evidencia": {
+            "status": 200
+          }
+        },
+        {
+          "descricao": "Contagens do Painel na API conferem com o banco",
+          "ok": true,
+          "evidencia": {
+            "api": {
+              "abertas": 2,
+              "emAndamento": 0,
+              "finalizadas": 4
+            },
+            "db": {
+              "abertas": 2,
+              "emAndamento": 0,
+              "finalizadas": 4
+            }
+          }
+        },
+        {
+          "descricao": "Cartões do Painel exibem as contagens formatadas",
+          "ok": true,
+          "evidencia": {
+            "cartoes": [
+              {
+                "titulo": "OS ABERTAS",
+                "valor": "02"
+              },
+              {
+                "titulo": "EM ANDAMENTO",
+                "valor": "00"
+              },
+              {
+                "titulo": "FINALIZADAS",
+                "valor": "04"
+              }
+            ],
+            "db": {
+              "abertas": 2,
+              "emAndamento": 0,
+              "finalizadas": 4
+            }
+          }
+        },
+        {
+          "descricao": "Painel mantém somente OS não finalizadas em \"Abertas e em Andamento\"",
+          "ok": true,
+          "evidencia": [
+            {
+              "id": 6,
+              "status": "Aberta"
+            },
+            {
+              "id": 5,
+              "status": "Aberta"
+            }
+          ]
+        },
+        {
+          "descricao": "Tabela do Painel lista as mesmas OS abertas da API",
+          "ok": true,
+          "evidencia": {
+            "linhas": 2,
+            "api": [
+              "OS-2026-0006",
+              "OS-2026-0005"
+            ]
+          }
+        },
+        {
+          "descricao": "Tela de eventos carrega primeira página paginada",
+          "ok": true,
+          "evidencia": {
+            "total": 48,
+            "itens": 10
+          }
+        },
+        {
+          "descricao": "Paginação exibe \"1 / N\"",
+          "ok": true,
+          "evidencia": "1 / 5"
+        },
+        {
+          "descricao": "Navegação para a página 2 carrega registros diferentes",
+          "ok": true,
+          "evidencia": null
+        },
+        {
+          "descricao": "Filtro de eventos por tipo funciona e exibe autoria do técnico (C20)",
+          "ok": true,
+          "evidencia": [
+            {
+              "usuario": "Tecnico E2E 05819448",
+              "tipo": "OS_DIAGNOSTICO_SALVO",
+              "descricao": "Diagnóstico salvo."
+            },
+            {
+              "usuario": "Administrador E2E 5819449",
+              "tipo": "OS_DIAGNOSTICO_SALVO",
+              "descricao": "Diagnóstico salvo."
+            },
+            {
+              "usuario": "Administrador E2E 5819449",
+              "tipo": "OS_DIAGNOSTICO_SALVO",
+              "descricao": "Diagnóstico salvo."
+            },
+            {
+              "usuario": "Administrador E2E 5819449",
+              "tipo": "OS_DIAGNOSTICO_SALVO",
+              "descricao": "Diagnóstico salvo."
+            },
+            {
+              "usuario": "Administrador E2E 5819449",
+              "tipo": "OS_DIAGNOSTICO_SALVO",
+              "descricao": "Diagnóstico salvo."
+            }
+          ]
+        },
+        {
+          "descricao": "Evento de arquivamento aparece no filtro com autor Administrador",
+          "ok": true,
+          "evidencia": "Data/HoraUsuárioTipoDescrição17/12/2026, 08:10:25Administrador E2E 5819449OS_ARQUIVADAOS arquivada."
+        },
+        {
+          "descricao": "Eventos do Sistema não expõem senhas",
+          "ok": true,
+          "evidencia": [
+            "senhaInicial",
+            "senhaTemporaria",
+            "senhaFinal"
+          ]
+        },
+        {
+          "descricao": "API de eventos preserva snapshot do técnico mesmo após tentativa de inativação bloqueada",
+          "ok": true,
+          "evidencia": {
+            "usuarioId": 2,
+            "nome": "Tecnico E2E 05819448"
+          }
+        },
+        {
+          "descricao": "Eventos cadastrais dos clientes têm autoria do Administrador (C20)",
+          "ok": true,
+          "evidencia": [
+            {
+              "tipo": "CLIENTE_CRIADO",
+              "autor": "Administrador E2E 5819449"
+            },
+            {
+              "tipo": "CLIENTE_ATUALIZADO",
+              "autor": "Administrador E2E 5819449"
+            },
+            {
+              "tipo": "CLIENTE_SITUACAO_ALTERADA",
+              "autor": "Administrador E2E 5819449"
+            },
+            {
+              "tipo": "CLIENTE_SITUACAO_ALTERADA",
+              "autor": "Administrador E2E 5819449"
+            },
+            {
+              "tipo": "CLIENTE_CRIADO",
+              "autor": "Administrador E2E 5819449"
+            }
+          ]
+        },
+        {
+          "descricao": "Eventos administrativos do técnico têm autoria do Administrador; troca da própria senha tem autoria do técnico (C20)",
+          "ok": true,
+          "evidencia": [
+            {
+              "tipo": "FUNCIONARIO_CRIADO",
+              "autor": "Administrador E2E 5819449",
+              "usuarioId": 1
+            },
+            {
+              "tipo": "FUNCIONARIO_SENHA_REDEFINIDA",
+              "autor": "Administrador E2E 5819449",
+              "usuarioId": 1
+            },
+            {
+              "tipo": "SENHA_ALTERADA",
+              "autor": "Tecnico E2E 05819448",
+              "usuarioId": 2
+            }
+          ]
+        },
+        {
+          "descricao": "Somente o diagnóstico executado pelo técnico tem autoria dele; demais eventos são do Administrador (C20)",
+          "ok": true,
+          "evidencia": {
+            "totalEventosOs": 35,
+            "eventosTecnico": [
+              {
+                "tipo": "OS_DIAGNOSTICO_SALVO",
+                "autor": "Tecnico E2E 05819448"
+              }
+            ]
+          }
+        },
+        {
+          "descricao": "API do histórico do cliente retorna os 6 atendimentos",
+          "ok": true,
+          "evidencia": {
+            "total": 6
+          }
+        },
+        {
+          "descricao": "C18/C19 cliente — Executado (20000)",
+          "ok": true,
+          "evidencia": {
+            "osId": 1,
+            "resumo": {
+              "situacao": "executado",
+              "rotulo": "Executado",
+              "valorCentavos": 20000
+            }
+          }
+        },
+        {
+          "descricao": "C18/C19 cliente — Executado (16000)",
+          "ok": true,
+          "evidencia": {
+            "osId": 2,
+            "resumo": {
+              "situacao": "executado",
+              "rotulo": "Executado",
+              "valorCentavos": 16000
+            }
+          }
+        },
+        {
+          "descricao": "C18/C19 cliente — Encerrada sem reparo (0)",
+          "ok": true,
+          "evidencia": {
+            "osId": 3,
+            "resumo": {
+              "situacao": "encerrada_sem_reparo",
+              "rotulo": "Encerrada sem reparo",
+              "valorCentavos": 0
+            }
+          }
+        },
+        {
+          "descricao": "C18/C19 cliente — Cortesia (0)",
+          "ok": true,
+          "evidencia": {
+            "osId": 4,
+            "resumo": {
+              "situacao": "cortesia",
+              "rotulo": "Cortesia",
+              "valorCentavos": 0
+            }
+          }
+        },
+        {
+          "descricao": "C18/C19 cliente — Sem orçamento (traço)",
+          "ok": true,
+          "evidencia": {
+            "osId": 5,
+            "resumo": {
+              "situacao": "sem_orcamento",
+              "rotulo": "Sem orçamento",
+              "valorCentavos": null
+            }
+          }
+        },
+        {
+          "descricao": "C18/C19 cliente — Sem orçamento (traço)",
+          "ok": true,
+          "evidencia": {
+            "osId": 6,
+            "resumo": {
+              "situacao": "sem_orcamento",
+              "rotulo": "Sem orçamento",
+              "valorCentavos": null
+            }
+          }
+        },
+        {
+          "descricao": "Perfil do cliente lista os 6 atendimentos na paginação local",
+          "ok": true,
+          "evidencia": 6
+        },
+        {
+          "descricao": "UI histórico cliente — Executado: R$ 200,00",
+          "ok": true,
+          "evidencia": {
+            "linha": "R$ 200,00 Executado",
+            "tituloOs": "Fluxo Feliz E2E 05819448"
+          }
+        },
+        {
+          "descricao": "UI histórico cliente — Executado: R$ 160,00",
+          "ok": true,
+          "evidencia": {
+            "linha": "R$ 160,00 Executado",
+            "tituloOs": "Acrescimo E2E 05819448"
+          }
+        },
+        {
+          "descricao": "UI histórico cliente — Encerrada sem reparo: R$ 0,00",
+          "ok": true,
+          "evidencia": {
+            "linha": "R$ 0,00 Encerrada sem reparo",
+            "tituloOs": "Reprovacao E2E 05819448"
+          }
+        },
+        {
+          "descricao": "UI histórico cliente — Cortesia: R$ 0,00",
+          "ok": true,
+          "evidencia": {
+            "linha": "R$ 0,00 Cortesia",
+            "tituloOs": "Cortesia E2E 05819448"
+          }
+        },
+        {
+          "descricao": "UI histórico cliente — Sem orçamento: —",
+          "ok": true,
+          "evidencia": {
+            "linha": "— Sem orçamento",
+            "tituloOs": "Concorrencia E2E 05819448 Original"
+          }
+        },
+        {
+          "descricao": "UI histórico cliente — Sem orçamento: —",
+          "ok": true,
+          "evidencia": {
+            "linha": "— Sem orçamento",
+            "tituloOs": "OS Pendente Inativacao E2E 05819448"
+          }
+        },
+        {
+          "descricao": "Histórico do técnico contém todas as OS do roteiro vinculadas a ele (4 finalizadas, concorrência e pendente)",
+          "ok": true,
+          "evidencia": {
+            "api": [
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "esperado": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        },
+        {
+          "descricao": "Filtro finalizadas=true do histórico confirma somente Finalizadas",
+          "ok": true,
+          "evidencia": {
+            "total": 4
+          }
+        },
+        {
+          "descricao": "Aba Últimos Atendimentos exibe somente as 4 OS finalizadas do técnico",
+          "ok": true,
+          "evidencia": [
+            {
+              "os": "OS-2026-0004",
+              "status": "Finalizada",
+              "valor": "R$ 0,00 Cortesia"
+            },
+            {
+              "os": "OS-2026-0003",
+              "status": "Finalizada",
+              "valor": "R$ 0,00 Encerrada sem reparo"
+            },
+            {
+              "os": "OS-2026-0002",
+              "status": "Finalizada",
+              "valor": "R$ 160,00 Executado"
+            },
+            {
+              "os": "OS-2026-0001",
+              "status": "Finalizada",
+              "valor": "R$ 200,00 Executado"
+            }
+          ]
+        },
+        {
+          "descricao": "OS arquivada permanece listada nos Últimos Atendimentos com valor Executado",
+          "ok": true,
+          "evidencia": {
+            "linha": "R$ 200,00 Executado",
+            "titulo": "Fluxo Feliz E2E 05819448"
+          }
+        },
+        {
+          "descricao": "Últimos Atendimentos exibe Cortesia — R$ 0,00",
+          "ok": true,
+          "evidencia": "R$ 0,00 Cortesia"
+        },
+        {
+          "descricao": "Últimos Atendimentos exibe Encerrada sem reparo — R$ 0,00",
+          "ok": true,
+          "evidencia": "R$ 0,00 Encerrada sem reparo"
+        },
+        {
+          "descricao": "Últimos Atendimentos exibe Executado — R$ 160,00",
+          "ok": true,
+          "evidencia": "R$ 160,00 Executado"
+        }
+      ],
+      "evidencias": {
+        "pendentesAntes": [
+          {
+            "id_os": 5,
+            "codigo_os": "OS-2026-0005"
+          },
+          {
+            "id_os": 6,
+            "codigo_os": "OS-2026-0006"
+          }
+        ],
+        "auditoria": {
+          "painel": {
+            "api": {
+              "abertas": 2,
+              "emAndamento": 0,
+              "finalizadas": 4
+            },
+            "db": {
+              "abertas": 2,
+              "emAndamento": 0,
+              "finalizadas": 4
+            },
+            "cartoes": [
+              {
+                "titulo": "OS ABERTAS",
+                "valor": "02"
+              },
+              {
+                "titulo": "EM ANDAMENTO",
+                "valor": "00"
+              },
+              {
+                "titulo": "FINALIZADAS",
+                "valor": "04"
+              }
+            ]
+          },
+          "eventos": {
+            "total": 48,
+            "filtroDiagnostico": [
+              [
+                "17/12/2026, 08:10:29",
+                "Tecnico E2E 05819448",
+                "OS_DIAGNOSTICO_SALVO",
+                "Diagnóstico salvo."
+              ],
+              [
+                "17/12/2026, 08:10:27",
+                "Administrador E2E 5819449",
+                "OS_DIAGNOSTICO_SALVO",
+                "Diagnóstico salvo."
+              ],
+              [
+                "17/12/2026, 08:10:27",
+                "Administrador E2E 5819449",
+                "OS_DIAGNOSTICO_SALVO",
+                "Diagnóstico salvo."
+              ]
+            ]
+          },
+          "historicoCliente": {
+            "1": {
+              "situacao": "executado",
+              "rotulo": "Executado",
+              "valorCentavos": 20000
+            },
+            "2": {
+              "situacao": "executado",
+              "rotulo": "Executado",
+              "valorCentavos": 16000
+            },
+            "3": {
+              "situacao": "encerrada_sem_reparo",
+              "rotulo": "Encerrada sem reparo",
+              "valorCentavos": 0
+            },
+            "4": {
+              "situacao": "cortesia",
+              "rotulo": "Cortesia",
+              "valorCentavos": 0
+            },
+            "5": {
+              "situacao": "sem_orcamento",
+              "rotulo": "Sem orçamento",
+              "valorCentavos": null
+            },
+            "6": {
+              "situacao": "sem_orcamento",
+              "rotulo": "Sem orçamento",
+              "valorCentavos": null
+            }
+          },
+          "ultimosAtendimentosTecnico": [
+            {
+              "os": "OS-2026-0004",
+              "titulo": "Cortesia E2E 05819448",
+              "status": "Finalizada",
+              "valor": "R$ 0,00 Cortesia"
+            },
+            {
+              "os": "OS-2026-0003",
+              "titulo": "Reprovacao E2E 05819448",
+              "status": "Finalizada",
+              "valor": "R$ 0,00 Encerrada sem reparo"
+            },
+            {
+              "os": "OS-2026-0002",
+              "titulo": "Acrescimo E2E 05819448",
+              "status": "Finalizada",
+              "valor": "R$ 160,00 Executado"
+            },
+            {
+              "os": "OS-2026-0001",
+              "titulo": "Fluxo Feliz E2E 05819448",
+              "status": "Finalizada",
+              "valor": "R$ 200,00 Executado"
+            }
+          ]
+        }
+      },
+      "screenshots": [
+        {
+          "nome": "8-painel-final",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\08-painel-final.png"
+        },
+        {
+          "nome": "8-eventos-sistema",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\08-eventos-sistema.png"
+        },
+        {
+          "nome": "8-ultimos-atendimentos-tecnico",
+          "caminho": "C:\\projetos\\System-OS\\frontend\\homologacao\\evidencias-e2e\\20261217111019\\08-ultimos-atendimentos-tecnico.png"
+        }
+      ],
+      "fim": "2026-12-17T11:10:30.308Z"
+    }
+  ],
+  "dadosCriados": {
+    "adminTemporario": {
+      "id": 1,
+      "usuarioId": 1,
+      "email": "admin.e2e.1797505819449@systemos.local",
+      "nome": "Administrador E2E 5819449"
+    },
+    "clientePF": {
+      "id": 1,
+      "nome": "Cliente PF E2E 05819448",
+      "cpf": "20582050065",
+      "idEndereco": 3,
+      "endereco": {
+        "cep": "62910000",
+        "logradouro": "Rua Compartilhada E2E Editada 05819448",
+        "numero": "549",
+        "complemento": "Sala 448",
+        "bairro": "Centro",
+        "cidade": "Aracati",
+        "uf": "CE"
+      }
+    },
+    "clientePJ": {
+      "id": 2,
+      "nome": "Empresa PJ E2E 05819448 LTDA",
+      "cnpj": "99750582050295",
+      "idEndereco": 2,
+      "endereco": {
+        "cep": "62910000",
+        "logradouro": "Rua Compartilhada E2E 05819448",
+        "numero": "548",
+        "complemento": "Sala 448",
+        "bairro": "Centro",
+        "cidade": "Aracati",
+        "uf": "CE"
+      }
+    },
+    "tecnico": {
+      "id": 2,
+      "usuarioId": 2,
+      "login": "tecnico.e2e.05819448@systemos.local",
+      "nome": "Tecnico E2E 05819448"
+    },
+    "tecnicoSemOs": {
+      "id": 3,
+      "nome": "Tecnico Sem OS E2E 05819448",
+      "login": "sem.os.e2e.05819448@systemos.local"
+    },
+    "os": {
+      "feliz": {
+        "id": 1,
+        "codigo": "OS-2026-0001",
+        "titulo": "Fluxo Feliz E2E 05819448",
+        "arquivada": true
+      },
+      "acrescimo": {
+        "id": 2,
+        "codigo": "OS-2026-0002",
+        "titulo": "Acrescimo E2E 05819448"
+      },
+      "reprovacao": {
+        "id": 3,
+        "codigo": "OS-2026-0003",
+        "titulo": "Reprovacao E2E 05819448"
+      },
+      "cortesia": {
+        "id": 4,
+        "codigo": "OS-2026-0004",
+        "titulo": "Cortesia E2E 05819448"
+      },
+      "concorrencia": {
+        "id": 5,
+        "codigo": "OS-2026-0005",
+        "titulo": "Concorrencia E2E 05819448 Original"
+      },
+      "pendente": {
+        "id": 6,
+        "codigo": "OS-2026-0006",
+        "titulo": "OS Pendente Inativacao E2E 05819448"
+      }
+    }
+  },
+  "rede": [
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/sessoes/atual",
+      "status": 401,
+      "quando": "2026-12-17T11:10:20.255Z",
+      "corpo": {
+        "erro": {
+          "codigo": "NAO_AUTENTICADO",
+          "mensagem": "Sessão ausente ou inválida.",
+          "requisicaoId": "99c8a701-4bea-4fc7-a22e-b0728eba6bf1"
+        }
+      }
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/sessoes",
+      "status": 201,
+      "quando": "2026-12-17T11:10:20.369Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/painel/resumo",
+      "status": 200,
+      "quando": "2026-12-17T11:10:20.384Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:20.548Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/clientes",
+      "status": 201,
+      "quando": "2026-12-17T11:10:20.746Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:20.753Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:20.757Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:20.886Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/clientes",
+      "status": 201,
+      "quando": "2026-12-17T11:10:21.049Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.054Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.057Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.186Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.236Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.283Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.289Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.292Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.420Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.470Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.474Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.586Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.638Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.642Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PATCH",
+      "url": "/api/v1/clientes/1/situacao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.751Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.756Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.760Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PATCH",
+      "url": "/api/v1/clientes/1/situacao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.886Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.890Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:21.893Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/cargos",
+      "status": 200,
+      "quando": "2026-12-17T11:10:22.103Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:22.107Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/funcionarios",
+      "status": 201,
+      "quando": "2026-12-17T11:10:22.301Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:22.306Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:22.310Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/funcionarios/2/senha",
+      "status": 204,
+      "quando": "2026-12-17T11:10:22.501Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/sessoes/atual",
+      "status": 401,
+      "quando": "2026-12-17T11:10:22.921Z",
+      "corpo": {
+        "erro": {
+          "codigo": "NAO_AUTENTICADO",
+          "mensagem": "Sessão ausente ou inválida.",
+          "requisicaoId": "a8c2d948-c384-4a80-9221-34f01b1ca599"
+        }
+      }
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "POST",
+      "url": "/api/v1/sessoes",
+      "status": 401,
+      "quando": "2026-12-17T11:10:23.033Z",
+      "corpo": {
+        "erro": {
+          "codigo": "CREDENCIAIS_INVALIDAS",
+          "mensagem": "E-mail ou senha inválidos.",
+          "requisicaoId": "ad88d86d-e0d7-4a6c-859c-2b4db7e7f06d"
+        }
+      }
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/sessoes/atual",
+      "status": 401,
+      "quando": "2026-12-17T11:10:23.075Z",
+      "corpo": {
+        "erro": {
+          "codigo": "NAO_AUTENTICADO",
+          "mensagem": "Sessão ausente ou inválida.",
+          "requisicaoId": "0261c677-dcbd-44e9-8d5c-0d62640ceae8"
+        }
+      }
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "POST",
+      "url": "/api/v1/sessoes",
+      "status": 201,
+      "quando": "2026-12-17T11:10:23.135Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/clientes",
+      "status": 403,
+      "quando": "2026-12-17T11:10:23.512Z",
+      "corpo": {
+        "erro": {
+          "codigo": "TROCA_SENHA_OBRIGATORIA",
+          "mensagem": "Altere a senha antes de continuar.",
+          "requisicaoId": "a06be544-915d-47c8-a77b-094a88378982"
+        }
+      }
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "POST",
+      "url": "/api/v1/sessoes/senha",
+      "status": 204,
+      "quando": "2026-12-17T11:10:23.653Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/painel/resumo",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.664Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/cargos",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.700Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.705Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/painel/resumo",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.737Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.837Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.838Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico",
+      "status": 201,
+      "quando": "2026-12-17T11:10:23.936Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.944Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.948Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:23.948Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.005Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.008Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.008Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/1/diagnostico",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.051Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.058Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.061Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.063Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.106Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.109Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.109Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/1/orcamento",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.216Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.224Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.228Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.228Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/1/orcamento/decisao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.283Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.290Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.293Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.293Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.404Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.407Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.408Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.414Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.417Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.418Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.506Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.509Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.509Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/1/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.584Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/1/finalizacao/concluir",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.597Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.605Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.609Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.609Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.789Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/1/arquivamento",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.834Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.842Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.846Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.846Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.931Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.969Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:24.969Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico",
+      "status": 201,
+      "quando": "2026-12-17T11:10:25.067Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.073Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.076Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.076Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.121Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.124Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.124Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/diagnostico",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.166Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.174Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.177Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.177Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.221Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.225Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.225Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/orcamento",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.300Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.306Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.309Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.309Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/2/orcamento/decisao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.366Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.374Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.377Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.378Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.522Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.524Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.524Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.600Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.607Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.610Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.610Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.656Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.659Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.659Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.817Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/2/finalizacao/autorizacao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.834Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.846Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.853Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.853Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.905Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.908Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.908Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.950Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.957Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.960Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:25.960Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.005Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.008Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.008Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.050Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/2/finalizacao/autorizacao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.062Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.070Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.074Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.074Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.121Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.124Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.124Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/2/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.182Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/2/finalizacao/concluir",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.194Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.202Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.205Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.205Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.388Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.388Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico",
+      "status": 201,
+      "quando": "2026-12-17T11:10:26.484Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.492Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.495Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.495Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.539Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.541Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.541Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/3/diagnostico",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.583Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.590Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.593Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.593Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.638Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.640Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.640Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/3/orcamento",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.715Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.722Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.725Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.725Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/3/orcamento/decisao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.800Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.806Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.810Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.810Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.955Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.957Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:26.957Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/3/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.033Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/3/finalizacao/concluir",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.045Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.054Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.056Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.057Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.102Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.102Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico",
+      "status": 201,
+      "quando": "2026-12-17T11:10:27.199Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.206Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.209Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.209Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.254Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.257Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.257Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/4/diagnostico",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.300Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.307Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.310Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.310Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.357Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.360Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.360Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/4/orcamento",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.483Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.489Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.492Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.492Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/4/orcamento/decisao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.549Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.555Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.558Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.558Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.704Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.707Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.707Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/4/finalizacao/rascunho",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.783Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico/4/finalizacao/concluir",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.795Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/4",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.802Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.805Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.805Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.953Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:27.953Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico",
+      "status": 201,
+      "quando": "2026-12-17T11:10:28.033Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/5",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.042Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.045Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.045Z"
+    },
+    {
+      "pagina": "admin-aba2",
+      "metodo": "GET",
+      "url": "/api/v1/sessoes/atual",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.144Z"
+    },
+    {
+      "pagina": "admin-aba2",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/5",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.177Z"
+    },
+    {
+      "pagina": "admin-aba2",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.187Z"
+    },
+    {
+      "pagina": "admin-aba2",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.188Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/5",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.238Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.241Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.241Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/5/dados-iniciais",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.282Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/5",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.289Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.292Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.292Z"
+    },
+    {
+      "pagina": "admin-aba2",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/5/dados-iniciais",
+      "status": 412,
+      "quando": "2026-12-17T11:10:28.349Z",
+      "corpo": {
+        "erro": {
+          "codigo": "VERSAO_DESATUALIZADA",
+          "mensagem": "O recurso foi alterado por outra operação.",
+          "requisicaoId": "87d9d1ef-f2eb-47e5-80b4-73020696da9f"
+        }
+      }
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.468Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.469Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/ordens-servico",
+      "status": 201,
+      "quando": "2026-12-17T11:10:28.566Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/6",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.573Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.576Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.576Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/sessoes/atual",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.589Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/6",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.596Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.600Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.600Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "PUT",
+      "url": "/api/v1/ordens-servico/6/diagnostico",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.650Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/6",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.656Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.659Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.659Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/cargos",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.703Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.705Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.753Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.757Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PATCH",
+      "url": "/api/v1/funcionarios/2/situacao",
+      "status": 409,
+      "quando": "2026-12-17T11:10:28.867Z",
+      "corpo": {
+        "erro": {
+          "codigo": "CONFLITO_DE_ESTADO",
+          "mensagem": "Não é possível desativar este funcionário, pois existem ordens de serviço não concluídas sob sua responsabilidade. Finalize ou transfira os atendimentos pendentes para outro funcionário ativo antes de prosseguir.",
+          "motivo": "FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS",
+          "requisicaoId": "bba7ac3f-447e-4fcb-a1c3-1fd6fb28516d"
+        }
+      }
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.872Z"
+    },
+    {
+      "pagina": "tecnico",
+      "metodo": "GET",
+      "url": "/api/v1/sessoes/atual",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.875Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?status=Ativo&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.875Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/cargos",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.938Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:28.941Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "POST",
+      "url": "/api/v1/funcionarios",
+      "status": 201,
+      "quando": "2026-12-17T11:10:29.116Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.121Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/3/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.124Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "PATCH",
+      "url": "/api/v1/funcionarios/3/situacao",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.249Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/3",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.253Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/3/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.256Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/ordens-servico/6",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.260Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/painel/resumo",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.288Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/painel/resumo",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.304Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.421Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.439Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?pagina=2&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.447Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?tipoEvento=OS_DIAGNOSTICO_SALVO&pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.482Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?tipoEvento=OS_ARQUIVADA&pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.535Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.583Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/eventos?ordemServicoId=6&porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.583Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.695Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.720Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.769Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/clientes/1/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:29.772Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:30.052Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2/historico-os?porPagina=100&finalizadas=true",
+      "status": 200,
+      "quando": "2026-12-17T11:10:30.056Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/cargos",
+      "status": 200,
+      "quando": "2026-12-17T11:10:30.069Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios?pagina=1&porPagina=10",
+      "status": 200,
+      "quando": "2026-12-17T11:10:30.073Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2",
+      "status": 200,
+      "quando": "2026-12-17T11:10:30.119Z"
+    },
+    {
+      "pagina": "admin",
+      "metodo": "GET",
+      "url": "/api/v1/funcionarios/2/historico-os?porPagina=100",
+      "status": 200,
+      "quando": "2026-12-17T11:10:30.122Z"
+    }
+  ],
+  "dialogos": [],
+  "errosPagina": []
+}

@@ -6,6 +6,7 @@ import { createPasswordService } from './security/password.js';
 import { createSessionService } from './auth/session-service.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createLoginRateLimiter } from './middleware/login-rate-limit.js';
+import { createIdempotencyMiddleware } from './middleware/idempotency.js';
 import { requireJsonBody } from './middleware/json.js';
 import { requestContext } from './middleware/request-context.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
@@ -32,6 +33,7 @@ export async function createApp({
     max: config.loginRate.max,
     clock,
   });
+  const idempotency = createIdempotencyMiddleware({ clock });
 
   const app = express();
   app.disable('x-powered-by');
@@ -58,13 +60,13 @@ export async function createApp({
     sessionService, config, middleware,
   }));
   api.use('/clientes', createClientesRouter({
-    service: createClientesService({ pool }), middleware,
+    service: createClientesService({ pool }), middleware, idempotency,
   }));
   api.use('/funcionarios', createFuncionariosRouter({
-    service: createFuncionariosService({ pool, passwords: passwordService }), middleware,
+    service: createFuncionariosService({ pool, passwords: passwordService }), middleware, idempotency,
   }));
   api.use('/ordens-servico', createOrdensRouter({
-    service: createOrdensService({ pool, clock }), middleware,
+    service: createOrdensService({ pool, clock }), middleware, idempotency,
   }));
   api.use(createConsultasRouter({
     service: createConsultasService({ pool }), middleware,

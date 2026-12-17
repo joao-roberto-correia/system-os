@@ -16,6 +16,11 @@ export const EVENTO = {
   OS_CONCLUIDA: 'OS_CONCLUIDA',
   OS_ARQUIVADA: 'OS_ARQUIVADA',
   OS_RESPONSAVEL: 'OS_RESPONSAVEL_REATRIBUIDO',
+  SENHA_ALTERADA: 'SENHA_ALTERADA',
+  SENHA_RECUPERACAO_LOCAL: 'SENHA_REDEFINIDA_RECUPERACAO_LOCAL',
+  LOGIN_SUCESSO: 'LOGIN_SUCESSO',
+  LOGIN_MALSUSCEDIDO: 'LOGIN_MALSUSCEDIDO',
+  LOGOUT: 'LOGOUT',
 };
 
 export const EVENTOS_CADASTRAIS_CLIENTE = [
@@ -24,6 +29,35 @@ export const EVENTOS_CADASTRAIS_CLIENTE = [
 export const EVENTOS_CADASTRAIS_FUNCIONARIO = [
   EVENTO.FUNCIONARIO_CRIADO, EVENTO.FUNCIONARIO_ATUALIZADO, EVENTO.FUNCIONARIO_SITUACAO,
 ];
+
+// Allowlist explícita: tudo o que não estiver aqui (administrativo, segurança,
+// autenticação ou desconhecido) é visível somente para Administrador.
+export const EVENTOS_OPERACIONAIS = Object.freeze([
+  EVENTO.CLIENTE_CRIADO,
+  EVENTO.CLIENTE_ATUALIZADO,
+  EVENTO.CLIENTE_SITUACAO,
+  EVENTO.OS_ABERTA,
+  EVENTO.OS_DADOS_ATUALIZADOS,
+  EVENTO.OS_DIAGNOSTICO,
+  EVENTO.OS_ORCAMENTO,
+  EVENTO.OS_DECISAO,
+  EVENTO.OS_FINALIZACAO_RASCUNHO,
+  EVENTO.OS_AUTORIZACAO,
+  EVENTO.OS_CONCLUIDA,
+  EVENTO.OS_ARQUIVADA,
+  EVENTO.OS_RESPONSAVEL,
+]);
+
+export function eventoVisivelPara(auth, tipo) {
+  if (auth?.isAdmin) return true;
+  return EVENTOS_OPERACIONAIS.includes(tipo);
+}
+
+export function filtroEventosVisiveis(auth) {
+  if (auth?.isAdmin) return { sql: '1=1', params: [] };
+  const marcas = EVENTOS_OPERACIONAIS.map(() => '?').join(',');
+  return { sql: `tipo_evento IN (${marcas})`, params: [...EVENTOS_OPERACIONAIS] };
+}
 
 export async function registrarEvento(conn, {
   idUsuario = null, idFuncionario = null, idCliente = null, idOs = null,

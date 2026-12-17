@@ -6,9 +6,11 @@ import {
 import {
   hashSessionToken, newCsrfToken, newSessionToken,
 } from '../security/tokens.js';
+import { EVENTO, registrarEvento } from '../cadastros/eventos.js';
 
-const SYSTEM_RESET_TYPE = 'SENHA_REDEFINIDA_RECUPERACAO_LOCAL';
 const SYSTEM_RESET_SNAPSHOT = 'Recuperação local (CLI)';
+const FALHA_EVENTO_COOLDOWN_MS = 60_000;
+const FALHA_EVENTO_MAX_ORIGENS = 10_000;
 
 export function createSessionService({ pool, config, passwords, clock = () => new Date() }) {
   const now = () => {
@@ -74,16 +76,40 @@ export function createSessionService({ pool, config, passwords, clock = () => ne
     return { token, tokenHash, csrfToken };
   }
 
-  async function registrarEvento(conn, { idUsuario, idFuncionario, snapshot, tipo, descricao }) {
-    await conn.query(
-      `INSERT INTO eventos_sistema
-         (id_usuario, id_funcionario, autor_snapshot, tipo_evento, descricao, data_hora)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [idUsuario, idFuncionario, snapshot, tipo, descricao, now()],
-    );
+  const ultimasFalhasRegistradas = new Map();
+
+  async function registrarFalhaLoginEvento(origem) {
+    const chave = String(origem || 'desconhecido').trim().slice(0, 200) || 'desconhecido';
+    const agora = now().getTime();
+    const anterior = ultimasFalhasRegistradas.get(chave);
+    if (anterior !== undefined && agora - anterior < FALHA_EVENTO_COOLDOWN_MS) return;
+    ultimasFalhasRegistradas.set(chave, agora);
+    if (ultimasFalhasRegistradas.size > FALHA_EVENTO_MAX_ORIGENS) {
+      for (const [k, ts] of ultimasFalhasRegistradas) {
+        if (agora - ts >= FALHA_EVENTO_COOLDOWN_MS) ultimasFalhasRegistradas.delete(k);
+      }
+    }
+    try {
+      await registrarEvento(pool, {
+        tipo: EVENTO.LOGIN_MALSUSCEDIDO,
+        descricao: 'Tentativa de login malsucedida.',
+        dataHora: new Date(agora),
+      });
+    } catch { /* falha ao auditar não substitui nem altera a resposta genérica de login */ }
   }
 
-  async function login({ login, senha, tokenAnterior }) {
+  async function login({ login, senha, tokenAnterior, origem }) {
+    try {
+      return await executarLogin({ login, senha, tokenAnterior });
+    } catch (error) {
+      if (error instanceof AppError && error.codigo === 'CREDENCIAIS_INVALIDAS') {
+        await registrarFalhaLoginEvento(origem);
+      }
+      throw error;
+    }
+  }
+
+  async function executarLogin({ login, senha, tokenAnterior }) {
     const email = normalizeEmail(login);
     if (!email) {
       await passwords.verifyDummy(senha);
@@ -123,6 +149,13 @@ export function createSessionService({ pool, config, passwords, clock = () => ne
       }
 
       const sessao = await inserirSessao(conn, usuario.id_usuario, dataAtual);
+      await registrarEvento(conn, {
+        idUsuario: usuario.id_usuario,
+        snapshot: funcionario.nome,
+        tipo: EVENTO.LOGIN_SUCESSO,
+        descricao: 'Login realizado com sucesso.',
+        dataHora: dataAtual,
+      });
       return {
         sessao,
         usuario: sessionUser({
@@ -205,7 +238,21 @@ export function createSessionService({ pool, config, passwords, clock = () => ne
   }
 
   async function logout(auth) {
-    await pool.query('DELETE FROM sessao WHERE id_sessao_hash = ?', [auth.tokenHash]);
+    await withTransaction(pool, async (conn) => {
+      const [resultado] = await conn.query(
+        'DELETE FROM sessao WHERE id_sessao_hash = ? AND id_usuario = ?',
+        [auth.tokenHash, auth.usuario.id],
+      );
+      if (resultado.affectedRows > 0) {
+        await registrarEvento(conn, {
+          idUsuario: auth.usuario.id,
+          snapshot: auth.usuario.nome,
+          tipo: EVENTO.LOGOUT,
+          descricao: 'Logout realizado.',
+          dataHora: now(),
+        });
+      }
+    });
   }
 
   async function changePassword({ auth, senhaAtual, senhaNova }) {
@@ -264,8 +311,9 @@ export function createSessionService({ pool, config, passwords, clock = () => ne
         idUsuario: usuario.id_usuario,
         idFuncionario: funcionario.id_funcionario,
         snapshot: funcionario.nome || auth.usuario.nome,
-        tipo: 'SENHA_ALTERADA',
+        tipo: EVENTO.SENHA_ALTERADA,
         descricao: 'Senha alterada pela própria conta.',
+        dataHora: now(),
       });
     });
     if (inativa) {
@@ -316,8 +364,9 @@ export function createSessionService({ pool, config, passwords, clock = () => ne
         idUsuario: null,
         idFuncionario: funcionario.id_funcionario,
         snapshot: SYSTEM_RESET_SNAPSHOT,
-        tipo: SYSTEM_RESET_TYPE,
+        tipo: EVENTO.SENHA_RECUPERACAO_LOCAL,
         descricao: 'Senha redefinida por recuperação local no servidor.',
+        dataHora: now(),
       });
     });
 

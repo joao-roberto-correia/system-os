@@ -1,5 +1,7 @@
 # Validação do schema V3.0 — Bloco 1
 
+> **Nota de estado (17/12/2026):** documento histórico da validação do schema. Para a documentação atual de tabelas, relacionamentos, restrições e preservação histórica, consulte [`README.md`](README.md) nesta pasta. Os comandos de teste continuam válidos; o schema completo aplicado pela API inclui `002_revisao_v3_0.sql` e `003_sessoes_bloco2.sql`.
+
 `test_schema_v3.js` executa o SQL candidato em uma base MySQL descartável. Não usa a base `system_os_v3_0` de trabalho e não altera o arquivo original.
 
 ## Requisitos

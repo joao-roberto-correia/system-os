@@ -82,6 +82,7 @@
       body = JSON.stringify(options.body);
     }
     if (MUTATION.has(upper) && state.csrfToken) headers['X-CSRF-Token'] = state.csrfToken;
+    if (options.idempotencyKey) headers['Idempotency-Key'] = String(options.idempotencyKey);
     let chaveEtag = options.etagKey || null;
     if (!chaveEtag && options.etagTipoId) chaveEtag = etagKey(options.etagTipoId[0], options.etagTipoId[1]);
     let etag = options.etag || (chaveEtag ? state.etags.get(chaveEtag) : null);

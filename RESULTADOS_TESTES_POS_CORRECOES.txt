@@ -1,0 +1,292 @@
+================================================================================
+SYSTEM OS — RESULTADOS DOS TESTES PÓS-CORREÇÕES
+Etapa 5 — Consolidação final
+Data da execução: 17/12/2026 (execução local; logs UTC 11:09–11:11)
+================================================================================
+
+1. AMBIENTE
+--------------------------------------------------------------------------------
+Sistema operacional : Windows 11 Pro 10.0.26200 (Git Bash)
+Repositório         : C:\projetos\System-OS
+Branch              : feat/joao-integracao-api
+Commit base         : 1038b8c7f0dc998dd78f6c72d0b5e7ecea2a29ee
+                      (as alterações documentais/entregáveis da Etapa 5 não estavam
+                       commitadas no momento da execução dos testes)
+Node.js             : v24.22.1 (win32 x64) — requisito declarado >=22
+npm                 : 11.19.1
+MySQL Server        : 8.0.46 (mysql.exe Ver 8.0.46 for Win64 on x86_64)
+Navegador E2E       : Google Chrome 159.0.8154.59 (headless via puppeteer-core)
+Bancos utilizados   : bases descartáveis aleatórias criadas e removidas pelas
+                      suítes (sysos_v3_test_*, sysos_b2_test_*, sysos_e2e_stage5_*)
+                      Dados exclusivamente fictícios; API em loopback.
+Variáveis usadas    : SYSOS_TEST_MYSQL_USER / SYSOS_TEST_MYSQL_PASSWORD
+                      (valor da senha omitido neste arquivo)
+
+Não houve alteração de código de negócio nem dos SQLs database/001–003 na Etapa 5.
+
+
+2. BANCO DE DADOS — VALIDAÇÃO DO SCHEMA (MySQL 8.0.46)
+--------------------------------------------------------------------------------
+Comando 1 (SQL original 001 isolado; referência das falhas esperadas):
+  $ SYSOS_TEST_MYSQL_USER=<usuario> SYSOS_TEST_MYSQL_PASSWORD=<senha> \
+      node database/test_schema_v3.js
+
+Saída resumida (real):
+  MySQL 8.0.46; base descartável: sysos_v3_test_mxrgh86j_e14bf8c7
+  Aplicado 001_System_OS_Banco_V3_0_Workbench.sql (sha256 643030f8b033b04a..., base nova)
+  PASSOU  MySQL 8.0.46 confirmado
+  PASSOU  Tabelas, views, procedures, triggers e carga inicial
+  PASSOU  Dinheiro é DECIMAL e subtotais são gerados no banco
+  FALHOU  Código da OS é obrigatório (regra aprovada para a revisão 002)
+          ERR_ASSERTION: codigo_os permite NULL no SQL original; correção pertence à revisão 002
+  FALHOU  View de execução contém somente finalização concluída (revisão 002)
+          ERR_ASSERTION: vw_execucao_totais não filtra estado; rascunho não pode ser execução final
+  FALHOU  View de execução só deve conter finalização concluída (revisão 002)
+          ERR_ASSERTION: a view devolve rascunho; não pode ser usada como valor final antes da revisão 002
+  PASSOU  ... (demais regras de restrições, triggers, valores financeiros e concorrência)
+  Resumo:
+    Regras atendidas: 26
+    Regras não atendidas pelo SQL atual: 3
+    Limites registrados: 3
+  Base descartável removida: sysos_v3_test_mxrgh86j_e14bf8c7
+
+Comando 2 (schema aprovado 001 + 002 + 003):
+  $ SYSOS_TEST_MYSQL_USER=<usuario> SYSOS_TEST_MYSQL_PASSWORD=<senha> \
+      node database/test_schema_v3.js \
+      database/001_System_OS_Banco_V3_0_Workbench.sql \
+      database/002_revisao_v3_0.sql \
+      database/003_sessoes_bloco2.sql
+
+Saída resumida (real):
+  MySQL 8.0.46; base descartável: sysos_v3_test_mxrghe6o_c26f522a
+  Aplicado 001_System_OS_Banco_V3_0_Workbench.sql (sha256 643030f8b033b04a..., base nova)
+  Aplicado 002_revisao_v3_0.sql (sha256 7d2d8899337399dc..., sobre o schema existente)
+  Aplicado 003_sessoes_bloco2.sql (sha256 d3b89b48eb291ff3..., sobre o schema existente)
+  PASSOU  ... todas as regras das seções 1 a 5 ...
+  Resumo:
+    Regras atendidas: 29
+    Regras não atendidas pelo SQL atual: 0
+    Limites registrados: 3
+  Limites (pertencem à API, não são falhas):
+    - Autorização não está vinculada à versão dos itens
+    - Sessão, permissão e desativação não são verificadas pelo schema
+    - A conclusão concorrente depende do protocolo de bloqueio da API
+  Base descartável removida: sysos_v3_test_mxrghe6o_c26f522a
+
+Observação: as 3 falhas do comando 1 são esperadas e evidenciam exatamente as
+duas correções aprovadas que entraram no arquivo 002. O conjunto aplicado
+001+002+003 atendeu 29/29 regras sem falhas.
+
+
+3. BACK-END — npm test (bases descartáveis MySQL 8.0.46)
+--------------------------------------------------------------------------------
+Comando (executado em C:\projetos\System-OS\backend):
+  $ SYSOS_TEST_MYSQL_USER=<usuario> SYSOS_TEST_MYSQL_PASSWORD=<senha> npm test
+
+Resultado real (resumo do node --test):
+  tests 40
+  pass 40
+  fail 0
+  cancelled 0
+  skipped 0
+  todo 0
+  duration_ms 7139.7373
+
+Grupos e testes aprovados (saída real):
+  Bloco 2 — sessão, CSRF, autorização e CLI (10 testes)
+    ✔ login válido emite cookie e sessão consultável
+    ✔ credenciais inválidas, e-mail não e-mail e conta inativa são 401 genéricos
+    ✔ troca pendente bloqueia tudo exceto atual, senha e saída
+    ✔ CSRF protege mutações e logout revoga a sessão
+    ✔ troca de senha revoga outras sessões e invalida senha anterior
+    ✔ cargo e status são relidos no banco a cada requisição
+    ✔ sessão expira por inatividade e por duração absoluta
+    ✔ envelope de erro e logs não expõem detalhes nem credenciais
+    ✔ redefinição local da CLI revoga sessões, exige troca e registra origem do sistema
+    ✔ limite de tentativas de login devolve 429 com Retry-After
+  Bloco 3 — clientes, funcionários, endereços, autoria e históricos (12 testes)
+    ✔ PF/PJ, documentos, campos exclusivos, telefone e listagem
+    ✔ endereço imutável compartilhado, complemento nulo e troca apenas de FK
+    ✔ ETag: 428, 412, atualização e concorrência com If-Match
+    ✔ edição de funcionário: bloqueia autodesativação e rebaixamento do último Administrador ativo
+    ✔ funcionários: Admin cria/edita; Padrão recebe 403; conta nasce com troca obrigatória
+    ✔ inativação: bloqueios de regra de negócio e revogação de sessão
+    ✔ clientes: inativação condicionada à situação das OS, reativação e nova OS
+    ✔ funcionários: inativação por situação das OS, transferência, reativação e sessões
+    ✔ concorrência: inativação e abertura de OS não deixam estado inconsistente
+    ✔ redefinição administrativa de senha revoga sessões e exige troca
+    ✔ C20: snapshot preservado após renomear e legado sem evento retorna null
+    ✔ C18/C19: históricos, zero real, rascunho, reprovação e arquivamento
+  Bloco 4 — ciclo completo de OS, eventos e painel (7 testes)
+    ✔ fluxo feliz: abertura, diagnóstico, orçamento, aprovação, execução, conclusão e arquivamento
+    ✔ reprovação permanece Aberta até considerações e conclui sem reparo
+    ✔ cortesia com item zero e bloqueios após decisão
+    ✔ acréscimo exige autorização e edição de item/justificativa invalida
+    ✔ concorrência com If-Match e códigos simultâneos
+    ✔ C20: snapshots de diagnóstico e decisão preservados após renomear
+    ✔ listagem, filtros, eventos e painel resumo
+  Bloco 5 — front-end estático e API na mesma origem (1 teste)
+    ✔ Bloco 5 — front-end estático e API na mesma origem
+  Bloco 6 — Etapa 2: eventos, autenticação, busca e idempotência (3 testes)
+    ✔ QA-10 — classificação por tipo, visibilidade do Padrão e eventos de autenticação
+    ✔ QA-11 — busca completa sem extrair dígitos de termos textuais
+    ✔ PC-01 — idempotência de criações e proteção das ações por ETag
+  Bloco 7 — Etapa 3: cargos e filtro combinado de funcionários (QA-07) (2 testes)
+    ✔ GET /funcionarios/cargos exige sessão e lê os cargos existentes do banco
+    ✔ GET /funcionarios combina cargo, busca e situação sobre todos os registros
+
+Observação: o node --test soma os testes-folha e os testes de topo; o resumo
+oficial é 40 testes, 40 aprovados, 0 falhas.
+
+
+4. FRONT-END — TODAS AS SUÍTES DE frontend/tests/*.test.js
+--------------------------------------------------------------------------------
+Comando (executado em C:\projetos\System-OS\frontend):
+  $ for f in tests/*.test.js; do echo "=== $f ==="; node "$f" || exit 1; done
+
+Resultado real: 10/10 arquivos executados e aprovados (código de saída 0):
+  tests/api-client.test.js
+    Cliente HTTP: credenciais, CSRF, ETag/If-Match, erros 401/403/412/422 e query OK
+  tests/architecture.test.js
+    Persistência, perfil PJ, totais em centavos e escape: OK
+  tests/consistencia.test.js
+    Helpers e seed: OK
+  tests/correcoes.test.js
+    C14–C17: markup, menu state, print visibility/state and toast CSS OK
+  tests/etapa3.test.js
+    Etapa 3: QA-06 modal/foco, QA-05 arquivamento, QA-07 filtro por cargo e QA-09 textos OK
+  tests/etapa4.test.js
+    Etapa 4: QA-08 responsividade/paginação/filtros/modais e QA-03 impressão A4 OK
+  tests/final-review.test.js
+    C19: 8 cenários e abas; C20: autoria, perfil, evento e restrição: OK
+  tests/history.test.js
+    Persistência, perfil PJ, totais em centavos e escape: OK
+    C18: oito cenários aprovados
+  tests/pesquisa.test.js
+    Pesquisa: termo completo, acentos, documentos e nomes com números OK
+  tests/ux.test.js
+    UX: routes, guards, detail rendering and table labels OK
+
+Não houve falhas nem suítes ignoradas.
+
+
+5. E2E BLOCO 5 — NAVEGADOR REAL (Chrome 159) EM BASE DESCARTÁVEL / PORTA 3100
+--------------------------------------------------------------------------------
+Preparação:
+  - Banco descartável criado com 001+002+003 (rewrite apenas do nome do schema):
+      sysos_e2e_stage5_mxrgiplk
+  - API iniciada em http://127.0.0.1:3100 com DB_NAME=sysos_e2e_stage5_mxrgiplk,
+    PORT=3100, COOKIE_SECURE=false, NODE_ENV=development.
+  - GET /api/v1/saude -> 200 {"status":"ok"} (confirmado antes do roteiro).
+  - Após a execução: servidor encerrado e base descartável removida (DROP DATABASE).
+
+Comando (executado em C:\projetos\System-OS\backend):
+  $ PORT=3100 HOST=127.0.0.1 DB_NAME=sysos_e2e_stage5_mxrgiplk \
+    DB_USER=<usuario> DB_PASSWORD=<senha> \
+    E2E_BASE_URL=http://127.0.0.1:3100 npm run e2e:bloco5
+
+Resultado real:
+  RESULTADO: 8/8 etapas aprovadas, 222 asserções, 0 falhas.
+  errosPagina: 0
+  navegador: Chrome/159.0.8154.59
+  banco: sysos_e2e_stage5_mxrgiplk@127.0.0.1:3306
+  Evidências: frontend/homologacao/evidencias-e2e/20261217111019/
+    RELATORIO_E2E_BLOCO5.md
+    relatorio-e2e-bloc5.json
+    01-pagina-inicial-admin.png
+    02-perfil-cliente-pf.png
+    03-home-tecnico-padrao.png
+    04-impressao-os-fluxo-feliz.pdf
+    04-os-fluxo-feliz-finalizada.png
+    05-bloqueio-sem-autorizacao.png
+    05-os-acrescimo-concluida.png
+    06-os-cortesia-concluida.png
+    07-conflito-412-aba2.png
+    08-eventos-sistema.png
+    08-painel-final.png
+    08-ultimos-atendimentos-tecnico.png
+
+Etapas (todas aprovadas):
+  1. Login como Administrador e carregamento da Página Inicial — 12 asserções
+  2. Clientes: PF e PJ com endereço compartilhado, edição imutável, inativar/reativar — 24 asserções
+  3. Funcionários: técnico Padrão, redefinição de senha, troca obrigatória e menu oculto — 26 asserções
+  4. Ciclo completo da OS (Fluxo Feliz), impressão A4 e arquivamento — 40 asserções
+  5. Acréscimo de valor: rascunho 150, bloqueio sem autorização, autorização, edição para 160 e reautorização — 32 asserções
+  6. Reprovação com motivo (permanece Aberta) e fluxo de Cortesia (R$ 0,00) — 19 asserções
+  7. Concorrência em duas abas na mesma OS: gravação da aba 1 vence e aba 2 recebe 412 — 9 asserções
+  8. Inativação bloqueada com OS não concluída (409) e transferência, inativação válida sem OS, Painel, Eventos e C18/C19 — 60 asserções
+  Total: 8 etapas, 8 aprovadas, 222 asserções, 0 falhas, 0 erros JavaScript.
+
+Destaques verificados no E2E (entre outros):
+  - Arquivamento com confirmação personalizada (QA-05), sem alterar status/dados.
+  - Rejeição de inativação de técnico com OS não concluída (HTTP 409
+    FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS), manutenção da sessão e evento de
+    transferência, painel e eventos com autoria C20 e sem senhas.
+  - Histórico do técnico contendo todas as OS do roteiro, inclusive a de
+    concorrência; Últimos Atendimentos somente finalizadas (QA-01).
+  - C18/C19 no histórico do cliente e do técnico (Executado, Encerrada sem
+    reparo, Cortesia, Sem orçamento; OS arquivada permanece nos Últimos Atendimentos).
+  - Concorrência 412 entre abas; autorização adicional invalidada pelo servidor
+    ao alterar item; orçamento original preservado.
+
+
+6. VALIDAÇÃO SINTÁTICA
+--------------------------------------------------------------------------------
+Comandos (executados em C:\projetos\System-OS):
+  $ for f in frontend/js/*.js; do node --check "$f" || exit 1; done
+    -> frontend/js OK (16 arquivos: actions, api, api-adapter, api-integration,
+       app, clientes, consistencia, core, finalizacao, funcionarios, modal,
+       orcamentos, ordens, storage, ux, views — todos sem erro)
+  $ for f in backend/src/*.js backend/src/*/*.js backend/scripts/*.js \
+      backend/tests/*.js backend/tests/*/*.js; do node --check "$f" || exit 1; done
+    -> backend JS OK (src, scripts, tests e helpers/E2E)
+  $ node --check database/test_schema_v3.js
+    -> database test OK
+  $ powershell -NoProfile -Command "Parser do PowerShell em scripts/instalar-system-os.ps1"
+    -> PowerShell parser OK
+
+Não houve erro de sintaxe em nenhum arquivo verificado.
+
+
+7. APROVAÇÕES, REPROVAÇÕES E BLOQUEIOS
+--------------------------------------------------------------------------------
+Aprovações:
+  + Banco 001 isolado: 26 regras atendidas; 3 falhas esperadas da revisão 002
+    (referência, não regressão) e 3 limites estruturais registrados.
+  + Banco 001+002+003: 29/29 regras atendidas, 0 falhas, 3 limites.
+  + Backend: 40/40 testes, 0 falhas.
+  + Front-end: 10/10 arquivos de teste aprovados.
+  + E2E: 8/8 etapas, 222 asserções, 0 falhas, 0 erros JavaScript.
+  + Sintaxe JS e parser PowerShell: aprovados.
+
+Reprovações:
+  - Nenhuma nas suítes executadas em 17/12/2026.
+  - As 3 falhas do teste com o SQL 001 isolado são esperadas e documentadas:
+    codigo_os anulável e view de execução incluindo rascunho; corrigidas em 002.
+
+Bloqueios / não executados por decisão ou ambiente:
+  - PC-02 (testes avançados de desempenho): NÃO executados nem implementados;
+    adiados por decisão aprovada para versão futura (tempo de resposta, grandes
+    volumes, crescimento de eventos, consultas simultâneas, índices e consumo
+    de recursos). Não há resultado de carga/estresse nesta versão.
+  - PC-03 (teste prático manual de reinstalação em Windows real): NÃO executado.
+    Somente análise estática, parser PowerShell, validação de bootstrap/base
+    descartável e execução das suítes foram realizadas; a reinstalação prática
+    em Windows 10/11 com base populada, .env/credenciais/Administrador
+    preservados e atalho recriado permanece pendente de validação manual.
+  - Aceite manual/visual e de impressão final da equipe: pendente (não é
+    resultado automatizado). Medições de responsividade de 69 pontos e geração
+    de 11 PDFs A4 são evidências da Etapa 4 (17/12/2026), não repetidas na
+    Etapa 5; a suíte etapa4 e o E2E da Etapa 5 foram executados e aprovados.
+  - Proposta de migração 004 (idempotência durável/multi-instância): NÃO
+    aplicada; idempotência atual em memória do processo. SQLs 001–003 intactos.
+  - Publicação em produção: fora do escopo; não realizada.
+
+Limitações conhecidas registradas:
+  - Idempotência em memória (TTL 24 h, limite 5000 entradas) — perde em
+    reinício e não é compartilhada entre instâncias (PC-01 / proposta 004).
+  - Limitador de tentativas de login e agrupamento de falhas de login (60 s)
+    locais ao processo.
+  - Recuperação autônoma de senha por e-mail desativada (P031 futuro).
+  - P023 e P024 fora do escopo por decisão do responsável.
+================================================================================

@@ -1,4 +1,5 @@
 import { errors } from '../errors.js';
+import { filtroEventosVisiveis } from './eventos.js';
 import { dbDateTimeToIso, pageResult, parsePagination } from './common.js';
 import { carregarResumosFinanceiros } from './financeiro.js';
 import { dtoResumoOs } from './ordens-service.js';
@@ -46,8 +47,9 @@ function dtoEvento(row) {
 export function createConsultasService({ pool }) {
   async function listarEventos(auth, query) {
     const { pagina, porPagina, offset } = parsePagination(query);
-    const condicoes = ['1=1'];
-    const params = [];
+    const visibilidade = filtroEventosVisiveis(auth);
+    const condicoes = [visibilidade.sql];
+    const params = [...visibilidade.params];
     if (query.tipoEvento !== undefined && query.tipoEvento !== '') {
       if (typeof query.tipoEvento !== 'string' || query.tipoEvento.length > 80) {
         throw errors.requisicaoInvalida('tipoEvento inválido.');

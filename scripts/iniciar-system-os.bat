@@ -21,8 +21,35 @@ if not exist "%BACKEND_DIR%\.env" (
 )
 where node >nul 2>nul
 if errorlevel 1 (
-  echo [ERRO] Node.js nao encontrado no PATH.
+  echo [ERRO] Node.js 22 ou superior nao encontrado no PATH.
   echo Execute primeiro: scripts\instalar-system-os.bat
+  pause
+  exit /b 1
+)
+
+set "NODE_VERSION="
+for /f "delims=" %%V in ('node -v 2^>nul') do set "NODE_VERSION=%%V"
+if not defined NODE_VERSION (
+  echo [ERRO] Nao foi possivel determinar a versao do Node.js instalado.
+  echo Instale ou atualize para Node.js 22 ou superior em https://nodejs.org.
+  pause
+  exit /b 1
+)
+set "NODE_NUM=%NODE_VERSION:v=%"
+set "NODE_MAJOR="
+for /f "tokens=1 delims=." %%A in ("%NODE_NUM%") do set "NODE_MAJOR=%%A"
+set "NODE_MAJOR_INVALIDO="
+for /f "delims=0123456789" %%X in ("%NODE_MAJOR%") do set "NODE_MAJOR_INVALIDO=1"
+if not defined NODE_MAJOR set "NODE_MAJOR_INVALIDO=1"
+if defined NODE_MAJOR_INVALIDO (
+  echo [ERRO] Versao do Node.js invalida: %NODE_VERSION%. Requisito: Node.js 22 ou superior.
+  echo Instale ou atualize o Node.js em https://nodejs.org.
+  pause
+  exit /b 1
+)
+if %NODE_MAJOR% LSS 22 (
+  echo [ERRO] Node.js 22 ou superior e obrigatorio. Versao encontrada: %NODE_VERSION%.
+  echo Atualize o Node.js em https://nodejs.org e execute o iniciador novamente.
   pause
   exit /b 1
 )

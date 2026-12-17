@@ -145,7 +145,7 @@
     return {
       id: e.id, data: e.dataHora, dataHora: e.dataHora,
       tipoEvento: e.tipoEvento, descricao: e.descricao,
-      usuario: autorNome(e.autor, 'Sistema'),
+      usuario: autorNome(e.autor, 'Não identificado'),
       autor: e.autor, vinculos: {
         ordemServicoId: e.ordemServicoId, clienteId: e.clienteId,
         funcionarioId: e.funcionarioId,

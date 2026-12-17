@@ -1,5 +1,7 @@
 # API — Bloco 2 (sessão, CSRF e autorização)
 
+> **Nota de estado (17/12/2026):** este é um documento histórico do Bloco 2. A API atual inclui os Blocos 3–5 e as correções pós-homologação (clientes, funcionários, OS, eventos, idempotência, entre outros). Para instalação, execução e testes atuais consulte o [`README.md`](../README.md) da raiz e o contrato completo em [`CONTRACT_API.md`](CONTRACT_API.md). A migração `003_sessoes_bloco2.sql` continua sendo aplicada depois de `001` e `002`.
+
 ## Configuração local
 
 Copie `.env.example` para `.env` e ajuste as credenciais do banco. Nunca versione `.env`. A API usa MySQL em UTC; `allowPublicKeyRetrieval` só é habilitado para host `127.0.0.1` ou `localhost`.
