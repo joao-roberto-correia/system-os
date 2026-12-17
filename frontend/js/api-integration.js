@@ -172,9 +172,11 @@
   }
 
   function paginacao(kind, total, pagina, porPagina, totalPaginas, fnName) {
-    const inicio = total ? (pagina - 1) * porPagina + 1 : 0;
+    const paginas = Math.max(1, Number(totalPaginas) || 1);
+    if (!total || paginas <= 1) return '';
+    const inicio = (pagina - 1) * porPagina + 1;
     const final = Math.min(pagina * porPagina, total);
-    return `<div class="client-pagination"><small>Mostrando ${inicio}–${final} de ${total} registros</small>${total ? `<div><button ${pagina === 1 ? 'disabled' : ''} onclick="${fnName}(-1)">‹</button> <span class="page-number">${pagina} / ${Math.max(1, totalPaginas)}</span> <button ${pagina >= totalPaginas ? 'disabled' : ''} onclick="${fnName}(1)">›</button></div>` : ''}</div>`;
+    return `<div class="client-pagination"><small>Mostrando ${inicio}–${final} de ${total} registros</small><div><button ${pagina === 1 ? 'disabled' : ''} onclick="${fnName}(-1)">‹</button> <span class="page-number">${pagina} / ${paginas}</span> <button ${pagina >= paginas ? 'disabled' : ''} onclick="${fnName}(1)">›</button></div></div>`;
   }
 
   // ---------- Listagens ----------

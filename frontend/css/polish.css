@@ -18,7 +18,7 @@ aside .nav.active { background: #ffffff12; color: white; }
 .stat-card { min-width: 0; height: auto; min-height: 140px; }
 .quick-card { height: auto; min-height: 110px; }
 .dash-table { margin-left: 0; padding-bottom: 12px; }
-.dash-table table { min-width: 660px; }
+.dash-table table { min-width: 0; }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 12px; text-align: center; color: #1e293b; }
 .empty-state > .ico { width: 20px; height: 20px; color: var(--muted); }
 .empty-state small { font-weight: 400; }

@@ -1,15 +1,15 @@
 /* Janelas modais compartilhadas (QA-06) — alinhadas ao Design System existente. */
-.modal-overlay{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
-.modal-dialog{max-width:620px;width:100%;background:#fff;margin:0 auto}
+.modal-overlay{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:32px 16px;overflow:auto}
+.modal-dialog{max-width:620px;width:100%;background:#fff;margin:auto;max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);display:flex;flex-direction:column;overflow:hidden}
 .modal-dialog:focus{outline:none}
-.modal-title{margin:0 0 12px}
-.modal-body{min-width:0}
+.modal-title{margin:0 0 12px;flex:0 0 auto}
+.modal-body{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-right:2px}
 .modal-body > p{margin:0 0 10px}
-.modal-actions{margin-bottom:0}
+.modal-actions{margin-bottom:0;position:sticky;bottom:0;z-index:1;background:#fff;padding-top:10px;padding-bottom:2px}
 .modal-body form .actions:last-child{margin-bottom:0}
 @media(max-width:850px){
   .modal-overlay{padding:12px}
-  .modal-dialog{padding:14px}
+  .modal-dialog{padding:14px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
   .modal-actions button{flex:1 1 auto}
 }
 @media print{.modal-overlay{display:none!important}}

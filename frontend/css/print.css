@@ -26,9 +26,25 @@
  .ux-details .client-heading{margin:0!important}
 }
 @media print{
- .ux-details .budget-totals div{padding:2pt 4pt;font-size:9pt}
+ /* QA-03: espaçamento compacto em A4 evita páginas residuais sem reduzir fontes. */
+ .ux-details .panel{margin:0 0 1.5pt!important}
+ .ux-details .print-heading{margin:0 0 4pt}
+ .ux-details .ux-section summary{padding:1pt 0;line-height:1.15}
+ .ux-details .ux-section-body{padding:0.5pt 0!important}
+ .ux-details h1,.ux-details h2,.ux-details h3{margin:2pt 0;line-height:1.15}
+ .ux-details .os-info{display:grid;grid-template-columns:minmax(64pt,28%) minmax(0,1fr);column-gap:6pt;align-items:start;margin:0 0 0.5pt;break-inside:avoid}
+ .ux-details .grid .os-info,.ux-details .os-two .os-info{grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+ .ux-details .os-info small{line-height:1.2;margin:0}
+ .ux-details .os-info p{margin:0;line-height:1.22}
+ .ux-details .grid,.ux-details .os-two{gap:2pt 10pt}
+ .ux-details .scroll td,.ux-details .scroll th{padding:1.5pt 3pt!important;font-size:8pt;line-height:1.2}
+ .budget-status-row{margin:0 0 3pt!important;padding-bottom:2pt!important}
+ .ux-details .budget-totals{margin:2pt 0!important;padding:2pt!important}
+ .ux-details .budget-totals div{padding:1pt 4pt;font-size:8.5pt}
  .ux-details .budget-totals div:last-child{font-size:10pt}
- .ux-details .ux-section-body{padding:2pt 0!important}
- .ux-details .os-info p{margin:0 0 2pt}
- .ux-details .os-info{margin:0 0 2pt}
+ .ux-details .financial-comparison{gap:4pt;margin:4pt 0}
+ .ux-details .financial-comparison>div{padding:4pt}
+ .ux-details .financial-comparison strong{font-size:11pt}
+ #final-extra:not([hidden]){padding:4pt;margin:4pt 0}
+ .ux-details .decision-panel{padding-left:6pt}
 }
