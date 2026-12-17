@@ -83,6 +83,35 @@ export async function assertActorAtivo(conn, auth) {
   if (!rows[0] || rows[0].status !== 'Ativo') throw errors.contaInativa();
 }
 
+export async function bloquearFuncionarios(conn, ids) {
+  const unicos = [...new Set(ids.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))]
+    .sort((a, b) => a - b);
+  if (unicos.length === 0) return [];
+  const marks = unicos.map(() => '?').join(',');
+  const [rows] = await conn.query(
+    `SELECT id_funcionario
+       FROM funcionario
+      WHERE id_funcionario IN (${marks})
+      ORDER BY id_funcionario
+        FOR UPDATE`,
+    unicos,
+  );
+  return rows;
+}
+
+export async function contarOrdensNaoConcluidas(conn, coluna, id) {
+  if (!['id_cliente', 'id_funcionario'].includes(coluna)) {
+    throw new Error('Coluna de vínculo inválida.');
+  }
+  const [rows] = await conn.query(
+    `SELECT COUNT(*) AS total
+       FROM ordem_servico
+      WHERE ${coluna} = ? AND status <> 'Finalizada'`,
+    [id],
+  );
+  return Number(rows[0].total);
+}
+
 export function eventActor(auth) {
   return {
     idUsuario: auth.usuario.id,

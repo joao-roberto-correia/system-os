@@ -1,4 +1,12 @@
 # Histórico
+
+## Regra definitiva de inativação de clientes e funcionários (16/12/2026)
+- Clientes: inativação permitida sem OS ou somente com OS `Finalizada`/arquivada; bloqueada com HTTP 409 `CLIENTE_COM_ORDENS_NAO_CONCLUIDAS` para OS aberta, em andamento, orçamento reprovado aguardando finalização ou finalização em rascunho. Cliente inativo não recebe nova OS, permanece consultável e reativável; sem exclusão física ou transferência de OS.
+- Funcionários: substituída a trava por qualquer OS pela regra de OS não concluídas (`FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS`). Preservadas as travas `AUTO_INATIVACAO`, `ULTIMO_ADMINISTRADOR` e `ULTIMO_ADMINISTRADOR_CARGO`; sessões revogadas e login bloqueado ao inativar; reativação preserva credenciais, cargo e histórico.
+- Transferência: `POST /ordens-servico/{id}/responsavel` passa a aceitar responsável atual ativo ou inativo, permitindo transferir pendências antes da inativação; mantém autoria, diagnóstico, orçamento e financeiro e audita responsável anterior/novo, autor e data/hora.
+- Front-end: botões de situação desabilitados com título em conflitos 409; modal existente oferece transferência das OS não concluídas ao tentar inativar funcionário bloqueado, ocultando o próprio funcionário como destino.
+- Concorrência: locks de funcionário ordenados por ID (ator + alvo) evitam deadlocks entre inativação/edição e abertura/reassignação de OS; abertura de OS e inativação permanecem serializadas pela linha raiz.
+- Validação real: backend 33/33 em MySQL 8.0.46 (base descartável), `node --check` e todas as suítes de `frontend/tests/*.test.js` aprovadas. SQL `001`–`003` inalterados. Documentação atualizada em `CLAUDE.md`, `frontend/BUSINESS_RULES.md`, `frontend/BACKLOG.md`, `backend/CONTRACT_API.md` e `CHANGELOG.md`.
 ## Acabamento de listagens e status de clientes (16/12/2026)
 - Clientes exibem badge Ativo/Inativo na listagem (antes de Ações) e no cabeçalho do perfil, no mesmo padrão de Funcionários; o adaptador aceita `status`, `situacao` ou `ativo`.
 - Tabelas de Clientes, Funcionários e Ordens de Serviço com células `vertical-align: middle`, colunas textuais à esquerda, Status/Total de OS/Nível de Acesso centralizados e Ações à direita; ações em container flex com botão de edição 28×28px; telefone vazio sem ícone e filtros em linha única.

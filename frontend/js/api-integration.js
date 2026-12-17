@@ -561,7 +561,16 @@
       });
       toast(`Cliente ${novo.toLowerCase()}.`);
       apiRefresh();
-    } catch (error) { mostrarErroApi(error); }
+    } catch (error) {
+      if (error?.status === 409) {
+        document.querySelectorAll(`button[onclick="apiToggleCliente(${clienteId})"]`).forEach((botao) => {
+          botao.disabled = true;
+          botao.title = error.mensagem || 'Não é possível alterar a situação deste cliente.';
+          botao.setAttribute('aria-disabled', 'true');
+        });
+      }
+      mostrarErroApi(error);
+    }
   };
 
   global.apiToggleFuncionario = async function apiToggleFuncionario(funcionarioId) {
@@ -570,14 +579,11 @@
     if (!r) return;
     const novo = r.status === 'Ativo' ? 'Inativo' : 'Ativo';
     try {
-      const { data } = await Api.request('PATCH', `/funcionarios/${funcionarioId}/situacao`, {
+      await Api.request('PATCH', `/funcionarios/${funcionarioId}/situacao`, {
         body: { status: novo }, etagKey: Api.etagKey('funcionarios', funcionarioId),
       });
       toast(`Funcionário ${novo.toLowerCase()}.`);
       apiRefresh();
-      if (novo === 'Inativo') {
-        await abrirPendentes(data.ordensNaoEncerradasPendentes || { total: 0, itens: [] });
-      }
     } catch (error) {
       if (error?.status === 409) {
         document.querySelectorAll(`button[onclick="apiToggleFuncionario(${funcionarioId})"]`).forEach((botao) => {
@@ -587,21 +593,31 @@
         });
       }
       mostrarErroApi(error);
+      if (error?.status === 409 && error.motivo === 'FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS' && novo === 'Inativo') {
+        try {
+          const hist = await Api.request('GET', `/funcionarios/${funcionarioId}/historico-os?porPagina=100`);
+          const itens = (hist.data.itens || [])
+            .map((item) => item.ordem)
+            .filter((o) => o.status !== 'Finalizada' && !o.arquivada)
+            .map((o) => ({ id: o.id, codigo: o.codigo, titulo: o.titulo, status: o.status }));
+          if (itens.length) await abrirPendentes({ total: itens.length, itens }, funcionarioId);
+        } catch { /* o toast do erro já informa o bloqueio */ }
+      }
     }
   };
 
-  async function abrirPendentes(pendentes) {
+  async function abrirPendentes(pendentes, excluirId = null) {
     let ativos = [];
     try {
       const resposta = await Api.request('GET', '/funcionarios?status=Ativo&porPagina=100');
-      ativos = resposta.data.itens;
+      ativos = resposta.data.itens.filter((f) => Number(f.id) !== Number(excluirId));
     } catch { /* lista vazia */ }
     const conteudo = pendentes.itens?.length
-      ? `<p>Existem ${pendentes.total} OS não encerradas sob responsabilidade do funcionário inativado. Escolha outro funcionário ativo para reatribuir.</p>`
-        + pendentes.itens.map((o) => `<div class="field" style="border-top:1px solid #e5e7eb;padding-top:10px"><strong>${esc(o.codigo)} — ${esc(o.titulo)}</strong><label for="reassign-${o.id}">Novo responsável</label><select id="reassign-${o.id}"><option value="">Selecione</option>${ativos.map((f) => `<option value="${f.id}">${esc(f.nome)}</option>`).join('')}</select><div class="actions"><button type="button" class="primary" onclick="apiReatribuirOs(${o.id})">Reatribuir OS</button></div></div>`).join('')
+      ? `<p>Existem ${pendentes.total} OS não concluídas sob responsabilidade deste funcionário. Escolha outro funcionário ativo para transferir antes de inativar.</p>`
+        + pendentes.itens.map((o) => `<div class="field" style="border-top:1px solid #e5e7eb;padding-top:10px"><strong>${esc(o.codigo)} — ${esc(o.titulo)}</strong><label for="reassign-${o.id}">Novo responsável</label><select id="reassign-${o.id}"><option value="">Selecione</option>${ativos.map((f) => `<option value="${f.id}">${esc(f.nome)}</option>`).join('')}</select><div class="actions"><button type="button" class="primary" onclick="apiReatribuirOs(${o.id})">Transferir OS</button></div></div>`).join('')
         + '<div class="actions"><button type="button" onclick="apiFecharModal()">Fechar</button></div>'
-      : '<p>Não há OS não encerradas pendentes de reatribuição.</p><div class="actions"><button type="button" onclick="apiFecharModal()">Fechar</button></div>';
-    abrirModal(`<h2>OS pendentes de reatribuição</h2>${conteudo}`);
+      : '<p>Não há OS não concluídas pendentes de transferência.</p><div class="actions"><button type="button" onclick="apiFecharModal()">Fechar</button></div>';
+    abrirModal(`<h2>OS pendentes de transferência</h2>${conteudo}`);
   }
 
   global.apiReatribuirOs = async function apiReatribuirOs(osId) {
@@ -613,7 +629,7 @@
       await Api.request('POST', `/ordens-servico/${osId}/responsavel`, {
         body: { responsavelId }, etagKey: Api.etagKey('os', osId),
       });
-      toast('OS reatribuída.');
+      toast('OS transferida.');
       select.closest('div.field')?.remove();
       apiRefresh();
     } catch (error) { mostrarErroApi(error); }

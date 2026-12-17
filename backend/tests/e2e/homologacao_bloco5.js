@@ -1329,7 +1329,7 @@ try {
   // ---------------------------------------------------------------------------
   // ETAPA 8 — Inativação bloqueada com OS vinculada, inativação válida sem OS e auditoria
   // ---------------------------------------------------------------------------
-  exec.registrarPasso('8', 'Inativação bloqueada com OS vinculada (409), inativação válida sem OS, Painel, Eventos e C18/C19');
+  exec.registrarPasso('8', 'Inativação bloqueada com OS não concluída (409) e transferência, inativação válida sem OS, Painel, Eventos e C18/C19');
   {
     const tituloPend = `OS Pendente Inativacao E2E ${unico}`;
     const osPend = await abrirNovaOs(paginaAdmin, {
@@ -1377,7 +1377,7 @@ try {
     const [sessoesAntesDb] = await pool.query('SELECT COUNT(*) AS total FROM sessao WHERE id_usuario = ?', [ctx.tecnico.usuarioId]);
     exec.check('Há sessão persistida do técnico antes da inativação', Number(sessoesAntesDb[0].total) >= 1, sessoesAntesDb[0]);
 
-    // Nova regra: inativação bloqueada enquanto houver OS vinculada
+    // Nova regra: inativação bloqueada enquanto houver OS não concluída
     await abrirPerfilFuncionario(paginaAdmin, ctx.tecnico.nome);
     await esperarSelector(paginaAdmin, '.employee-module .client-profile-actions button.danger');
     exec.check('Perfil do técnico oferece "Inativar Funcionário" para Administrador',
@@ -1386,10 +1386,10 @@ try {
     await clicarBotao(paginaAdmin, 'Inativar Funcionário', { escopo: '.employee-module .client-profile-actions', exato: true });
     const resInativarTec = await respInativarTec;
     const corpoInativarTec = await resInativarTec.json().catch(() => null);
-    const mensagemVinculo = 'Não é possível desativar este funcionário pois existem Ordens de Serviço vinculadas a ele.';
-    exec.check('Inativação do técnico com OS vinculada é recusada com HTTP 409 FUNCIONARIO_COM_ORDENS_SERVICO',
+    const mensagemVinculo = 'Não é possível desativar este funcionário, pois existem ordens de serviço não concluídas sob sua responsabilidade. Finalize ou transfira os atendimentos pendentes para outro funcionário ativo antes de prosseguir.';
+    exec.check('Inativação do técnico com OS não concluída é recusada com HTTP 409 FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS',
       resInativarTec.status() === 409
-      && corpoInativarTec?.erro?.motivo === 'FUNCIONARIO_COM_ORDENS_SERVICO'
+      && corpoInativarTec?.erro?.motivo === 'FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS'
       && corpoInativarTec?.erro?.mensagem === mensagemVinculo,
       { status: resInativarTec.status(), erro: corpoInativarTec?.erro });
     await aguardarToast(paginaAdmin, mensagemVinculo);
@@ -1411,6 +1411,13 @@ try {
     exec.check('API mantém a sessão do técnico válida após o bloqueio', sessaoPreservadaApi.status === 200, { status: sessaoPreservadaApi.status });
     const [[osPendVinculo]] = await pool.query('SELECT id_funcionario FROM ordem_servico WHERE id_os = ?', [osPendId]);
     exec.check('OS pendente permanece vinculada ao técnico bloqueado', Number(osPendVinculo.id_funcionario) === ctx.tecnico.id, osPendVinculo);
+    await esperarSelector(paginaAdmin, '#api-modal', { visible: true });
+    const modalPendentes = await texto(paginaAdmin, '#api-modal');
+    exec.check('Modal de transferência lista a OS não concluída do técnico',
+      modalPendentes.includes('OS pendentes de transferência') && modalPendentes.includes(osPend.codigo),
+      modalPendentes.slice(0, 400));
+    await clicarBotao(paginaAdmin, 'Fechar', { escopo: '#api-modal' });
+    await esperar(paginaAdmin, () => !document.getElementById('api-modal'), { descricao: 'fechamento do modal de transferência' });
 
     // Inativação válida em técnico sem OS vinculada
     const cpfSemOs = await criarDocUnico('CPF');
@@ -1452,11 +1459,7 @@ try {
       && Number(corpoInativarSemOs?.ordensNaoEncerradasPendentes?.total) === 0,
       { status: resInativarSemOs.status(), corpo: corpoInativarSemOs });
     await aguardarToast(paginaAdmin, 'Funcionário inativo.');
-    await esperarSelector(paginaAdmin, '#api-modal', { visible: true });
-    const modalSemOs = await texto(paginaAdmin, '#api-modal');
-    exec.check('Modal confirma que não há OS pendentes de reatribuição', modalSemOs.includes('Não há OS não encerradas pendentes de reatribuição.'), modalSemOs.slice(0, 300));
-    await clicarBotao(paginaAdmin, 'Fechar', { escopo: '#api-modal' });
-    await esperar(paginaAdmin, () => !document.getElementById('api-modal'), { descricao: 'fechamento do modal de pendentes' });
+    exec.check('Inativação válida não abre modal de transferência', await paginaAdmin.$('#api-modal') === null);
     const [[semOsInativo]] = await pool.query('SELECT status FROM funcionario WHERE id_funcionario = ?', [tecnicoSemOsId]);
     exec.check('Técnico sem OS marcado como Inativo no banco', semOsInativo.status === 'Inativo', semOsInativo);
     const [evInativacaoSemOs] = await pool.query(

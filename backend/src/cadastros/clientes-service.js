@@ -6,8 +6,8 @@ import {
   EVENTO, EVENTOS_CADASTRAIS_CLIENTE, autoriaDaPessoa, registrarEvento, ultimoEventoId,
 } from './eventos.js';
 import {
-  assertActorAtivo, assertIfMatch, dbDateTimeToIso, eventActor, makeEtag, mapUniqueError,
-  pageResult, parsePagination,
+  assertActorAtivo, assertIfMatch, contarOrdensNaoConcluidas, dbDateTimeToIso, eventActor,
+  makeEtag, mapUniqueError, pageResult, parsePagination,
 } from './common.js';
 import { obterHistoricoOs } from './historicos.js';
 
@@ -198,6 +198,15 @@ export function createClientesService({ pool }) {
       const atual = await carregarCliente(conn, id, { bloquear: true });
       assertIfMatch(ifMatch, await etagCliente(conn, atual));
       await assertActorAtivo(conn, auth);
+      if (status === 'Inativo' && atual.status !== 'Inativo') {
+        const ordensNaoConcluidas = await contarOrdensNaoConcluidas(conn, 'id_cliente', id);
+        if (ordensNaoConcluidas > 0) {
+          throw errors.conflito(
+            'CLIENTE_COM_ORDENS_NAO_CONCLUIDAS',
+            'Não é possível desativar este cliente, pois existem ordens de serviço não concluídas vinculadas ao seu cadastro. Finalize os atendimentos pendentes antes de prosseguir.',
+          );
+        }
+      }
       if (atual.status !== status) {
         await conn.query('UPDATE cliente SET status = ? WHERE id_cliente = ?', [status, id]);
         const ator = eventActor(auth);

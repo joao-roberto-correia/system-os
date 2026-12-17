@@ -6,3 +6,11 @@ C14: distribuição proporcional das colunas em resolução reduzida. C18: hist�
 
 ## Consolidação V2.0
 Código funcional idêntico à V1.14.1. Homologação relatada: 38/38 verificações, seis suítes aprovadas. C19 reutiliza a regra financeira C18; C20 registra a identidade demonstrativa da sessão em clientes e funcionários, sem reatribuir legados. As limitações de servidor e persistência permanecem. Observações de versões anteriores acima são históricas.
+
+## Inativação e reativação de clientes e funcionários (regra definitiva — 16/12/2026)
+- Inativação é somente mudança de status (`Ativo` → `Inativo`), sem exclusão física, sem remoção de vínculos ou alteração retroativa de autoria e valores; inativação e reativação registram evento com autor e data/hora.
+- Cliente pode ser inativado sem OS ou com OS exclusivamente `Finalizada`/arquivada. É bloqueado com HTTP 409 (`CLIENTE_COM_ORDENS_NAO_CONCLUIDAS`) se houver OS `Aberta`, `Em andamento`, com orçamento reprovado aguardando finalização ou com finalização em rascunho. Não há transferência de OS entre clientes. Cliente inativo permanece consultável (cadastro e histórico), não recebe nova OS e pode ser reativado.
+- Funcionário pode ser inativado sem OS ou com OS exclusivamente `Finalizada`/arquivada. É bloqueado com HTTP 409 (`FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS`) se houver OS não concluída sob sua responsabilidade. Antes de inativar, o Administrador pode transferir a OS não concluída para outro funcionário ativo, preservando autoria anterior, diagnóstico, orçamento, financeiro e histórico; a transferência registra responsável anterior, novo responsável, autor e data/hora em Eventos do Sistema.
+- Travas preservadas: `AUTO_INATIVACAO` impede desativar o próprio usuário (inclusive por payload de edição com `status`/`situacao`/`ativo`); `ULTIMO_ADMINISTRADOR` impede desativar o último Administrador ativo; `ULTIMO_ADMINISTRADOR_CARGO` impede rebaixar o cargo do último Administrador ativo.
+- Funcionário inativo tem sessões revogadas imediatamente na transação, não autentica, não recebe novas atribuições de OS, permanece consultável e pode ser reativado preservando credenciais, cargo, permissões e histórico.
+- Abertura de OS e inativação são serializadas pelo bloqueio da linha raiz (`cliente`/`funcionario`); locks de funcionário seguem ordem crescente de ID para evitar deadlocks.
