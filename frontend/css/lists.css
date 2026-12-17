@@ -149,6 +149,26 @@ button:has(> .ico), button:has(> .sys-icon) {
 button > .ico, button > .sys-icon { flex: 0 0 auto; }
 button .ico, button .sys-icon { vertical-align: middle; }
 
+/* Revisão pós-Etapa 4: a centralização global não se aplica à navegação lateral.
+   Itens do menu e "Abrir OS" mantêm alinhamento à esquerda e largura total. */
+aside button.nav,
+aside button.open-os,
+aside footer .logout {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+/* Revisão pós-Etapa 4: seta do botão circular de ação das tabelas sempre centralizada. */
+.round-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
 /* Filtros: campos flexíveis para acomodar Cargo/Status sem estourar a barra (QA-07). */
 .client-filter .filter-fields .field {
   flex: 1 1 170px;
