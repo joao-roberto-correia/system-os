@@ -5,7 +5,7 @@
 |---|---|---|
 | P006 | Permissões servidor | Concluído no Bloco 5 (E2E 8/8, 219 asserções em 16/12/2026; backend 29/29) |
 | P008 | Endereços compartilhados | Concluído no Bloco 5 (E2E 8/8 em 16/12/2026; imutabilidade conferida no banco) |
-| P010 | Proteção de clientes vinculados | Concluído no Bloco 5 (inativação sem exclusão física e histórico preservado; regressão backend 29/29) |
+| P010 | Proteção de clientes vinculados | Concluído e refinado em 16/12/2026: inativação permitida sem OS ou só finalizadas/arquivadas; bloqueada com OS não concluídas; sem exclusão física, histórico preservado e reativação |
 | P020 | Autor do diagnóstico | Concluído no Bloco 4 (28/28 em 15/12/2026) |
 | P021 | Status no banco | Concluído no Bloco 4 (API sobre trigger validada) |
 | P022 | Motivo de reprovação | Concluído no Bloco 4 (28/28 em 15/12/2026) |
@@ -23,7 +23,7 @@
 | P027 | Redefinição administrativa de senha com senha temporária, revogação de sessões e auditoria | Concluído no Bloco 3 (20/20 em 15/12/2026) |
 | P028 | Recuperação local do Administrador único por script CLI, sem senha mestra nem bypass | Concluído no Bloco 2 (serviço testado; entrada oculta não automatizada) |
 | P029 | Preservar a tela “Esqueceu sua senha?” orientando procurar o Administrador | Concluído no Bloco 5 (envio desativado; E2E 16/12/2026) |
-| P030 | Desativar funcionário revogando sessões e tratar OS abertas por reatribuição explícita | Concluído no Bloco 3 (20/20 em 15/12/2026) |
+| P030 | Desativar funcionário por situação das OS, revogar sessões e transferir pendentes | Concluído e refinado em 16/12/2026: bloqueio apenas por OS não concluídas; transferência para funcionário ativo com auditoria; travas de auto/último Admin; reativação preservando credenciais, cargo e histórico |
 | P031 | Recuperação autônoma de senha por e-mail | Futuro, sem implementação nesta fase |
 
 ## Front-end: inventário histórico

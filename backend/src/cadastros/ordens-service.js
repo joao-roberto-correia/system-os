@@ -914,10 +914,14 @@ export function createOrdensService({ pool, clock = () => new Date() }) {
       }
       const atual = funcionarios.get(Number(os.id_funcionario));
       const destino = funcionarios.get(novoResponsavelId);
-      if (!atual || atual.status !== 'Inativo') {
-        throw errors.conflito('CONFLITO_DE_ESTADO', 'A reatribuição só se aplica a responsável inativo.');
+      if (!atual) throw errors.naoEncontrado();
+      if (novoResponsavelId === Number(os.id_funcionario)) {
+        throw errors.conflito(
+          'CONFLITO_DE_ESTADO',
+          'A OS já está sob responsabilidade deste funcionário.',
+        );
       }
-      if (!destino || destino.status !== 'Ativo' || novoResponsavelId === Number(os.id_funcionario)) {
+      if (!destino || destino.status !== 'Ativo') {
         throw errors.validacao('Destino inválido.', [{
           campo: 'responsavelId', codigo: 'FORMATO_INVALIDO', mensagem: 'Escolha outro funcionário ativo.',
         }]);
@@ -931,7 +935,8 @@ export function createOrdensService({ pool, clock = () => new Date() }) {
       await registrarEvento(conn, {
         idUsuario: atorDados.idUsuario, idOs: id, snapshot: atorDados.snapshot,
         tipo: EVENTO.OS_RESPONSAVEL,
-        descricao: `Responsável alterado de ${atual.nome} para ${destino.nome}.`, dataHora: agora,
+        descricao: `Responsável alterado de ${atual.nome} (ID ${os.id_funcionario}) para ${destino.nome} (ID ${novoResponsavelId}).`,
+        dataHora: agora,
       });
       const novoEstado = await carregarEstadoOs(conn, id);
       return { ordem: await dtoDetalhe(conn, novoEstado, auth), etag: etagEstado(novoEstado) };

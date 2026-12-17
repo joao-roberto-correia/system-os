@@ -9,8 +9,8 @@ import {
   EVENTO, EVENTOS_CADASTRAIS_FUNCIONARIO, autoriaDaPessoa, registrarEvento, ultimoEventoId,
 } from './eventos.js';
 import {
-  assertActorAtivo, assertIfMatch, dbDateTimeToIso, eventActor, makeEtag, mapUniqueError,
-  pageResult, parsePagination,
+  assertActorAtivo, assertIfMatch, bloquearFuncionarios, contarOrdensNaoConcluidas,
+  dbDateTimeToIso, eventActor, makeEtag, mapUniqueError, pageResult, parsePagination,
 } from './common.js';
 import { obterHistoricoOs } from './historicos.js';
 
@@ -149,14 +149,13 @@ async function validarInativacao(conn, auth, atual, status) {
       );
     }
   }
-  const [ordens] = await conn.query(
-    'SELECT COUNT(*) AS total FROM ordem_servico WHERE id_funcionario = ?',
-    [atual.id_funcionario],
+  const ordensNaoConcluidas = await contarOrdensNaoConcluidas(
+    conn, 'id_funcionario', atual.id_funcionario,
   );
-  if (Number(ordens[0].total) > 0) {
+  if (ordensNaoConcluidas > 0) {
     throw errors.conflito(
-      'FUNCIONARIO_COM_ORDENS_SERVICO',
-      'Não é possível desativar este funcionário pois existem Ordens de Serviço vinculadas a ele.',
+      'FUNCIONARIO_COM_ORDENS_NAO_CONCLUIDAS',
+      'Não é possível desativar este funcionário, pois existem ordens de serviço não concluídas sob sua responsabilidade. Finalize ou transfira os atendimentos pendentes para outro funcionário ativo antes de prosseguir.',
     );
   }
 }
@@ -290,6 +289,7 @@ export function createFuncionariosService({ pool, passwords }) {
     const input = validateFuncionarioInput(corpoCadastral, { criacao: false });
     try {
       return await withTransaction(pool, async (conn) => {
+        await bloquearFuncionarios(conn, [id, auth.usuario.funcionarioId]);
         const atual = await carregarFuncionario(conn, id, { bloquear: true });
         assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
         await assertActorAtivo(conn, auth);
@@ -353,6 +353,7 @@ export function createFuncionariosService({ pool, passwords }) {
   async function alterarSituacao(auth, id, body, ifMatch) {
     const status = validateSituacao(body);
     return withTransaction(pool, async (conn) => {
+      await bloquearFuncionarios(conn, [id, auth.usuario.funcionarioId]);
       const atual = await carregarFuncionario(conn, id, { bloquear: true });
       assertIfMatch(ifMatch, await etagFuncionario(conn, atual));
       await assertActorAtivo(conn, auth);
@@ -387,6 +388,7 @@ export function createFuncionariosService({ pool, passwords }) {
     const senhaNova = validateSenhaBody(body);
     const novoHash = await passwords.hash(senhaNova);
     return withTransaction(pool, async (conn) => {
+      await bloquearFuncionarios(conn, [id, auth.usuario.funcionarioId]);
       const atual = await carregarFuncionario(conn, id, { bloquear: true });
       const [usuarios] = await conn.query(
         'SELECT id_usuario FROM usuario WHERE id_funcionario = ? FOR UPDATE', [id],
