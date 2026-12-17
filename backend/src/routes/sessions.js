@@ -18,6 +18,7 @@ export function createSessionsRouter({ sessionService, config, middleware }) {
       login: body.login,
       senha: body.senha,
       tokenAnterior: req.rawSessionToken,
+      origem: req.ip || req.socket?.remoteAddress || 'desconhecido',
     });
     res.cookie(config.cookie.name, sessao.token, cookieOptions(config));
     res.status(201).json({ usuario: sessao.usuario, csrfToken: sessao.csrfToken });

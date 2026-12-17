@@ -20,7 +20,7 @@ Abra a pasta no VS Code e use Live Server em index.html, ou execute `python -m h
 - homologacao/: relatório e resultados originais da V1.14.1 (capturas e PDFs permanecem no ZIP de evidências original).
 
 ## Testes
-Com Node.js instalado, execute `node tests/architecture.test.js`, `node tests/consistencia.test.js`, `node tests/correcoes.test.js`, `node tests/ux.test.js`, `node tests/history.test.js` e `node tests/final-review.test.js` na raiz.
+Com Node.js instalado, execute `node tests/architecture.test.js`, `node tests/consistencia.test.js`, `node tests/correcoes.test.js`, `node tests/pesquisa.test.js`, `node tests/ux.test.js`, `node tests/history.test.js` e `node tests/final-review.test.js` na raiz.
 
 ## Limites
 LocalStorage por origem, sessão demonstrativa, sem API, MySQL, autenticação segura ou sincronização. P023/P024 fora do escopo. Código funcional preservado byte a byte da V1.14.1.

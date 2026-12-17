@@ -96,5 +96,9 @@ function resposta(status, corpo, etag = null) {
   assert.equal(api.csrfToken, null);
   assert.equal(api.query({ a: 1, b: '', c: 'x y' }), '?a=1&c=x+y');
 
+  responder = () => resposta(201, { id: 1 });
+  await api.request('POST', '/clientes', { body: { nome: 'Idem' }, idempotencyKey: 'chave-idem-123' });
+  assert.equal(chamadas[chamadas.length - 1].headers['Idempotency-Key'], 'chave-idem-123');
+
   console.log('Cliente HTTP: credenciais, CSRF, ETag/If-Match, erros 401/403/412/422 e query OK');
 })().catch((error) => { console.error(error); process.exit(1); });

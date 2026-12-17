@@ -6,7 +6,7 @@
   "description": "API de autenticação e sessão do System OS",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test tests/bloco2_auth.test.js tests/bloco3_cadastros.test.js tests/bloco4_os.test.js tests/bloco5_frontend.test.js",
+    "test": "node --test tests/bloco2_auth.test.js tests/bloco3_cadastros.test.js tests/bloco4_os.test.js tests/bloco5_frontend.test.js tests/bloco6_etapa2.test.js",
     "reset-admin": "node scripts/reset-admin-senha.js",
     "criar-admin-inicial": "node scripts/criar-admin-inicial.js",
     "e2e:bloco5": "node tests/e2e/homologacao_bloco5.js"

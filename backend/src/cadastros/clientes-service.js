@@ -6,8 +6,9 @@ import {
   EVENTO, EVENTOS_CADASTRAIS_CLIENTE, autoriaDaPessoa, registrarEvento, ultimoEventoId,
 } from './eventos.js';
 import {
-  assertActorAtivo, assertIfMatch, contarOrdensNaoConcluidas, dbDateTimeToIso, eventActor,
-  makeEtag, mapUniqueError, pageResult, parsePagination,
+  assertActorAtivo, assertIfMatch, buscaEhDocumento, contarOrdensNaoConcluidas,
+  dbDateTimeToIso, digitosDocumento, eventActor, likeContains, makeEtag, mapUniqueError,
+  pageResult, parsePagination,
 } from './common.js';
 import { obterHistoricoOs } from './historicos.js';
 
@@ -83,7 +84,6 @@ export function createClientesService({ pool }) {
       throw errors.requisicaoInvalida('status inválido.');
     }
     const busca = typeof query.busca === 'string' ? query.busca.trim() : '';
-    const digitosBusca = busca.replace(/\D/g, '');
     const condicoes = ['1=1'];
     const params = [];
     if (status) {
@@ -91,11 +91,13 @@ export function createClientesService({ pool }) {
       params.push(status);
     }
     if (busca) {
-      const partes = ['LOCATE(?, c.nome) > 0'];
-      params.push(busca);
-      if (digitosBusca) {
-        partes.push('LOCATE(?, c.cpf) > 0', 'LOCATE(?, c.cnpj) > 0');
-        params.push(digitosBusca, digitosBusca);
+      const padraoTexto = likeContains(busca);
+      const partes = ['c.nome LIKE ?', 'c.nome_fantasia LIKE ?'];
+      params.push(padraoTexto, padraoTexto);
+      if (buscaEhDocumento(busca)) {
+        const padraoDoc = likeContains(digitosDocumento(busca));
+        partes.push('c.cpf LIKE ?', 'c.cnpj LIKE ?');
+        params.push(padraoDoc, padraoDoc);
       }
       condicoes.push(`(${partes.join(' OR ')})`);
     }

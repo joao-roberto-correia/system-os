@@ -1,11 +1,11 @@
 import { AppError, errors } from '../errors.js';
 import { withTransaction } from '../db.js';
 import {
-  assertActorAtivo, assertIfMatch, dbDateTimeToIso, eventActor, makeEtag,
+  assertActorAtivo, assertIfMatch, dbDateTimeToIso, eventActor, likeContains, makeEtag,
   pageResult, parsePagination,
 } from './common.js';
 import {
-  EVENTO, autorDoUltimoEventoOs, registrarEvento, ultimoEventoId,
+  EVENTO, autorDoUltimoEventoOs, filtroEventosVisiveis, registrarEvento, ultimoEventoId,
 } from './eventos.js';
 import {
   carregarResumosFinanceiros, decimalParaCentavos, somaItensValidos,
@@ -233,11 +233,12 @@ function dtoEvento(row) {
   };
 }
 
-async function eventosRecentes(conn, idOs, limite = 20) {
+async function eventosRecentes(conn, idOs, auth, limite = 20) {
+  const visibilidade = filtroEventosVisiveis(auth);
   const [rows] = await conn.query(
-    `SELECT * FROM eventos_sistema WHERE id_os = ?
+    `SELECT * FROM eventos_sistema WHERE id_os = ? AND ${visibilidade.sql}
       ORDER BY data_hora DESC, id_evento DESC LIMIT ?`,
-    [idOs, limite],
+    [idOs, ...visibilidade.params, limite],
   );
   return rows.map(dtoEvento);
 }
@@ -260,7 +261,7 @@ async function dtoDetalhe(conn, estado, auth) {
     finalizacao: dtoFinalizacao(estado.finalizacao, estado.itensFinalizacao, autores),
     resumoFinanceiro: resumos.get(id),
     permissoes: permissoes(auth, estado),
-    eventos: await eventosRecentes(conn, id),
+    eventos: await eventosRecentes(conn, id, auth),
   };
 }
 
@@ -335,8 +336,9 @@ export function createOrdensService({ pool, clock = () => new Date() }) {
     const params = [];
     const busca = typeof query.busca === 'string' ? query.busca.trim() : '';
     if (busca) {
-      condicoes.push('(LOCATE(?, o.codigo_os) > 0 OR LOCATE(?, o.titulo) > 0 OR LOCATE(?, c.nome) > 0)');
-      params.push(busca, busca, busca);
+      const padrao = likeContains(busca);
+      condicoes.push('(o.codigo_os LIKE ? OR o.titulo LIKE ? OR c.nome LIKE ?)');
+      params.push(padrao, padrao, padrao);
     }
     if (query.status !== undefined && query.status !== '') {
       if (!['Aberta', 'Em andamento', 'Finalizada'].includes(query.status)) {

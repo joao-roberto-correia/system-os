@@ -132,6 +132,31 @@
     }
   }
 
+  const chavesIdempotencia = new WeakMap();
+
+  function novaChaveIdempotencia() {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+    return `idem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+  }
+
+  // Mantém a mesma chave quando não houve resposta do servidor (rede) ou em
+  // falha 5xx, para que o reenvio possa recuperar a criação já gravada.
+  // Erros 4xx liberam uma chave nova após correção dos dados.
+  function executarCriacaoIdempotente(form, escopo, tarefa) {
+    if (!form) return tarefa(novaChaveIdempotencia());
+    let mapa = chavesIdempotencia.get(form);
+    if (!mapa) { mapa = new Map(); chavesIdempotencia.set(form, mapa); }
+    if (!mapa.has(escopo)) mapa.set(escopo, novaChaveIdempotencia());
+    const chave = mapa.get(escopo);
+    return Promise.resolve(tarefa(chave)).then(
+      (resultado) => { mapa.delete(escopo); return resultado; },
+      (error) => {
+        if (error?.status && error.status < 500) mapa.delete(escopo);
+        throw error;
+      },
+    );
+  }
+
   function irDetalhes(osId) {
     if (location.hash === `#detalhes/${osId}`) apiRefresh(); else go('detalhes', osId);
   }
@@ -297,7 +322,7 @@
       const { data } = await Api.request('GET', `/eventos${Api.query(params)}`);
       if (seq !== I.listSeq.eventos) return;
       db.eventos = data.itens.map(A.eventoFromApi);
-      const rows = data.itens.map((e) => [esc(formatDateTime(e.dataHora)), esc(e.autor?.nome || 'Sistema'), esc(e.tipoEvento), esc(e.descricao)]);
+      const rows = data.itens.map((e) => [esc(formatDateTime(e.dataHora)), esc(e.autor?.nome || 'Não identificado'), esc(e.tipoEvento), esc(e.descricao)]);
       const alvo = $('#event-results');
       if (alvo) alvo.innerHTML = table(['Data/Hora', 'Usuário', 'Tipo', 'Descrição'], rows)
         + paginacao('eventos', data.total, data.pagina, data.porPagina, data.totalPaginas, 'apiEventsPage');
@@ -326,7 +351,9 @@
       if (page === 'clientes-editar' && id) {
         resultado = await Api.request('PUT', `/clientes/${id}`, { body: payload, etagKey: Api.etagKey('clientes', id) });
       } else {
-        resultado = await Api.request('POST', '/clientes', { body: payload });
+        resultado = await executarCriacaoIdempotente(form, 'cliente-criar', (idempotencyKey) => (
+          Api.request('POST', '/clientes', { body: payload, idempotencyKey })
+        ));
         Api.setEtag('clientes', resultado.data.id, resultado.etag);
       }
       toast('Cadastro de cliente salvo com sucesso!');
@@ -350,7 +377,9 @@
         go('funcionarios-perfil', id);
       } else {
         const payload = A.funcionarioPayload(v, { criacao: true });
-        const resultado = await Api.request('POST', '/funcionarios', { body: payload });
+        const resultado = await executarCriacaoIdempotente(form, 'funcionario-criar', (idempotencyKey) => (
+          Api.request('POST', '/funcionarios', { body: payload, idempotencyKey })
+        ));
         Api.setEtag('funcionarios', resultado.data.id, resultado.etag);
         toast('Funcionário e conta criados. Troca de senha obrigatória no primeiro acesso.');
         go('funcionarios-perfil', resultado.data.id);
@@ -392,7 +421,9 @@
       const criando = page === 'abrir';
       const payload = A.osPayload(v, { criacao: criando });
       const resultado = criando
-        ? await Api.request('POST', '/ordens-servico', { body: payload })
+        ? await executarCriacaoIdempotente(form, 'os-criar', (idempotencyKey) => (
+          Api.request('POST', '/ordens-servico', { body: payload, idempotencyKey })
+        ))
         : await Api.request('PUT', `/ordens-servico/${id}/dados-iniciais`, {
           body: payload, etagKey: Api.etagKey('os', id),
         });
@@ -766,7 +797,7 @@
       const root = document.querySelector('.ux-details');
       if (root) {
         root.insertAdjacentHTML('beforeend', uxSection('Eventos recentes',
-          table(['Data/Hora', 'Usuário', 'Descrição'], r.eventos.map((e) => [esc(formatDateTime(e.dataHora)), esc(e.autor?.nome || 'Sistema'), esc(e.descricao)])),
+          table(['Data/Hora', 'Usuário', 'Descrição'], r.eventos.map((e) => [esc(formatDateTime(e.dataHora)), esc(e.autor?.nome || 'Não identificado'), esc(e.descricao)])),
           false, false));
       }
     }

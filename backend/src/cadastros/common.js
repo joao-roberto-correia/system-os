@@ -57,6 +57,18 @@ export function likeContains(value) {
   return `%${String(value).replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
+// Só trata como documento quando o termo inteiro é composto por dígitos e
+// separadores usuais de CPF/CNPJ. Termos textuais com números (ex.: "Loja 24",
+// "Nome Inexistente Alfa 1") nunca disparam busca por documento.
+export function buscaEhDocumento(value) {
+  const termo = String(value ?? '').trim();
+  return termo.length > 0 && /^[\d.\-/\s]+$/.test(termo) && /\d/.test(termo);
+}
+
+export function digitosDocumento(value) {
+  return String(value ?? '').replace(/\D/g, '');
+}
+
 export function mapUniqueError(error) {
   if (!error || error.code !== 'ER_DUP_ENTRY') return error;
   const mensagem = String(error.message || '');
