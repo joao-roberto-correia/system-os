@@ -1649,8 +1649,12 @@ try {
     const historicoTecApi = await sessaoApi(paginaAdmin, `/funcionarios/${ctx.tecnico.id}/historico-os?porPagina=100`);
     const idsTec = (historicoTecApi.corpo?.itens || []).map((i) => i.ordem.id);
     const finalizadasEsperadas = [ctx.os.feliz.id, ctx.os.acrescimo.id, ctx.os.reprovacao.id, ctx.os.cortesia.id].sort((a, b) => a - b);
-    const idsTecEsperados = [...finalizadasEsperadas, osPendId].sort((a, b) => a - b);
-    exec.check('Histórico do técnico contém suas 4 OS finalizadas e a OS pendente vinculada',
+    // Expectativa derivada apenas das OS criadas por este roteiro para o técnico do teste
+    // (inclui a OS de concorrência da etapa 7, que também permanece vinculada a ele).
+    const idsTecEsperados = Object.values(ctx.os)
+      .map((os) => os.id)
+      .sort((a, b) => a - b);
+    exec.check('Histórico do técnico contém todas as OS do roteiro vinculadas a ele (4 finalizadas, concorrência e pendente)',
       JSON.stringify(idsTec.slice().sort((a, b) => a - b)) === JSON.stringify(idsTecEsperados),
       { api: idsTec, esperado: idsTecEsperados });
     const historicoTecFinalizadas = await sessaoApi(paginaAdmin, `/funcionarios/${ctx.tecnico.id}/historico-os?porPagina=100&finalizadas=true`);

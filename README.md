@@ -26,6 +26,6 @@ Com Node.js instalado, execute `node tests/architecture.test.js`, `node tests/co
 LocalStorage por origem, sessão demonstrativa, sem API, MySQL, autenticação segura ou sincronização. P023/P024 fora do escopo. Código funcional preservado byte a byte da V1.14.1.
 
 ## Instalação automática no Windows (API + MySQL)
-Para instalar o System-OS em um computador Windows com duplo clique, use `scriptsinstalar-system-os.bat`. O instalador verifica Node.js 20+, Git e MySQL, instala dependências do backend, gera `backend/.env`, aplica os SQLs `001`–`003` em banco novo, cria o Administrador inicial e adiciona o atalho **System-OS** na Área de Trabalho. O atalho executa `scriptsiniciar-system-os.bat`, que inicia a API e abre o sistema no navegador.
+Para instalar o System-OS em um computador Windows com duplo clique, use `scripts/instalar-system-os.bat`. O instalador verifica Node.js 22+ (versões 20 e 21 são recusadas com orientação para atualização), Git e MySQL, instala dependências do backend, gera `backend/.env` somente se ausente, aplica os SQLs `001`–`003` em banco novo, cria o Administrador inicial quando ainda não houver Administrador ativo e adiciona o atalho **System-OS** na Área de Trabalho. Em uma reinstalação, o banco `system_os_v3_0`, o `backend/.env`, as credenciais e o Administrador existentes são preservados, sem `DROP DATABASE` nem reexecução dos SQLs. O atalho executa `scripts/iniciar-system-os.bat`, que verifica Node.js 22+, inicia a API e abre o sistema no navegador.
 
 Detalhes, segurança e limitações: [scripts/README.md](scripts/README.md).

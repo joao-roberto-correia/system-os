@@ -214,7 +214,7 @@ function Get-NodeInfo {
   try { $versaoTexto = ((& $exe -v 2>$null) | Out-String).Trim() } catch { return $null }
   $major = 0
   if ($versaoTexto -match '^v(\d+)\.') { $major = [int]$Matches[1] }
-  return [pscustomobject]@{ Exe = $exe; Versao = $versaoTexto; Valido = ($major -ge 20) }
+  return [pscustomobject]@{ Exe = $exe; Versao = $versaoTexto; Valido = ($major -ge 22) }
 }
 
 function Find-MysqlExe {
@@ -345,23 +345,24 @@ try {
     }
   }
 
-  # 1. Ferramentas: Node.js 20+, Git e MySQL
+  # 1. Ferramentas: Node.js 22+, Git e MySQL
   Write-Titulo 'Verificação de pré-requisitos'
 
   $nodeInfo = Get-NodeInfo
   if (-not $nodeInfo -or -not $nodeInfo.Valido) {
     if (-not $nodeInfo) {
-      Write-Aviso 'Node.js não encontrado.'
+      Write-Aviso 'Node.js não encontrado. O System-OS exige Node.js 22 ou superior.'
     } else {
-      Write-Aviso "Node.js encontrado, mas a versão $($nodeInfo.Versao) é anterior à v20."
+      Write-Aviso "Node.js encontrado, mas a versão $($nodeInfo.Versao) é anterior à v22. O System-OS exige Node.js 22 ou superior."
     }
-    $resp = Read-Host 'Deseja instalar/atualizar o Node.js LTS agora? (S/N)'
-    if ($resp -notmatch '^[Ss]') { throw 'Node.js 20 ou superior é obrigatório para continuar.' }
+    $resp = Read-Host 'Deseja instalar/atualizar o Node.js LTS (22 ou superior) agora? (S/N)'
+    if ($resp -notmatch '^[Ss]') { throw 'Node.js 22 ou superior é obrigatório para continuar. Atualize em https://nodejs.org e execute novamente.' }
     Instalar-NodeLts -Nome 'Node.js LTS' | Out-Null
     Atualizar-PathNode
     $nodeInfo = Get-NodeInfo
     if (-not $nodeInfo -or -not $nodeInfo.Valido) {
-      throw 'Node.js 20 ou superior não foi localizado após a instalação. Instale manualmente a partir de https://nodejs.org e execute o instalador novamente.'
+      $versaoDetectada = if ($nodeInfo) { " Versão detectada: $($nodeInfo.Versao)." } else { '' }
+      throw "Node.js 22 ou superior não foi localizado após a instalação.$versaoDetectada Instale manualmente a partir de https://nodejs.org (versão 22 ou superior) e execute o instalador novamente."
     }
   }
   Write-Ok "Node.js $($nodeInfo.Versao) em $($nodeInfo.Exe)"
@@ -459,18 +460,11 @@ try {
   if (-not $conectado) { throw 'Falha ao validar a conexão com o MySQL.' }
   Write-Ok 'Conexão com o MySQL validada.'
 
-  # 4. Arquivo .env (somente sobrescreve com confirmação)
+  # 4. Arquivo .env (existente é sempre preservado: credenciais e segredos atuais)
   Write-Titulo 'Configuração do backend (.env)'
-  $gravarEnv = $true
   if (Test-Path -LiteralPath $EnvFile) {
-    Write-Aviso 'O arquivo backend\.env já existe.'
-    $resp = Read-Host 'Deseja sobrescrever backend\.env com as novas configurações? (S/N)'
-    if ($resp -notmatch '^[Ss]') {
-      $gravarEnv = $false
-      Write-Aviso 'Mantendo o arquivo backend\.env existente.'
-    }
-  }
-  if ($gravarEnv) {
+    Write-Aviso 'O arquivo backend\.env já existe e será preservado (credenciais do banco e SESSION_SECRET atuais).'
+  } else {
     $sessionSecret = New-SessionSecret
     $linhasEnv = @(
       'NODE_ENV=development',
@@ -533,114 +527,127 @@ try {
     }
   }
 
-  # 6. Dados do Administrador inicial
+  # 6. Dados do Administrador inicial (preserva Administrador já existente)
   Write-Titulo 'Administrador inicial'
-  $adminNome = ''
-  while (-not $adminNome -or $adminNome.Length -gt 150) {
-    $adminNome = (Read-Host 'Nome completo do Administrador').Trim()
-    if (-not $adminNome -or $adminNome.Length -gt 150) { Write-Aviso 'Informe um nome válido (até 150 caracteres).' }
+  $consultaAdmin = "SELECT COUNT(*) FROM funcionario f JOIN cargo c ON c.id_cargo = f.id_cargo JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso WHERE f.status = 'Ativo' AND c.nome_cargo = 'Administrador' AND n.nome_nivel = 'Administrador';"
+  $adminsExistentes = Invoke-MysqlComando -MySqlExe $mysqlExe -Argumentos ($mysqlBaseArgs + @("--database=$DbName", '-e', $consultaAdmin)) -Senha $mysqlRootPassword
+  if ($adminsExistentes.Codigo -ne 0) {
+    throw "Não foi possível verificar o Administrador existente no banco $DbName. Detalhe: $($adminsExistentes.Saida)"
   }
-  $adminCpf = ''
-  while (-not (Test-CpfValido $adminCpf)) {
-    $adminCpf = (Read-Host 'CPF do Administrador (11 dígitos)') -replace '\D', ''
-    if (-not (Test-CpfValido $adminCpf)) { Write-Aviso 'CPF inválido. Informe os 11 dígitos de um CPF válido.' }
-  }
-  $adminEmail = ''
-  while ($adminEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') {
-    $adminEmail = (Read-Host 'E-mail de acesso do Administrador').Trim().ToLowerInvariant()
-    if ($adminEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') { Write-Aviso 'Informe um e-mail válido.' }
-  }
-  $adminCep = ''
-  while ($adminCep -notmatch '^\d{8}$') {
-    $adminCep = (Read-Host 'CEP do Administrador (8 dígitos)') -replace '\D', ''
-    if ($adminCep -notmatch '^\d{8}$') { Write-Aviso 'O CEP deve ter 8 dígitos.' }
-  }
-  $adminLogradouro = (Read-Host 'Logradouro').Trim()
-  while (-not $adminLogradouro) { $adminLogradouro = (Read-Host 'Logradouro').Trim(); if (-not $adminLogradouro) { Write-Aviso 'Informe o logradouro.' } }
-  $adminNumero = (Read-Host 'Número').Trim()
-  while (-not $adminNumero) { $adminNumero = (Read-Host 'Número').Trim(); if (-not $adminNumero) { Write-Aviso 'Informe o número.' } }
-  $adminComplemento = (Read-Host 'Complemento (opcional)').Trim()
-  $adminBairro = (Read-Host 'Bairro').Trim()
-  while (-not $adminBairro) { $adminBairro = (Read-Host 'Bairro').Trim(); if (-not $adminBairro) { Write-Aviso 'Informe o bairro.' } }
-  $adminCidade = (Read-Host 'Cidade').Trim()
-  while (-not $adminCidade) { $adminCidade = (Read-Host 'Cidade').Trim(); if (-not $adminCidade) { Write-Aviso 'Informe a cidade.' } }
-  $adminUf = ''
-  while ($adminUf -notmatch '^[A-Z]{2}$') {
-    $adminUf = (Read-Host 'UF (2 letras)').Trim().ToUpperInvariant()
-    if ($adminUf -notmatch '^[A-Z]{2}$') { Write-Aviso 'Informe a UF com 2 letras.' }
-  }
-  while ($true) {
-    $adminSenha = Ler-SenhaSegura 'Senha temporária do Administrador (12 a 128 caracteres): '
-    if ($adminSenha.Length -lt 12 -or $adminSenha.Length -gt 128) {
-      Write-Aviso 'A senha temporária deve ter entre 12 e 128 caracteres.'
-      continue
+  $totalAdmins = 0
+  if ($adminsExistentes.Saida -match '(\d+)') { $totalAdmins = [int]$Matches[1] }
+  $adminProvisionado = $false
+  if ($totalAdmins -gt 0) {
+    Write-Aviso 'Já existe Administrador ativo no banco. A criação do Administrador inicial será ignorada; credenciais e senha atuais serão preservadas.'
+  } else {
+    $adminNome = ''
+    while (-not $adminNome -or $adminNome.Length -gt 150) {
+      $adminNome = (Read-Host 'Nome completo do Administrador').Trim()
+      if (-not $adminNome -or $adminNome.Length -gt 150) { Write-Aviso 'Informe um nome válido (até 150 caracteres).' }
     }
-    $adminSenhaConfirm = Ler-SenhaSegura 'Confirme a senha temporária: '
-    if ($adminSenha -ne $adminSenhaConfirm) {
-      Write-Aviso 'As senhas não coincidem. Tente novamente.'
-      $adminSenhaConfirm = ''
-      continue
+    $adminCpf = ''
+    while (-not (Test-CpfValido $adminCpf)) {
+      $adminCpf = (Read-Host 'CPF do Administrador (11 dígitos)') -replace '\D', ''
+      if (-not (Test-CpfValido $adminCpf)) { Write-Aviso 'CPF inválido. Informe os 11 dígitos de um CPF válido.' }
     }
-    break
-  }
+    $adminEmail = ''
+    while ($adminEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') {
+      $adminEmail = (Read-Host 'E-mail de acesso do Administrador').Trim().ToLowerInvariant()
+      if ($adminEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') { Write-Aviso 'Informe um e-mail válido.' }
+    }
+    $adminCep = ''
+    while ($adminCep -notmatch '^\d{8}$') {
+      $adminCep = (Read-Host 'CEP do Administrador (8 dígitos)') -replace '\D', ''
+      if ($adminCep -notmatch '^\d{8}$') { Write-Aviso 'O CEP deve ter 8 dígitos.' }
+    }
+    $adminLogradouro = (Read-Host 'Logradouro').Trim()
+    while (-not $adminLogradouro) { $adminLogradouro = (Read-Host 'Logradouro').Trim(); if (-not $adminLogradouro) { Write-Aviso 'Informe o logradouro.' } }
+    $adminNumero = (Read-Host 'Número').Trim()
+    while (-not $adminNumero) { $adminNumero = (Read-Host 'Número').Trim(); if (-not $adminNumero) { Write-Aviso 'Informe o número.' } }
+    $adminComplemento = (Read-Host 'Complemento (opcional)').Trim()
+    $adminBairro = (Read-Host 'Bairro').Trim()
+    while (-not $adminBairro) { $adminBairro = (Read-Host 'Bairro').Trim(); if (-not $adminBairro) { Write-Aviso 'Informe o bairro.' } }
+    $adminCidade = (Read-Host 'Cidade').Trim()
+    while (-not $adminCidade) { $adminCidade = (Read-Host 'Cidade').Trim(); if (-not $adminCidade) { Write-Aviso 'Informe a cidade.' } }
+    $adminUf = ''
+    while ($adminUf -notmatch '^[A-Z]{2}$') {
+      $adminUf = (Read-Host 'UF (2 letras)').Trim().ToUpperInvariant()
+      if ($adminUf -notmatch '^[A-Z]{2}$') { Write-Aviso 'Informe a UF com 2 letras.' }
+    }
+    while ($true) {
+      $adminSenha = Ler-SenhaSegura 'Senha temporária do Administrador (12 a 128 caracteres): '
+      if ($adminSenha.Length -lt 12 -or $adminSenha.Length -gt 128) {
+        Write-Aviso 'A senha temporária deve ter entre 12 e 128 caracteres.'
+        continue
+      }
+      $adminSenhaConfirm = Ler-SenhaSegura 'Confirme a senha temporária: '
+      if ($adminSenha -ne $adminSenhaConfirm) {
+        Write-Aviso 'As senhas não coincidem. Tente novamente.'
+        $adminSenhaConfirm = ''
+        continue
+      }
+      break
+    }
 
-  if (-not (Test-Path -LiteralPath $EnvFile)) {
-    throw 'backend\.env não encontrado. Não é possível provisionar o Administrador sem a configuração do banco.'
-  }
-  Write-Passo 'Provisionando Administrador inicial...'
-  $chavesAmbiente = @(
-    'SYSOS_ADMIN_BOOTSTRAP',
-    'SYSOS_ADMIN_NOME',
-    'SYSOS_ADMIN_CPF',
-    'SYSOS_ADMIN_EMAIL',
-    'SYSOS_ADMIN_CEP',
-    'SYSOS_ADMIN_LOGRADOURO',
-    'SYSOS_ADMIN_NUMERO',
-    'SYSOS_ADMIN_COMPLEMENTO',
-    'SYSOS_ADMIN_BAIRRO',
-    'SYSOS_ADMIN_CIDADE',
-    'SYSOS_ADMIN_UF',
-    'SYSOS_ADMIN_SENHA'
-  )
-  $anteriores = @{}
-  foreach ($chave in $chavesAmbiente) {
-    $anteriores[$chave] = [Environment]::GetEnvironmentVariable($chave, 'Process')
-  }
-  try {
-    $env:SYSOS_ADMIN_BOOTSTRAP = '1'
-    $env:SYSOS_ADMIN_NOME = $adminNome
-    $env:SYSOS_ADMIN_CPF = $adminCpf
-    $env:SYSOS_ADMIN_EMAIL = $adminEmail
-    $env:SYSOS_ADMIN_CEP = $adminCep
-    $env:SYSOS_ADMIN_LOGRADOURO = $adminLogradouro
-    $env:SYSOS_ADMIN_NUMERO = $adminNumero
-    $env:SYSOS_ADMIN_COMPLEMENTO = $adminComplemento
-    $env:SYSOS_ADMIN_BAIRRO = $adminBairro
-    $env:SYSOS_ADMIN_CIDADE = $adminCidade
-    $env:SYSOS_ADMIN_UF = $adminUf
-    $env:SYSOS_ADMIN_SENHA = $adminSenha
-    Push-Location $BackendDir
+    if (-not (Test-Path -LiteralPath $EnvFile)) {
+      throw 'backend\.env não encontrado. Não é possível provisionar o Administrador sem a configuração do banco.'
+    }
+    Write-Passo 'Provisionando Administrador inicial...'
+    $chavesAmbiente = @(
+      'SYSOS_ADMIN_BOOTSTRAP',
+      'SYSOS_ADMIN_NOME',
+      'SYSOS_ADMIN_CPF',
+      'SYSOS_ADMIN_EMAIL',
+      'SYSOS_ADMIN_CEP',
+      'SYSOS_ADMIN_LOGRADOURO',
+      'SYSOS_ADMIN_NUMERO',
+      'SYSOS_ADMIN_COMPLEMENTO',
+      'SYSOS_ADMIN_BAIRRO',
+      'SYSOS_ADMIN_CIDADE',
+      'SYSOS_ADMIN_UF',
+      'SYSOS_ADMIN_SENHA'
+    )
+    $anteriores = @{}
+    foreach ($chave in $chavesAmbiente) {
+      $anteriores[$chave] = [Environment]::GetEnvironmentVariable($chave, 'Process')
+    }
     try {
-      $nodeExePath = $nodeInfo.Exe
-      & $nodeExePath 'scripts/criar-admin-inicial.js'
-      if ($LASTEXITCODE -ne 0) {
-        throw "Falha ao provisionar o Administrador inicial (código $LASTEXITCODE)."
+      $env:SYSOS_ADMIN_BOOTSTRAP = '1'
+      $env:SYSOS_ADMIN_NOME = $adminNome
+      $env:SYSOS_ADMIN_CPF = $adminCpf
+      $env:SYSOS_ADMIN_EMAIL = $adminEmail
+      $env:SYSOS_ADMIN_CEP = $adminCep
+      $env:SYSOS_ADMIN_LOGRADOURO = $adminLogradouro
+      $env:SYSOS_ADMIN_NUMERO = $adminNumero
+      $env:SYSOS_ADMIN_COMPLEMENTO = $adminComplemento
+      $env:SYSOS_ADMIN_BAIRRO = $adminBairro
+      $env:SYSOS_ADMIN_CIDADE = $adminCidade
+      $env:SYSOS_ADMIN_UF = $adminUf
+      $env:SYSOS_ADMIN_SENHA = $adminSenha
+      Push-Location $BackendDir
+      try {
+        $nodeExePath = $nodeInfo.Exe
+        & $nodeExePath 'scripts/criar-admin-inicial.js'
+        if ($LASTEXITCODE -ne 0) {
+          throw "Falha ao provisionar o Administrador inicial (código $LASTEXITCODE)."
+        }
+      } finally {
+        Pop-Location
       }
     } finally {
-      Pop-Location
-    }
-  } finally {
-    foreach ($chave in $chavesAmbiente) {
-      if ($null -eq $anteriores[$chave]) {
-        [Environment]::SetEnvironmentVariable($chave, $null, 'Process')
-      } else {
-        [Environment]::SetEnvironmentVariable($chave, $anteriores[$chave], 'Process')
+      foreach ($chave in $chavesAmbiente) {
+        if ($null -eq $anteriores[$chave]) {
+          [Environment]::SetEnvironmentVariable($chave, $null, 'Process')
+        } else {
+          [Environment]::SetEnvironmentVariable($chave, $anteriores[$chave], 'Process')
+        }
       }
+      $adminSenha = ''
+      $adminSenhaConfirm = ''
     }
-    $adminSenha = ''
-    $adminSenhaConfirm = ''
+    Write-Ok 'Administrador inicial criado com troca de senha obrigatória no primeiro acesso.'
+    $adminProvisionado = $true
   }
-  Write-Ok 'Administrador inicial criado com troca de senha obrigatória no primeiro acesso.'
 
   # 7. Atalho na Área de Trabalho
   Write-Titulo 'Atalho na Área de Trabalho'
@@ -664,7 +671,11 @@ try {
   Write-Host 'System-OS instalado com sucesso.' -ForegroundColor Green
   Write-Host 'Para iniciar: use o atalho "System-OS" na Área de Trabalho ou execute scripts\iniciar-system-os.bat.'
   Write-Host 'Endereço: http://127.0.0.1:3000'
-  Write-Host "Login inicial: $adminEmail (será solicitada a troca da senha temporária no primeiro acesso)."
+  if ($adminProvisionado) {
+    Write-Host "Login inicial: $adminEmail (será solicitada a troca da senha temporária no primeiro acesso)."
+  } else {
+    Write-Host 'Administrador existente preservado. Use as credenciais atuais para entrar.'
+  }
   exit 0
 } catch {
   Write-Host ''

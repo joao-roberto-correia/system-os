@@ -1,0 +1,9 @@
+{
+  "name": "system-os",
+  "version": "2.0.0",
+  "private": true,
+  "description": "System OS — front-end V2.0 homologado e API backend",
+  "engines": {
+    "node": ">=22"
+  }
+}
