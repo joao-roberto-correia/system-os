@@ -1,6 +1,6 @@
 import { errors } from '../errors.js';
 import { withTransaction } from '../db.js';
-import { resolveCargo } from '../auth/policy.js';
+import { cargoBancoPorApi, resolveCargo } from '../auth/policy.js';
 import {
   validateFuncionarioInput, validateSenhaBody, validateSituacao,
 } from './validators.js';
@@ -196,6 +196,13 @@ export function createFuncionariosService({ pool, passwords }) {
       condicoes.push('f.status = ?');
       params.push(status);
     }
+    if (query.cargo !== undefined && query.cargo !== '') {
+      if (typeof query.cargo !== 'string') throw errors.requisicaoInvalida('cargo inválido.');
+      const cargoBanco = cargoBancoPorApi(query.cargo.trim());
+      if (!cargoBanco) throw errors.requisicaoInvalida('cargo inválido.');
+      condicoes.push('c.nome_cargo = ?');
+      params.push(cargoBanco);
+    }
     if (busca) {
       const padraoTexto = likeContains(busca);
       const partes = ['f.nome LIKE ?', 'u.login LIKE ?'];
@@ -245,6 +252,21 @@ export function createFuncionariosService({ pool, passwords }) {
       };
     });
     return pageResult(itens, Number(totalRows[0].total), pagina, porPagina);
+  }
+
+  async function listarCargos() {
+    const [rows] = await pool.query(
+      `SELECT c.nome_cargo, n.nome_nivel
+         FROM cargo c
+         JOIN nivel_acesso n ON n.id_nivel_acesso = c.id_nivel_acesso
+        ORDER BY c.id_cargo`,
+    );
+    const cargos = [];
+    for (const row of rows) {
+      const perfil = resolveCargo(row.nome_cargo, row.nome_nivel);
+      if (perfil && !cargos.includes(perfil.apiCargo)) cargos.push(perfil.apiCargo);
+    }
+    return { cargos };
   }
 
   async function detalhe(auth, id) {
@@ -441,5 +463,5 @@ export function createFuncionariosService({ pool, passwords }) {
     });
   }
 
-  return { listar, detalhe, criar, atualizar, alterarSituacao, redefinirSenha, historico };
+  return { listar, listarCargos, detalhe, criar, atualizar, alterarSituacao, redefinirSenha, historico };
 }

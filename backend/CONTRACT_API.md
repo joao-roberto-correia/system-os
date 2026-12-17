@@ -317,7 +317,8 @@ Não existe `DELETE /clientes/{id}`. O cliente não escolhe `idEndereco`.
 
 | Método e rota | Permissão | Corpo / consulta | Resposta | Transação e regras |
 |---|---|---|---|---|
-| `GET /funcionarios` | Autenticada | `busca`, `status`, `pagina`, `porPagina` | 200 página de resumos | Sem senha. Busca textual completa, sem diferenciar caixa/acentuação, em nome e login; documento somente quando o termo inteiro é composto por dígitos e separadores válidos. |
+| `GET /funcionarios` | Autenticada | `busca`, `cargo`, `status`, `pagina`, `porPagina` | 200 página de resumos | Sem senha. Filtros combinados no servidor sobre todos os registros: busca textual completa, sem diferenciar caixa/acentuação, em nome e login; documento somente quando o termo inteiro é composto por dígitos e separadores válidos; `cargo` aceita o nome de exibição do cargo existente e `status` aceita `Ativo`/`Inativo`. Cargo inválido retorna 400. |
+| `GET /funcionarios/cargos` | Autenticada | — | 200 `{cargos: ["Técnico", ...]}` | Lista os cargos existentes lidos da tabela `cargo`, na ordem cadastrada, sem opções fixas no front-end. |
 | `POST /funcionarios` | Administrador | Funcionário + `acesso:{login, senhaInicial}`; `Idempotency-Key` opcional | 201 funcionário + ETag + `Location` | Transação: endereço, funcionário, usuário com hash, evento. Login/documento duplicado: 409. Senha nunca volta. A mesma `Idempotency-Key` com o mesmo corpo devolve o cadastro original sem recriar conta/evento. |
 | `GET /funcionarios/{id}` | Autenticada | — | 200 funcionário + ETag | Sem `senha_hash`. |
 | `PUT /funcionarios/{id}` | Administrador | Dados completos, sem login, senha, nível ou status de ciclo de vida | 200 + ETag | Bloqueia funcionário e recalcula nível pelo cargo. Não altera conta. Evento. |

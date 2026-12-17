@@ -288,6 +288,8 @@ async function concluirFinalizacaoUi(page, osId, { aprovada = true } = {}) {
   const rotulo = aprovada ? 'Finalizar OS' : 'Finalizar OS (Reprovada)';
   const espera = page.waitForResponse((r) => r.url().includes(`/api/v1/ordens-servico/${osId}/finalizacao/concluir`) && r.request().method() === 'POST', { timeout: 15000 });
   await clicarBotao(page, rotulo, { escopo: '#final-form .actions', exato: true });
+  await esperarSelector(page, '#finalizar-os-confirm-modal', { visible: true });
+  await clicarBotao(page, 'Finalizar OS', { escopo: '#finalizar-os-confirm-modal', exato: true });
   const resposta = await espera;
   const corpo = await resposta.json().catch(() => null);
   if (resposta.status() !== 200) throw new Error(`Falha ao concluir OS: HTTP ${resposta.status()} ${JSON.stringify(corpo)}`);
@@ -935,8 +937,16 @@ try {
       resumoAntesArquivo.corpo?.resumoFinanceiro?.situacao === 'executado' && resumoAntesArquivo.corpo?.resumoFinanceiro?.valorCentavos === 20000,
       resumoAntesArquivo.corpo?.resumoFinanceiro);
     await esperarSelector(paginaAdmin, '.archive-os-button');
-    const respArquivar = paginaAdmin.waitForResponse((r) => r.url().includes(`/api/v1/ordens-servico/${osId}/arquivamento`) && r.request().method() === 'POST', { timeout: 15000 });
     await clicarBotao(paginaAdmin, 'Arquivar OS', { escopo: '.ux-toolbar' });
+    await esperarSelector(paginaAdmin, '#api-modal', { visible: true });
+    const modalArquivar = await texto(paginaAdmin, '#api-modal');
+    exec.check('Arquivamento exige confirmação personalizada com código e aviso de Histórico',
+      modalArquivar.includes('OS-') && modalArquivar.includes('Histórico')
+      && modalArquivar.includes('não poderá ser desarquivada pela interface')
+      && modalArquivar.includes('Cancelar') && modalArquivar.includes('Arquivar OS'),
+      modalArquivar);
+    const respArquivar = paginaAdmin.waitForResponse((r) => r.url().includes(`/api/v1/ordens-servico/${osId}/arquivamento`) && r.request().method() === 'POST', { timeout: 15000 });
+    await clicarBotao(paginaAdmin, 'Arquivar OS', { escopo: '#api-modal', exato: true });
     const resArquivar = await respArquivar;
     const corpoArquivar = await resArquivar.json().catch(() => null);
     exec.check('Arquivamento retornou 200', resArquivar.status() === 200, { status: resArquivar.status(), corpo: corpoArquivar?.erro });
@@ -1308,18 +1318,19 @@ try {
     await esperar(tab2Concorrencia, () => document.querySelector('.toast')?.textContent.includes('alterados por outra sessão'), { descricao: 'toast de conflito 412 na aba 2' });
     exec.check('Tratamento visual exibe toast de alteração por outra sessão',
       (await texto(tab2Concorrencia, '.toast')).includes('Os dados foram alterados por outra sessão. Recarregue para ver a versão atual.'));
-    const dialogo412 = await aguardarCondicao(
-      () => exec.dialogos.slice(dialogsAba2Antes).find((d) => d.pagina === 'admin-aba2' && d.mensagem.includes('alterados por outra pessoa') && d.acao === 'dispensado'),
-      { descricao: 'diálogo de recarga após 412' },
-    );
+    await esperarSelector(tab2Concorrencia, '#precondition-conflict-modal', { visible: true });
+    const modal412 = await texto(tab2Concorrencia, '#precondition-conflict-modal');
     exec.check('Confirmação visual oferece recarregar a versão atualizada',
-      dialogo412.tipo === 'confirm' && dialogo412.mensagem.includes('Deseja recarregar a versão atualizada?') && dialogo412.acao === 'dispensado',
-      dialogo412);
+      modal412.includes('alterados por outra pessoa') && modal412.includes('Deseja recarregar a versão atualizada?')
+      && modal412.includes('Continuar nesta tela') && modal412.includes('Recarregar'),
+      modal412);
+    await clicarBotao(tab2Concorrencia, 'Continuar nesta tela', { escopo: '#precondition-conflict-modal', exato: true });
+    await esperar(tab2Concorrencia, () => !document.getElementById('precondition-conflict-modal'), { descricao: 'fechamento da confirmação 412' });
     const [osFinalDb] = await pool.query('SELECT titulo FROM ordem_servico WHERE id_os = ?', [osId]);
     exec.check('Gravação da Aba 2 não sobrescreve a da Aba 1', osFinalDb[0].titulo === tituloAba1 && osFinalDb[0].titulo !== tituloAba2, osFinalDb[0]);
     const [evDados] = await pool.query(`SELECT * FROM eventos_sistema WHERE id_os = ? AND tipo_evento = 'OS_DADOS_INICIAIS_ATUALIZADOS'`, [osId]);
     exec.check('Apenas uma atualização foi registrada na auditoria', evDados.length === 1 && evDados[0].autor_snapshot === ctx.adminInfo.nome, { eventos: evDados.length });
-    exec.evidencia('concorrencia', { osId, etagInicial: etags[0], statusAba1: resAba1.status(), statusAba2: resAba2.status(), dialogo: dialogo412.mensagem, tituloPersistido: osFinalDb[0].titulo });
+    exec.evidencia('concorrencia', { osId, etagInicial: etags[0], statusAba1: resAba1.status(), statusAba2: resAba2.status(), dialogo: modal412, tituloPersistido: osFinalDb[0].titulo });
     await screenshot(tab2Concorrencia, exec, '7-conflito-412-aba2', logArquivo('07-conflito-412-aba2.png'));
     await tab2Concorrencia.close();
     tab2Concorrencia = null;

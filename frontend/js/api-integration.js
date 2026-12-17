@@ -17,6 +17,7 @@
     optionsLoaded: false,
     bootError: null,
     eventsPage: 1,
+    arquivandoOs: false,
   };
 
   const MENSAGEM_MOTIVO = {
@@ -206,15 +207,33 @@
 
   global.employeeList = function employeeList() {
     employeePage = 1;
-    return `<div class="client-module employee-module">${panel(`<div class="row">${clientTitle('users', 'Buscar Funcionário', 'Consulte a equipe e faça a gestão de acessos do sistema')}${isAdmin() ? btn('+ Novo Funcionário', 'funcionarios-novo', '', 'primary') : ''}</div>`)}${panel(`<form class="client-filter" onsubmit="event.preventDefault();employeePage=1;employeeRows()"><div class="filter-fields">${field('employee-query', 'Buscar Funcionário')}${field('employee-status', 'Status', '', false, 'select', ['Ativo', 'Inativo'])}</div><button class="primary">${icon('filter','sm')} Filtrar</button> <button type="button" onclick="this.form.reset();employeePage=1;employeeRows()">↻ Limpar</button></form>`)}<section class="panel client-list"><div id="employee-results"></div></section></div>`;
+    return `<div class="client-module employee-module">${panel(`<div class="row">${clientTitle('users', 'Buscar Funcionário', 'Consulte a equipe e faça a gestão de acessos do sistema')}${isAdmin() ? btn('+ Novo Funcionário', 'funcionarios-novo', '', 'primary') : ''}</div>`)}${panel(`<form class="client-filter" onsubmit="event.preventDefault();employeePage=1;employeeRows()"><div class="filter-fields">${field('employee-query', 'Buscar Funcionário')}<div class="field"><label for="employee-cargo">Cargo</label><select id="employee-cargo" name="employee-cargo"><option value="">Todos os cargos</option></select></div>${field('employee-status', 'Status', '', false, 'select', ['Ativo', 'Inativo'])}</div><button class="primary">${icon('filter','sm')} Filtrar</button> <button type="button" onclick="this.form.reset();employeePage=1;employeeRows()">↻ Limpar</button></form>`)}<section class="panel client-list"><div id="employee-results"></div></section></div>`;
+  };
+
+  global.apiCarregarCargosFuncionario = async function apiCarregarCargosFuncionario() {
+    const select = $('#employee-cargo');
+    if (!select) return [];
+    try {
+      const { data } = await Api.request('GET', '/funcionarios/cargos');
+      const cargos = (Array.isArray(data?.cargos) ? data.cargos : []).filter((c) => typeof c === 'string');
+      const atual = select.value || '';
+      select.innerHTML = '<option value="">Todos os cargos</option>'
+        + cargos.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      select.value = cargos.includes(atual) ? atual : '';
+      return cargos;
+    } catch (error) {
+      mostrarErroApi(error);
+      return [];
+    }
   };
 
   global.employeeRows = async function employeeRows() {
     const seq = ++I.listSeq.funcionarios;
     const busca = $('#employee-query')?.value.trim() || '';
+    const cargo = $('#employee-cargo')?.value || '';
     const status = $('#employee-status')?.value || '';
     try {
-      const { data } = await Api.request('GET', `/funcionarios${Api.query({ busca, status, pagina: employeePage, porPagina: 10 })}`);
+      const { data } = await Api.request('GET', `/funcionarios${Api.query({ busca, cargo, status, pagina: employeePage, porPagina: 10 })}`);
       if (seq !== I.listSeq.funcionarios) return;
       db.funcionarios = data.itens.map(A.funcionarioFromApi);
       const rows = data.itens.map((r) => [
@@ -392,7 +411,7 @@
     const form = e.target;
     if (action === 'recuperacao') {
       const erro = document.querySelector('.auth-error');
-      if (erro) erro.textContent = 'A recuperação autônoma está desativada. Procure o Administrador para redefinir sua senha.';
+      if (erro) erro.textContent = 'A recuperação autônoma está desativada. Procure o Administrador para receber uma senha temporária. A troca será obrigatória no próximo acesso.';
       return;
     }
     if (action !== 'login') return;
@@ -530,7 +549,16 @@
       const alvo = $('#final-error'); if (alvo) alvo.textContent = erro;
       return;
     }
-    if (!draft && !window.confirm('Finalizar definitivamente esta OS? Não será possível editar após o encerramento.')) return;
+    if (!draft) {
+      const confirmado = await global.SystemOSModal.confirm({
+        id: 'finalizar-os-confirm-modal',
+        title: 'Finalizar Ordem de Serviço',
+        message: 'Finalizar definitivamente esta OS? Não será possível editar após o encerramento.',
+        confirmLabel: 'Finalizar OS',
+        cancelLabel: 'Cancelar',
+      });
+      if (!confirmado) return;
+    }
     await executar(form, async () => {
       let finalizacao = await persistirRascunho(r, d);
       if (draft) {
@@ -570,17 +598,28 @@
   };
 
   // ---------- Ações administrativas ----------
-  function abrirModal(html) {
-    window.apiFecharModal();
-    const div = document.createElement('div');
-    div.id = 'api-modal';
-    div.setAttribute('role', 'dialog');
-    div.setAttribute('aria-modal', 'true');
-    div.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto';
-    div.innerHTML = `<div class="panel" style="max-width:620px;width:100%;background:#fff">${html}</div>`;
-    document.body.append(div);
+  let modalAtual = null;
+
+  function abrirModal(opcoes) {
+    const Modal = global.SystemOSModal;
+    if (!Modal) return null;
+    const config = typeof opcoes === 'string' ? { content: opcoes } : (opcoes || {});
+    let ctrl = null;
+    ctrl = Modal.open({
+      id: 'api-modal',
+      ...config,
+      onClose: (valor) => {
+        if (modalAtual === ctrl) modalAtual = null;
+        if (typeof config.onClose === 'function') config.onClose(valor);
+      },
+    });
+    modalAtual = ctrl;
+    return ctrl;
   }
-  window.apiFecharModal = () => document.getElementById('api-modal')?.remove();
+  window.apiFecharModal = () => {
+    if (modalAtual) { modalAtual.close(); return; }
+    document.getElementById('api-modal')?.remove?.();
+  };
 
   global.apiToggleCliente = async function apiToggleCliente(clienteId) {
     const r = db.clientes.find((c) => c.id == clienteId);
@@ -648,7 +687,12 @@
         + pendentes.itens.map((o) => `<div class="field" style="border-top:1px solid #e5e7eb;padding-top:10px"><strong>${esc(o.codigo)} — ${esc(o.titulo)}</strong><label for="reassign-${o.id}">Novo responsável</label><select id="reassign-${o.id}"><option value="">Selecione</option>${ativos.map((f) => `<option value="${f.id}">${esc(f.nome)}</option>`).join('')}</select><div class="actions"><button type="button" class="primary" onclick="apiReatribuirOs(${o.id})">Transferir OS</button></div></div>`).join('')
         + '<div class="actions"><button type="button" onclick="apiFecharModal()">Fechar</button></div>'
       : '<p>Não há OS não concluídas pendentes de transferência.</p><div class="actions"><button type="button" onclick="apiFecharModal()">Fechar</button></div>';
-    abrirModal(`<h2>OS pendentes de transferência</h2>${conteudo}`);
+    abrirModal({
+      title: 'OS pendentes de transferência',
+      content: conteudo,
+      initialFocus: pendentes.itens?.length ? 'select' : 'button',
+      closeOnEscape: () => ![...document.querySelectorAll('#api-modal select')].some((s) => s.value),
+    });
   }
 
   global.apiReatribuirOs = async function apiReatribuirOs(osId) {
@@ -668,7 +712,12 @@
 
   global.apiAbrirResetSenha = function apiAbrirResetSenha(funcionarioId) {
     if (!isAdmin()) { toast('Acesso restrito ao administrador.'); return; }
-    abrirModal(`<h2>Redefinir senha</h2><p class="muted">Uma senha temporária será definida. Todas as sessões do funcionário serão revogadas e a troca será obrigatória no próximo acesso.</p><form id="reset-password-form" novalidate onsubmit="apiSubmitResetSenha(event,${funcionarioId})">${field('reset-new', 'Nova senha temporária', '', true, 'password')}${field('reset-confirm', 'Confirme a senha', '', true, 'password')}<p class="budget-error" id="reset-error" role="alert"></p><div class="actions"><button type="button" onclick="apiFecharModal()">Cancelar</button><button class="primary">Redefinir senha</button></div></form>`);
+    abrirModal({
+      title: 'Redefinir senha',
+      content: `<p class="muted">Uma senha temporária será definida. Todas as sessões do funcionário serão revogadas e a troca será obrigatória no próximo acesso.</p><form id="reset-password-form" novalidate onsubmit="apiSubmitResetSenha(event,${funcionarioId})">${field('reset-new', 'Nova senha temporária', '', true, 'password')}${field('reset-confirm', 'Confirme a senha', '', true, 'password')}<p class="budget-error" id="reset-error" role="alert"></p><div class="actions"><button type="button" onclick="apiFecharModal()">Cancelar</button><button class="primary">Redefinir senha</button></div></form>`,
+      initialFocus: '#reset-new',
+      closeOnEscape: () => !($('#reset-new')?.value || $('#reset-confirm')?.value),
+    });
   };
 
   global.apiSubmitResetSenha = async function apiSubmitResetSenha(e, funcionarioId) {
@@ -691,15 +740,70 @@
     });
   };
 
-  global.apiArquivarOs = async function apiArquivarOs() {
-    if (!isAdmin()) return;
+  global.apiArquivarOs = function apiArquivarOs() {
+    if (!isAdmin()) { toast('Acesso restrito ao administrador.'); return; }
+    const r = db.os.find((o) => o.id == id);
+    if (!r) { toast('Ordem de serviço não encontrada.'); return; }
+    if (r.arquivada) { toast(MENSAGEM_MOTIVO.JA_ARQUIVADA); return; }
+    if (r.status !== 'Finalizada') { toast(MENSAGEM_MOTIVO.OS_NAO_FINALIZADA); return; }
+    const codigo = r.codigo || I.currentOs?.codigo || `#${r.id}`;
+    I.arquivandoOs = false;
+    abrirModal({
+      title: 'Arquivar Ordem de Serviço',
+      content: `<p>Confirma o arquivamento da OS <strong>${esc(codigo)}</strong>?</p>`
+        + '<p class="muted">A OS permanecerá disponível no Histórico e não poderá ser desarquivada pela interface.</p>'
+        + '<p class="budget-error" id="archive-error" role="alert"></p>'
+        + '<div class="actions"><button type="button" id="archive-cancel-button" onclick="apiFecharModal()">Cancelar</button>'
+        + `<button type="button" class="primary" id="archive-confirm-button" onclick="apiConfirmarArquivamento()">${icon('archive','md')} Arquivar OS</button></div>`,
+      initialFocus: '#archive-cancel-button',
+      closeOnEscape: () => !I.arquivandoOs,
+      onClose: () => { I.arquivandoOs = false; },
+    });
+  };
+
+  global.apiConfirmarArquivamento = async function apiConfirmarArquivamento() {
+    if (!isAdmin()) { toast('Acesso restrito ao administrador.'); return; }
+    if (I.arquivandoOs) return;
+    const r = db.os.find((o) => o.id == id);
+    const erro = document.getElementById('archive-error');
+    if (!r) { if (erro) erro.textContent = 'Ordem de serviço não encontrada.'; return; }
+    if (r.arquivada) { if (erro) erro.textContent = MENSAGEM_MOTIVO.JA_ARQUIVADA; return; }
+    if (r.status !== 'Finalizada') { if (erro) erro.textContent = MENSAGEM_MOTIVO.OS_NAO_FINALIZADA; return; }
+    I.arquivandoOs = true;
+    const confirmar = document.getElementById('archive-confirm-button');
+    const cancelar = document.getElementById('archive-cancel-button');
+    if (erro) erro.textContent = '';
+    if (confirmar) {
+      confirmar.disabled = true;
+      confirmar.setAttribute('aria-busy', 'true');
+    }
+    if (cancelar) cancelar.disabled = true;
     try {
       await Api.request('POST', `/ordens-servico/${id}/arquivamento`, {
         body: {}, etagKey: Api.etagKey('os', id),
       });
+      await apiRefresh();
+      window.apiFecharModal();
       toast('OS arquivada.');
-      apiRefresh();
-    } catch (error) { mostrarErroApi(error); }
+    } catch (error) {
+      if (error?.status === 401) {
+        window.apiFecharModal();
+        mostrarErroApi(error);
+        return;
+      }
+      const mensagem = error?.status === 409
+        ? (MENSAGEM_MOTIVO[error.motivo] || error.mensagem || 'Não foi possível arquivar a OS.')
+        : (error?.mensagem || 'Não foi possível arquivar a OS.');
+      if (erro) erro.textContent = mensagem;
+      else toast(mensagem);
+    } finally {
+      I.arquivandoOs = false;
+      if (confirmar) {
+        confirmar.disabled = false;
+        confirmar.removeAttribute?.('aria-busy');
+      }
+      if (cancelar) cancelar.disabled = false;
+    }
   };
 
   // ---------- Troca obrigatória de senha ----------
@@ -909,7 +1013,7 @@
       app.innerHTML = authView(page === 'recuperacao');
       if (page === 'recuperacao') {
         const sub = document.querySelector('.auth-subtitle');
-        if (sub) sub.textContent = 'A recuperação autônoma está desativada. Procure o Administrador para redefinir sua senha.';
+        if (sub) sub.textContent = 'A recuperação autônoma está desativada. Procure o Administrador para receber uma senha temporária. A troca será obrigatória no próximo acesso.';
         const botao = document.querySelector('.auth-card form button.primary');
         if (botao) { botao.disabled = true; botao.textContent = 'Envio desativado — procure o Administrador'; }
       }
@@ -989,8 +1093,10 @@
       document.getElementById('secao')?.closest('.field')?.remove();
 
       if (page === 'clientes') await clientRows();
-      else if (page === 'funcionarios') await employeeRows();
-      else if (page === 'os') {
+      else if (page === 'funcionarios') {
+        await apiCarregarCargosFuncionario();
+        await employeeRows();
+      } else if (page === 'os') {
         await carregarOpcoesFiltro(); injetarFiltrosOs(); await osRows();
       } else if (page === 'eventos') {
         await apiEventsPage(0);
@@ -1034,9 +1140,15 @@
   });
   Api.on('precondition-failed', () => {
     toast('Os dados foram alterados por outra sessão. Recarregue para ver a versão atual.');
-    if (typeof global.confirm === 'function' && global.confirm('Os dados foram alterados por outra pessoa. Deseja recarregar a versão atualizada?')) {
-      apiRefresh();
-    }
+    const Modal = global.SystemOSModal;
+    if (!Modal) return;
+    Modal.confirm({
+      id: 'precondition-conflict-modal',
+      title: 'Dados desatualizados',
+      message: 'Os dados foram alterados por outra pessoa. Deseja recarregar a versão atualizada?',
+      confirmLabel: 'Recarregar',
+      cancelLabel: 'Continuar nesta tela',
+    }).then((confirmado) => { if (confirmado) apiRefresh(); });
   });
 
   global.SystemOSIntegration = { boot, render, refresh: apiRefresh, state: I };

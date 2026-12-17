@@ -10,6 +10,10 @@ export function createFuncionariosRouter({ service, middleware, idempotency = (r
     res.status(200).json(await service.listar(req.auth, req.query));
   }));
 
+  router.get('/cargos', asyncHandler(async (req, res) => {
+    res.status(200).json(await service.listarCargos(req.auth));
+  }));
+
   router.post('/', middleware.exigirAdmin, idempotency, asyncHandler(async (req, res) => {
     const resultado = await service.criar(req.auth, req.body);
     res.setHeader('ETag', resultado.etag);

@@ -1,0 +1,15 @@
+/* Janelas modais compartilhadas (QA-06) — alinhadas ao Design System existente. */
+.modal-overlay{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
+.modal-dialog{max-width:620px;width:100%;background:#fff;margin:0 auto}
+.modal-dialog:focus{outline:none}
+.modal-title{margin:0 0 12px}
+.modal-body{min-width:0}
+.modal-body > p{margin:0 0 10px}
+.modal-actions{margin-bottom:0}
+.modal-body form .actions:last-child{margin-bottom:0}
+@media(max-width:850px){
+  .modal-overlay{padding:12px}
+  .modal-dialog{padding:14px}
+  .modal-actions button{flex:1 1 auto}
+}
+@media print{.modal-overlay{display:none!important}}
